@@ -60,6 +60,8 @@ func next_signal():
 	signal_mode=(signal_mode+1)%3
 	if siren_active:start_signal()
 	else:toggle_siren()
+var bump=0.0
+var kick=Vector3.ZERO
 var jumping=0.0
 var flight=false
 var headlights=SpotLight3D.new()
@@ -93,6 +95,10 @@ func configure_vehicle(v_type: String) -> void:
 	toys.decorate(model,v_type)
 	jumping=0
 	flight=v_type.ends_with("helicopter")
+	collision_mask=0 if flight else 1
+	bump=0
+	kick=Vector3.ZERO
+	motion_mode=MOTION_MODE_FLOATING
 	signal_mode=0
 	rotor.stop()
 	horn.stop()
@@ -106,7 +112,7 @@ func configure_vehicle(v_type: String) -> void:
 func _build_toy_vehicle_mesh() -> void:
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.8, 1.4, 3.2)
+	box.size = Vector3(2.07, 1.5, 3.95)
 	col.shape = box
 	col.position.y = 0.8
 	add_child(col)
@@ -129,15 +135,22 @@ func _build_toy_vehicle_mesh() -> void:
 	add_child(light_right)
 
 func _setup_procedural_audio() -> void:
-	audio_player = AudioStreamPlayer.new()
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = 22050.0
-	gen.buffer_length = 0.15
-	audio_player.stream = gen
-	audio_player.volume_db = -10.0
+	audio_player=AudioStreamPlayer.new()
 	add_child(audio_player)
+	var sample=AudioStreamWAV.new()
+	sample.format=AudioStreamWAV.FORMAT_16_BITS
+	sample.mix_rate=22050
+	var data=PackedByteArray()
+	data.resize(44100)
+	for i in 22050:
+		var p=TAU*i/22050.0
+		data.encode_s16(2*i,int((sin(p*55)+.43*sin(p*110)+.25*sin(p*165))*(1+.14*sin(p*11))*2380))
+	sample.data=data
+	sample.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	sample.loop_end=22050
+	audio_player.stream=sample
+	audio_player.volume_db=-80
 	audio_player.play()
-	playback = audio_player.get_stream_playback()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
@@ -167,7 +180,7 @@ func play_horn() -> void:
 		sound(GameManager.horns[i].file)
 	elif flight:sound("helicopter_horn.wav")
 	elif vehicle_type=="fire_truck":sound("02_big_air_horn.wav")
-	else:horn_timer = 0.35
+	else:sound("01_classic_honk.wav")
 func sound(file):
 	horn.stream=load("res://audio/horns/"+file)
 	horn.play()
@@ -199,19 +212,36 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		velocity.z = move_toward(velocity.z, 0.0, friction * delta)
 
-	move_and_slide()
+	var incoming=velocity
+	bump=maxf(0,bump-delta)
+	velocity+=kick
+	kick=kick.move_toward(Vector3.ZERO,32*delta)
+	if move_and_slide() and not flight:
+		for i in get_slide_collision_count():
+			var normal=get_slide_collision(i).get_normal()
+			normal.y=0
+			normal=normal.normalized()
+			var strength=-incoming.dot(normal)
+			if strength>2.1 and bump<=0.04:
+				kick=normal*minf(7.5,0.61*strength+1.6)
+				bump=.34
+				if not horn.playing:
+					horn.stream=load("res://audio/pop.wav")
+					horn.play()
+	velocity.y=0
+	if kick.length()>0:velocity=velocity.slide(kick.normalized())
 	position=position.clamp(Vector3(-41,0,-41),Vector3(41,0,41))
 	toys.animate(model,delta)
 	if flight:
-		model.position.y=2.5+0.16*sin(Time.get_ticks_msec()*0.004)
+		model.position.y=5.8+0.16*sin(Time.get_ticks_msec()*0.004)
 		model.rotation.x=velocity.length()/max_speed*0.18
 		model.rotation.z=lerpf(model.rotation.z,clampf(-transform.basis.x.dot(velocity)*0.04,-0.25,0.25),minf(1,delta*6))
 	else:
 		jumping=maxf(0,jumping-delta)
-		model.position.y=sin(jumping*PI)*3.2
-		model.rotation.x=-sin(jumping*TAU)*0.27
+		model.position.y=sin(jumping*PI)*3.2+sin(bump/.34*PI)*.48
+		model.rotation.x=-sin(jumping*TAU)*0.27+sin(bump/.34*TAU)*.13
 	_animate_siren_lights(delta)
-	_fill_audio_buffer(delta)
+	audio_player.pitch_scale=1.0+velocity.length()*.067
 
 func _get_mouse_ground_position() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
@@ -234,22 +264,3 @@ func _animate_siren_lights(delta: float) -> void:
 		light_left.visible = not light_left.visible
 		light_right.visible = not light_left.visible
 
-func _fill_audio_buffer(delta: float) -> void:
-	if not playback:
-		return
-	if horn_timer > 0.0:
-		horn_timer -= delta
-	var frames := playback.get_frames_available()
-	var mix_rate := 22050.0
-	
-	for i in range(frames):
-		var sample := 0.0
-		if horn_timer > 0.0:
-			sample += sin(phase * TAU) * 0.45
-			phase = fmod(phase + horn_freq / mix_rate, 1.0)
-		else:
-			# Gentle engine purr proportional to speed
-			var eng_freq := 55.0 + velocity.length() * 4.5
-			sample += sin(phase * TAU) * 0.08
-			phase = fmod(phase + eng_freq / mix_rate, 1.0)
-		playback.push_frame(Vector2(sample, sample))

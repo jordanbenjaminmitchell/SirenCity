@@ -6,7 +6,14 @@ var pending=""
 var offline=""
 var wait_time=0.0
 var serial=0
+var muted=false
+func toggle_mute():
+	muted=not muted
+	stop()
+	var f=FileAccess.open("user://voice_off.txt",FileAccess.WRITE)
+	if f:f.store_string(str(int(muted)))
 func _ready():
+	muted=FileAccess.file_exists("user://voice_off.txt") and FileAccess.get_file_as_string("user://voice_off.txt")=="1"
 	AudioServer.add_bus()
 	var idx=AudioServer.bus_count-1
 	AudioServer.set_bus_name(idx,"Voice")
@@ -40,6 +47,7 @@ func named(template:String):
 	speak(template.replace("{kid}",GameManager.kid),template.replace("{kid}","Captain" if GameManager.slot=="Custom" else GameManager.kid))
 func speak(words:String,fallback:String=""):
 	stop()
+	if muted:return
 	var current=serial
 	if words.begins_with("Calling ") or words.begins_with("Roll out"):
 		beep.play()

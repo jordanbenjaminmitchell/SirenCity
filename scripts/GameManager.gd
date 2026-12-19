@@ -93,6 +93,9 @@ func read_save():
 		if data is Dictionary:profile.merge(data,true)
 	elif slot=="Ezra" and FileAccess.file_exists("user://stars.txt"):
 		profile.stars=int(FileAccess.get_file_as_string("user://stars.txt"))
+	if not profile.has("interactive_v16"):
+		profile.hold=false
+		profile.interactive_v16=true
 	total_stars=int(profile.stars)
 	completed_ids=profile.done
 func save_profile():

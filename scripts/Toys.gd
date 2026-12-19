@@ -45,10 +45,25 @@ func wheel(p, x, z, r, rim_color = gray):
 
 func truck(p,t,skin: Dictionary = {}):
 	_build_truck(p,t,skin)
+	if not t.ends_with("helicopter"):
+		for side in [-1,1]:
+			part(p,Vector3(side*.69,.79,-1.93),Vector3(.34,.21,.1),"fa454c")
+			part(p,Vector3(side*.94,1.33,1.39),Vector3(.18,.28,.22),ink)
+			part(p,Vector3(side*.95,1.36,1.41),Vector3(.19,.15,.21),gray)
+			part(p,Vector3(side*.87,1.44 if t!="police_car" else 1.2,.8 if t!="police_car" else .12),Vector3(.09,.55,.08),ink)
+		for j in 3:part(p,Vector3(0,.65+j*.09,1.973),Vector3(.72,.037,.035),gray)
+		part(p,Vector3(0,.49,-1.957),Vector3(1.92,.18,.13),gray)
+	else:
+		for side in [-1,1]:
+			part(p,Vector3(side*.707,1.56,.2),Vector3(.11,.53,.62),glass,1)
+			part(p,Vector3(side*.39,.99,1.23),Vector3(.15,.17,.18),"ffffc7",1)
 	var pieces=paint_parts(p)
 	var colors=skin.get("parts",{})
 	for i in pieces.size():
 		var mesh=pieces[i]
+		if mesh.mesh is BoxMesh and mesh.scale[mesh.scale.min_axis_index()]>.18:
+			mesh.mesh=rounded_block(mesh.scale)
+			mesh.scale=Vector3.ONE
 		mesh.set_meta("paint_id",str(i))
 		if colors.has(str(i)):paint_piece(mesh,colors[str(i)])
 func paint_parts(p):
@@ -251,3 +266,32 @@ func animate(p,dt):
 		p.get_node("TailRotor").rotation.x+=dt*22
 	if p.has_node("Topper"):
 		p.get_node("Topper").offset.y=sin(Time.get_ticks_msec()*0.004)*10
+
+# A small rounded edge catches light on the toy cabins. Share meshes by size.
+var beveled={}
+func rounded_block(size):
+	if beveled.has(size):return beveled[size]
+	var radius=minf(.095,size[size.min_axis_index()]*.23)
+	var core=size*.5-Vector3.ONE*radius
+	var surface=SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for axis in 3:
+		var u=(axis+1)%3
+		var v=(axis+2)%3
+		for side in [-1,1]:
+			var xs=[-size[u]*.5,-core[u],core[u],size[u]*.5]
+			var ys=[-size[v]*.5,-core[v],core[v],size[v]*.5]
+			for j in 3:
+				for k in 3:
+					for index in ([0,2,1,2,3,1] if side==1 else [0,1,2,2,1,3]):
+						var pos=Vector3.ZERO
+						pos[axis]=side*size[axis]*.5
+						pos[u]=xs[j+index%2]
+						pos[v]=ys[k+index/2]
+						var inner=pos.clamp(-core,core)
+						var normal=(pos-inner).normalized()
+						surface.set_normal(normal)
+						surface.add_vertex(inner+radius*normal)
+	surface.index()
+	beveled[size]=surface.commit()
+	return beveled[size]

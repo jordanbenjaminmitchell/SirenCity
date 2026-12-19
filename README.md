@@ -1,6 +1,10 @@
 # Rescue City
 
-**[Download the Android APK · v1.5](https://github.com/jordanbenjaminmitchell/RescueCity/releases/download/v1.5/Rescue-City-1.5.apk)**
+## Version 1.6
+
+Tap **Voice ON** in the garage or Settings to silence speech and dispatch chirps across all profiles. Horns and vehicle effects stay on. Tap the yellow police button to start patrol beside a passenger. Stop by a character with a gold star, tap Pick up, then follow the dots to the jail. The jail counter increases on arrival. Switching vehicles clears passengers.
+
+Interactive missions are the new default on the first launch of 1.6. Tap the corner hand button for hold-to-help. The game remembers subsequent choices by player. There are 13 interaction types, including tracing, towing, matching supplies, copying patterns, and searching with a spotlight.
 
 Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Rescue City is a touch-friendly Godot game with 14 vehicles, 75 missions and a free-drive town. There are no time limits or failed missions.
 
@@ -27,7 +31,7 @@ On desktop, use the arrow keys or WASD to drive, Space for the siren and H for t
 
 ## Build
 
-Open project.godot with Godot 4.8. For Android, install matching export templates and configure the Android SDK and Java paths. The signed ARM64 release uses package com.emergencydispatch.heroes and version code 6. Keep private signing files outside the repository. To build a local debug APK with the Android preset, run these commands from the repository root.
+Open project.godot with Godot 4.8. For Android, install matching export templates and configure the Android SDK and Java paths. The signed ARM64 release uses package com.emergencydispatch.heroes and version code 7. Keep private signing files outside the repository. To build a local debug APK with the Android preset, run these commands from the repository root.
 
 ```sh
 godot --headless --import

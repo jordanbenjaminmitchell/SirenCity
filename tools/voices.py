@@ -5,6 +5,7 @@ os.chdir(Path(__file__).resolve().parents[1])
 entries={}
 def add(role,text):
  entries[hashlib.md5(text.encode()).hexdigest()+'.mp3']=(role,text)
+for task in ['Drag the ladder along the dotted line.', 'Sweep the water over every splash target.', 'Copy the pictures from left to right.', 'Guide the parade along the winding road.', 'Drag each supply to its matching picture.', 'Drag the bandages onto the sore spots.', 'Pull the hook to the car and tow it back.', 'Push the rocks into the yellow bin.', 'Scoop down, then lift the bucket up.', 'Slide up to tip the load, then slide down.', 'Drag the spotlight to find the hidden stars.', 'Lift the hook up, across and down.', 'Lower the basket and pull it back up.']:add('action_prompt',task.lower())
 for kid in ['Ezra','Liam','Captain']:
  for line in [f'Free drive! {kid}, pick any vehicle and explore the town!',f'Roll out, {kid}! Follow the arrow to the yellow circle!',f'Have fun, {kid}! Touch the grass or road to drive.',f'Great work, {kid}!',f'Choose a vehicle to paint, {kid}!',f'Nice pickup, {kid}! Follow the bars to the jail.',f'Welcome, {kid}!']:
   add('system',line)
