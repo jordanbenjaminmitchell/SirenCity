@@ -43,7 +43,26 @@ func wheel(p, x, z, r, rim_color = gray):
 		part(p, Vector3(s * (x + 0.18), r, z), Vector3(r, r, r), rim_color, 1)
 
 
-func truck(p, t, skin: Dictionary = {}):
+func truck(p,t,skin: Dictionary = {}):
+	_build_truck(p,t,skin)
+	var pieces=paint_parts(p)
+	var colors=skin.get("parts",{})
+	for i in pieces.size():
+		var mesh=pieces[i]
+		mesh.set_meta("paint_id",str(i))
+		if colors.has(str(i)):paint_piece(mesh,colors[str(i)])
+func paint_parts(p):
+	var pieces=[]
+	for node in p.get_children():
+		if node is MeshInstance3D:pieces.append(node)
+		pieces.append_array(paint_parts(node))
+	return pieces
+func paint_piece(mesh,color):
+	var mat=StandardMaterial3D.new()
+	mat.albedo_color=Color(color)
+	mat.roughness=0.7
+	mesh.material_override=mat
+func _build_truck(p, t, skin: Dictionary = {}):
 	if t.ends_with("helicopter"):
 		_build_helicopter(p,t,skin)
 		return

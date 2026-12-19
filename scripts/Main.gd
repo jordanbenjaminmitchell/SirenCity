@@ -129,6 +129,17 @@ var zone="body"
 var tab=0
 var page=0
 var turn=0.93
+var brush=Color("ff424b")
+var hue=0.0
+var sat=0.72
+var brightness=1.0
+var wheel_texture:Texture2D
+var paint_target:MeshInstance3D
+var paint_drag=0
+var last_painted=""
+const WHEEL_CENTER=Vector2(722,331)
+const WHEEL_RADIUS=142.0
+const BRIGHT_RECT=Rect2(898,183,55,296)
 var parent_time=0.0
 var secret=false
 var swaps=[]
@@ -261,6 +272,7 @@ func pick(t):
 	if mode==3:
 		selected=t
 		draft=gm.skin(t)
+		turn=0.93
 		tab=0
 		page=0
 		shop()
@@ -345,9 +357,11 @@ func swap_to(t):
 func shop():
 	clear()
 	stage="shop"
+	paint_target=null
+	paint_drag=0
 	preview=Node3D.new()
 	add_child(preview)
-	preview.position=Vector3(-10.65,1.1 if selected=="fire_helicopter" else 0.34,0)
+	preview.position=Vector3(-10.65,1.6 if selected=="fire_helicopter" else 0.84,0)
 	preview.rotation.y=turn
 	preview.scale=Vector3.ONE*1.94
 	toys.truck(preview,selected,draft)
@@ -359,21 +373,26 @@ func shop():
 		btn(540+i*238,25,224,78,["🎨","📣","👑"][i],["Paint","Horn","Top"][i],set_tab.bind(i),yellow if i==tab else cream)
 	var item=gm.item(selected)
 	if tab==0:
-		for i in 3:
-			var key=["body","trim","wheels"][i]
-			btn(542+i*234,136,216,74,"",["Body","Trim","Skids" if selected.ends_with("helicopter") else "Wheels"][i],choose_zone.bind(key),mint if zone==key else cream)
+		if wheel_texture==null:
+			var img=Image.create(288,288,false,Image.FORMAT_RGBA8)
+			for y in 288:
+				for x in 288:
+					var d=Vector2(x-143.5,y-143.5)/143.5
+					var radius=d.length()
+					if radius<=1:img.set_pixel(x,y,Color.from_hsv(fposmod(d.angle()/TAU,1),radius,1.0))
+			wheel_texture=ImageTexture.create_from_image(img)
+		btn(35,483,96,74,"⬅","",rotate_preview.bind(-1))
+		btn(399,483,96,74,"➡","",rotate_preview.bind(1))
 		for i in paint_colors.size():
 			var color=paint_colors[i]
-			btn(544+i%6*115,234+i/6*103,98,88,"","✓" if draft.get(zone)==color else "",repaint.bind(color),color)
-		btn(544,451,323,82,"💾","Save",save_skin,mint)
-		btn(888,451,323,82,"⭐","Original",equip.bind(-1),cream)
+			btn(1002+i%3*80,177+i/3*73,68,61,"","",brush_color.bind(color),color)
+		btn(545,509,330,70,"💾","Save",save_skin,mint)
+		btn(893,509,346,70,"⭐","Original",equip.bind(-1),cream)
 		for i in item.looks.size():
 			var look=item.looks[i]
-			var b=btn(546+i*115,577,97,82,"","★" if item.active==i else str(i+1),equip.bind(i),look.get("body","e0eeff"))
-			b.draw.connect(func():
-				b.draw_circle(Vector2(20,18),10,Color(look.get("trim",cream)))
-				b.draw_circle(Vector2(76,18),10,Color(look.get("wheels","a2b3c8")))
-			)
+			var swatch=look.get("body","e0eeff")
+			if look.has("parts") and not look.parts.is_empty():swatch=look.parts.values()[0]
+			btn(546+i*115,610,97,69,"","★" if item.active==i else str(i+1),equip.bind(i),swatch)
 	else:
 		var data=gm.horns if tab==1 else gm.toppers
 		for i in 10:
@@ -409,8 +428,86 @@ func change_page(d):
 	page=posmod(page+d,ceili(gm.horns.size()/10.0) if tab==1 else 5)
 	shop()
 func repaint(color):
-	draft[zone]=color
-	shop()
+	brush_color(color)
+func rotate_preview(dir):
+	turn+=dir*PI/2
+	preview.rotation.y=turn
+	paint_target=null
+func brush_color(color):
+	brush=Color(color)
+	hue=brush.h
+	sat=brush.s
+	brightness=brush.v
+	if is_instance_valid(paint_target):paint_mesh(paint_target)
+func paint_mesh(mesh):
+	paint_target=mesh
+	if not draft.has("parts"):draft["parts"]={}
+	draft.parts[str(mesh.get_meta("paint_id"))]=brush.to_html(false)
+	toys.paint_piece(mesh,brush.to_html(false))
+func paint_pick(pos):
+	var origin=cam.project_ray_origin(pos)
+	var direction=cam.project_ray_normal(pos)
+	var best=INF
+	var chosen:MeshInstance3D
+	for mesh in toys.paint_parts(preview):
+		var inv=mesh.global_transform.affine_inverse()
+		var o=inv*origin
+		var d=inv.basis*direction
+		if mesh.get_aabb().intersects_ray(o,d)==null:continue
+		var vertices=mesh.mesh.get_faces()
+		for i in range(0,vertices.size(),3):
+			var hit=Geometry3D.ray_intersects_triangle(o,d,vertices[i],vertices[i+1],vertices[i+2])
+			if hit!=null:
+				var dist=origin.distance_to(mesh.global_transform*hit)
+				if dist<best:
+					best=dist
+					chosen=mesh
+	if chosen:paint_mesh(chosen)
+func wheel_at(pos):
+	if paint_drag==1:
+		var d=pos-WHEEL_CENTER
+		hue=fposmod(d.angle()/TAU,1.0)
+		sat=clampf(d.length()/WHEEL_RADIUS,0,1)
+	elif paint_drag==2:
+		brightness=1-clampf((pos.y-BRIGHT_RECT.position.y)/BRIGHT_RECT.size.y,0,1)
+	elif paint_drag==3:
+		paint_pick(pos)
+		return
+	brush=Color.from_hsv(hue,sat,brightness)
+	if is_instance_valid(paint_target):paint_mesh(paint_target)
+func paint_input(e):
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+		if not e.pressed:
+			paint_drag=0
+			return
+		var pos=e.position
+		if pos.distance_to(WHEEL_CENTER)<=WHEEL_RADIUS+10:paint_drag=1
+		elif BRIGHT_RECT.grow(12).has_point(pos):paint_drag=2
+		elif Rect2(20,110,485,369).has_point(pos):paint_drag=3
+		else:paint_drag=0
+		if paint_drag:wheel_at(pos)
+	elif e is InputEventMouseMotion and paint_drag:
+		wheel_at(e.position)
+func paint_wheel():
+	box(22,117,461,47,ink,17)
+	label("Tap any piece to paint it",22,149,461,27)
+	box(135,487,259,62,ink,17)
+	label("Turn when you want",135,526,259,19,cream)
+	label("Choose your color",540,151,418,27)
+	ui.draw_texture_rect(wheel_texture,Rect2(WHEEL_CENTER-Vector2.ONE*WHEEL_RADIUS,Vector2.ONE*2*WHEEL_RADIUS),false,Color(brightness,brightness,brightness))
+	for i in 100:
+		ui.draw_rect(Rect2(BRIGHT_RECT.position+Vector2(0,i*2.96),Vector2(55,3.2)),Color.from_hsv(hue,sat,1-i/99.0))
+	var wheel_pos=WHEEL_CENTER+Vector2.RIGHT.rotated(hue*TAU)*sat*WHEEL_RADIUS
+	ui.draw_arc(wheel_pos,10,0,TAU,32,Color.BLACK,5,true)
+	ui.draw_arc(wheel_pos,10,0,TAU,32,Color.WHITE,2,true)
+	var by=BRIGHT_RECT.position.y+(1-brightness)*BRIGHT_RECT.size.y
+	ui.draw_rect(Rect2(891,by-4,69,8),Color.WHITE)
+	box(1001,475,238,24,brush.to_html(false),9)
+	if is_instance_valid(paint_target):
+		var pt=cam.unproject_position(paint_target.global_position)
+		if pt.x<505 and pt.y>110 and pt.y<480:
+			ui.draw_arc(pt,18,0,TAU,32,Color.WHITE,3,true)
+
 func save_skin():
 	if not draft.is_empty():gm.save_look(selected,draft)
 	shop()
@@ -748,6 +845,9 @@ func hit_pos(i):
 		"crane","skycrane_helicopter":return Vector2(650,377) if i==0 else Vector2(923,242)
 	return Vector2(548+i*157,269+(i%2)*102)
 func _unhandled_input(e):
+	if stage=="shop" and tab==0:
+		paint_input(e)
+		return
 	if stage!="action" or gm.profile.hold:return
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
 		dragging=e.pressed
@@ -795,10 +895,7 @@ func _process(delta):
 	elif stage=="win":
 		cheer+=delta
 		if cheer>10:garage(mode)
-	elif stage=="shop":
-		turn=fmod(turn+delta*0.61,TAU)
-		preview.rotation.y=turn
-		toys.animate(preview,delta)
+	
 	elif stage=="settings" and secret:
 		parent_time+=delta
 		if parent_time>=3:toggle_setting("all")
@@ -837,7 +934,8 @@ func paint():
 		box(505,0,775,720,ink,0)
 		box(147,20,334,84,ink)
 		label(gm.VEHICLE_CATALOG[selected].name,147,72,334,30)
-		if tab!=0:
+		if tab==0:paint_wheel()
+		else:
 			var data=gm.horns if tab==1 else gm.toppers
 			var idx=int(gm.item(selected).horn if tab==1 else gm.item(selected).topper)
 			label(data[idx].name if idx>=0 else "Factory horn",530,620,715,31,yellow)

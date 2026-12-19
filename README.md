@@ -1,6 +1,6 @@
 # Rescue City
 
-**[Download the Android APK · v1.4](https://github.com/jordanbenjaminmitchell/RescueCity/releases/download/v1.4/Rescue-City-1.4.apk)**
+**[Download the Android APK · v1.5](https://github.com/jordanbenjaminmitchell/RescueCity/releases/download/v1.5/Rescue-City-1.5.apk)**
 
 Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Rescue City is a touch-friendly Godot game with 14 vehicles, 75 missions and a free-drive town. There are no time limits or failed missions.
 
@@ -27,7 +27,7 @@ On desktop, use the arrow keys or WASD to drive, Space for the siren and H for t
 
 ## Build
 
-Open project.godot with Godot 4.8. For Android, install matching export templates and configure the Android SDK and Java paths. The signed ARM64 release uses package com.emergencydispatch.heroes and version code 5. Keep private signing files outside the repository. To build a local debug APK with the Android preset, run these commands from the repository root.
+Open project.godot with Godot 4.8. For Android, install matching export templates and configure the Android SDK and Java paths. The signed ARM64 release uses package com.emergencydispatch.heroes and version code 6. Keep private signing files outside the repository. To build a local debug APK with the Android preset, run these commands from the repository root.
 
 ```sh
 godot --headless --import
@@ -40,3 +40,7 @@ The included audio is ready to use. To rebuild the 24 ground-vehicle loops, inst
 ## Credits
 
 Vehicle models are generated in scripts/Toys.gd. Offline speech uses CMU Flite. Icons and character illustrations use [Twemoji 14.0.2](https://github.com/twitter/twemoji) by Twitter and other contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Graphics were resized, combined and animated. See [the license](Twemoji-LICENSE.txt).
+
+### Individual paint pieces (v1.5)
+
+Use the color wheel and brightness bar or pick a swatch. Tap or drag over a vehicle to paint each individual visible piece. Change the color to recolor the last selected piece. Use the left and right arrows to view other sides. The vehicle stays still until you choose to turn it. Save your design or choose Original to restore its factory look.
