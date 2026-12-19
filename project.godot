@@ -58,3 +58,11 @@ general/text_to_speech=true
 [physics]
 common/physics_interpolation=true
 common/physics_ticks_per_second=60
+
+[layer_names]
+
+3d_physics/layer_1="WorldSolids"
+3d_physics/layer_2="PlayerGround"
+3d_physics/layer_3="TrafficAndTrain"
+3d_physics/layer_4="WaterBarrier"
+3d_physics/layer_5="WorldBounds"
