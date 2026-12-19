@@ -201,7 +201,7 @@
       "target_zone": [
         -10,
         0,
-        14
+        22
       ],
       "pic": "\ud83d\udc22"
     },
@@ -352,7 +352,7 @@
       "celebration_line": "All better! That dinosaur band-aid looks awesome!",
       "sound_cue": "sparkle_heal",
       "target_zone": [
-        14,
+        22,
         0,
         -10
       ],
@@ -386,7 +386,7 @@
       "celebration_line": "A sip of water and a rest\u2014feeling great again!",
       "sound_cue": "giggle_happy",
       "target_zone": [
-        8,
+        0,
         0,
         14
       ],
@@ -524,7 +524,7 @@
       "target_zone": [
         10,
         0,
-        10
+        22
       ],
       "pic": "\ud83d\ude90"
     },
@@ -575,7 +575,7 @@
       "target_zone": [
         -12,
         0,
-        8
+        0
       ],
       "pic": "\ud83d\ude97"
     },
@@ -641,7 +641,7 @@
       "celebration_line": "Hooray! Story time is saved for everyone!",
       "sound_cue": "cheer_yay",
       "target_zone": [
-        -8,
+        0,
         0,
         -8
       ],
@@ -692,7 +692,7 @@
       "celebration_line": "Splash! The ducks love their brand-new pond!",
       "sound_cue": "dig_scoop",
       "target_zone": [
-        14,
+        22,
         0,
         -12
       ],
@@ -745,7 +745,7 @@
       "target_zone": [
         -12,
         0,
-        -14
+        -22
       ],
       "pic": "\ud83d\udedd"
     },
@@ -813,7 +813,7 @@
       "target_zone": [
         16,
         0,
-        14
+        17
       ],
       "pic": "\ud83c\udfe0"
     },
@@ -1306,7 +1306,7 @@
       "target_zone": [
         -102,
         0,
-        -76
+        -84
       ],
       "pic": "\ud83d\ude9a"
     },
@@ -1355,9 +1355,9 @@
       "celebration_line": "All better! Happy camping under the pines!",
       "sound_cue": "sparkle_heal",
       "target_zone": [
-        16,
+        12,
         0,
-        -74
+        -72
       ],
       "pic": "\u26fa"
     },
@@ -1442,7 +1442,7 @@
       "target_zone": [
         -110,
         0,
-        -18
+        -12
       ],
       "pic": "\ud83d\udca7"
     },
@@ -1476,7 +1476,7 @@
       "target_zone": [
         -72,
         0,
-        18
+        12
       ],
       "pic": "\ud83c\udf66"
     },
@@ -1661,7 +1661,7 @@
       "celebration_line": "Boom-crash! Best carnival parade ever!",
       "sound_cue": "parade_drum",
       "target_zone": [
-        102,
+        96,
         0,
         104
       ],
@@ -1678,7 +1678,7 @@
       "celebration_line": "No more wobbles! Ready for cotton candy!",
       "sound_cue": "cheer_yay",
       "target_zone": [
-        74,
+        79,
         0,
         104
       ],
