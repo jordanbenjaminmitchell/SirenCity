@@ -158,7 +158,7 @@ func _build_truck(p, t, skin: Dictionary = {}):
 		return
 	var work = t in ["bulldozer", "excavator", "dump_truck", "crane"]
 	var defaults = {
-		"fire_truck": red, "ambulance": white, "police_car": blue,
+		"fire_truck": red, "ambulance": white, "police_car": blue, "mail_truck": white,
 		"tow_truck": "04ac9e", "excavator": sun, "bulldozer": "ff7925",
 		"dump_truck": "80bc32", "crane": "ffc424"
 	}
@@ -200,10 +200,14 @@ func _build_truck(p, t, skin: Dictionary = {}):
 		wheel(p, 0.92, 0, 0.44, rim)
 
 	match t:
-		"ambulance", "fire_truck":
+		"ambulance", "fire_truck", "mail_truck":
 			part(p, Vector3(0, 1.48, -1), Vector3(1.95, 1.31, 1.98), c)
 			for s in [-1, 1]:
-				if t == "ambulance":
+				if t == "mail_truck":
+					part(p, Vector3(s, 1.5, -1), Vector3(.07,.22,1.92), "2357c9")
+					part(p, Vector3(s, 1.25, -1), Vector3(.07,.14,1.92), "e63946")
+					if s == 1:part(p, Vector3(0, 2.25, -0.2), Vector3(.55,.28,.55), "ffd440")
+				elif t == "ambulance":
 					for size in [Vector3(0.08, 0.88, 0.29), Vector3(0.09, 0.29, 0.88)]:
 						part(p, Vector3(s, 1.58, -1), size, trim if trim != "" else red)
 				else:

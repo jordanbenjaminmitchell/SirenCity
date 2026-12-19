@@ -14,6 +14,7 @@ const VEHICLE_CATALOG := {
 	"fire_truck": {"name": "Fire Truck", "color": Color(0.92, 0.16, 0.16), "siren_base": 580.0, "siren_mod": 240.0, "horn_freq": 185.0},
 	"police_car": {"name": "Police Car", "color": Color(0.14, 0.34, 0.85), "siren_base": 720.0, "siren_mod": 320.0, "horn_freq": 340.0},
 	"ambulance": {"name": "Ambulance", "color": Color(0.96, 0.96, 0.98), "siren_base": 620.0, "siren_mod": 190.0, "horn_freq": 260.0},
+	"mail_truck": {"name": "Mail Truck", "color": Color(0.18, 0.42, 0.85), "siren_base": 520.0, "siren_mod": 110.0, "horn_freq": 185.0},
 	"tow_truck": {"name": "Tow Truck", "color": Color(0.95, 0.68, 0.12), "siren_base": 440.0, "siren_mod": 90.0, "horn_freq": 150.0},
 	"excavator": {"name": "Excavator", "color": Color(0.96, 0.76, 0.08), "siren_base": 420.0, "siren_mod": 60.0, "horn_freq": 140.0},
 	"bulldozer": {"name": "Bulldozer", "color": Color(0.92, 0.56, 0.08), "siren_base": 390.0, "siren_mod": 50.0, "horn_freq": 130.0},
@@ -44,7 +45,7 @@ func load_scenarios() -> void:
 func get_mode_vehicles() -> Array:
 	if current_mode == "construction":
 		return ["excavator", "bulldozer", "dump_truck", "crane","skycrane_helicopter"]
-	return ["fire_truck", "police_car", "ambulance", "tow_truck","fire_helicopter","police_helicopter","medevac_helicopter","sar_helicopter","helicopter"]
+	return ["fire_truck", "police_car", "ambulance", "tow_truck","mail_truck","fire_helicopter","police_helicopter","medevac_helicopter","sar_helicopter","helicopter"]
 
 func pick_next_scenario() -> Dictionary:
 	var pool: Array = []

@@ -1683,6 +1683,108 @@
         104
       ],
       "pic": "\ud83c\udf88"
+    },
+    {
+      "id": 100,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Sunny Suburbs Morning Mail",
+      "dispatch_script": "Post Office calling! Sunny Suburbs needs a stack of happy birthday cards delivered right away!",
+      "wrong_vehicle_hint": "Send the Mail Truck to deliver the birthday cards!",
+      "action_prompt": "TAP TO DELIVER MAIL!",
+      "celebration_line": "Ding-dong! Happy mail delivered to Sunny Suburbs!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -90,
+        0,
+        -20
+      ],
+      "pic": "\ud83d\udce6"
+    },
+    {
+      "id": 101,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Airport Air-Mail Rush",
+      "dispatch_script": "A big bag of postcards just arrived at Skyport Airport! Zoom over and pick it up!",
+      "wrong_vehicle_hint": "Send the Mail Truck to Skyport Airport for the air-mail!",
+      "action_prompt": "TAP TO LOAD AIR-MAIL!",
+      "celebration_line": "Awesome! Every postcard is on its way!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -90,
+        0,
+        -104
+      ],
+      "pic": "\u2708"
+    },
+    {
+      "id": 102,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Pinewood Camper Package",
+      "dispatch_script": "The campers in Pinewood Forest ordered a box of cozy marshmallows! Deliver it by the tents!",
+      "wrong_vehicle_hint": "We need the Mail Truck to drop off the marshmallow box!",
+      "action_prompt": "TAP TO DROP BOX!",
+      "celebration_line": "Yay! S'mores time in Pinewood Forest!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        0,
+        0,
+        -90
+      ],
+      "pic": "\u26fa"
+    },
+    {
+      "id": 103,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Beach Postcard Delivery",
+      "dispatch_script": "The lighthouse keeper at Turquoise Beach is waiting for a big sunny postcard!",
+      "wrong_vehicle_hint": "Drive the Mail Truck out to Turquoise Beach!",
+      "action_prompt": "TAP TO DELIVER CARD!",
+      "celebration_line": "Woohoo! Special delivery at the beach!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        90,
+        0,
+        -14
+      ],
+      "pic": "\ud83c\udfd6"
+    },
+    {
+      "id": 104,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Meadow Farm Tractor Part",
+      "dispatch_script": "Meadow Farm ordered a shiny new bell for the red barn! Drop it off by the silo!",
+      "wrong_vehicle_hint": "Send the Mail Truck to Meadow Farm!",
+      "action_prompt": "TAP TO DELIVER BELL!",
+      "celebration_line": "Ding-ding! Thank you, Mail Truck!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        16,
+        0,
+        90
+      ],
+      "pic": "\ud83d\ude9c"
+    },
+    {
+      "id": 105,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Funfair Party Invitations",
+      "dispatch_script": "The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!",
+      "wrong_vehicle_hint": "Send the Mail Truck to Funfair Park!",
+      "action_prompt": "TAP TO DROP INVITES!",
+      "celebration_line": "Hooray! Everyone got their party invite!",
+      "sound_cue": "parade_drum",
+      "target_zone": [
+        104,
+        0,
+        76
+      ],
+      "pic": "\ud83c\udf88"
     }
   ]
 }

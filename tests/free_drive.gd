@@ -35,6 +35,14 @@ func go():
 		if t in ["police_car","ambulance"]:continue
 		g.open_swap()
 		g.swap_to(t)
+		if t=="mail_truck":
+			for i in 3:
+				g.car.next_signal()
+				assert(g.car.tones[g.car.channel].playing)
+			g.car.toggle_siren()
+			for i in 16:g.toybox.trigger_equipment()
+			assert(g.toybox.dumped_piles.size()==14)
+			print("Mail truck signals and parcels passed")
 		g.drive_tick(1.6)
 		g.car.position=g.target
 		g.drive_tick(.1)

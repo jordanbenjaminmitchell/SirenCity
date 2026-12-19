@@ -2,7 +2,9 @@
 
 Siren City (formerly Rescue City)
 
-**[Latest Android release](https://github.com/jordanbenjaminmitchell/SirenCity/releases/latest)** · Source v1.9.5 adds rounded bumpers, smoother wall slides and a single softer rebound.
+**[Download Siren City 1.9.6 for Android](https://github.com/jordanbenjaminmitchell/SirenCity/releases/download/v1.9.6/Siren-City-1.9.6.apk)** · [All releases](https://github.com/jordanbenjaminmitchell/SirenCity/releases)
+
+Choose the Mail Truck in Rescue or Free Drive. Look for missions 100–105 on the Rescue board, or tap the parcel button in Free Drive to leave packages around town. The three signals are Chime, Beep and Ding-dong. New delivery lines use device speech when available, with recorded cues as a fallback.
 
 Install the ARM64 APK over 1.7 to keep saved games. In Free Drive, choose the ambulance and collect a patient with a green face. Follow the hospital marker to finish the trip. Turn on your siren to watch people wave and move aside.
 
@@ -47,7 +49,7 @@ On main, bump both version/name and version/code in export_presets.cfg. The rele
 ## Version 1.8b — Playable HQ Stations & Pattern Paint Shop (Includes All 1.8a Features)
 
 - **Playable Fire, Police & Ambulance Stations (`scripts/Stations.gd`)** — Drive into the Fire HQ, Police HQ, or Medic HQ bay to roll open the animated garage doors, tap the big red **Station Alarm!** button, flash the station beacons, and roll out with a **2-truck flashing rescue convoy**.
-- **Full Paint Shop Upgrade (All 14 Vehicles)** — Paint any individual piece by tapping/dragging, coat the whole vehicle with **Fill All** or **Rainbow**, or choose from **10 seamless patterns** (`Zebra`, `Leopard`, `Rainbow`, `Dots`, `Stars`, `Flames`, `Camo`, `Checkers`, `Tie-Dye`, `Hearts`) that wrap cleanly on every truck and helicopter and save/load in your 6 custom skin slots.
+- **Full Paint Shop Upgrade (All 15 Vehicles)** — Paint any individual piece by tapping/dragging, coat the whole vehicle with **Fill All** or **Rainbow**, or choose from **10 seamless patterns** (`Zebra`, `Leopard`, `Rainbow`, `Dots`, `Stars`, `Flames`, `Camo`, `Checkers`, `Tie-Dye`, `Hearts`) that wrap cleanly on every truck and helicopter and save/load in your 6 custom skin slots.
 - **Includes All 1.8a Toy Box Features** — Unified Action button, Police → Jail patrol, Ambulance → green-faced sick patient → Hospital rescue, live vehicle equipment, gravity-dropped lifted props, erupting hydrants, box stacks, pumpkins, breakable fences, trampolines, inflatables, windmills, rainbow car wash, mud tracks, and 5-duckling parade.
 
 ---
@@ -86,7 +88,7 @@ Tap **Voice ON** in the garage or Settings to silence speech and dispatch chirps
 
 Interactive missions are the new default on the first launch of 1.6. Tap the corner hand button for hold-to-help. The game remembers subsequent choices by player. There are 13 interaction types, including tracing, towing, matching supplies, copying patterns, and searching with a spotlight.
 
-Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Siren City is a touch-friendly Godot game with 14 vehicles, 99 missions and a free-drive town. There are no time limits or failed missions.
+Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Siren City is a touch-friendly Godot game with 15 vehicles, 105 missions and a free-drive town. There are no time limits or failed missions.
 
 ![Siren City garage](docs/garage.png)
 

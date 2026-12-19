@@ -34,6 +34,7 @@ func pattern_name():
 		"fire_truck":return ["Mechanical","Dual wail","Air blast"][signal_mode]
 		"police_car":return ["Wail","Yelp","Phaser"][signal_mode]
 		"ambulance":return ["Hi-lo","Sweep","Rapid"][signal_mode]
+		"mail_truck":return ["Chime","Beep","Ding-dong"][signal_mode]
 		_:return ["Reverse","Whoosh","Double"][signal_mode]
 func silence(i):
 	var node=tones[i]

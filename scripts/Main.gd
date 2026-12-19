@@ -310,7 +310,7 @@ func garage(m):
 		btn(426,605,428,88,"🏆","My truck photos",open_album,mint)
 	grid(gm.get_mode_vehicles() if m<2 else gm.VEHICLE_CATALOG.keys(),pick,315 if m<2 else 212,365 if m<2 else (380 if m==3 else 464))
 func grid(fleet,callback,y,h):
-	var cols=7 if fleet.size()>10 else 5
+	var cols=8 if fleet.size()>14 else (7 if fleet.size()>10 else 5)
 	var rows=ceili(float(fleet.size())/cols)
 	var width=floori(1220.0/cols)
 	var height=floori(float(h)/rows)
@@ -323,7 +323,7 @@ func grid(fleet,callback,y,h):
 		cards[t]=b
 		if stage=="swap":swaps.append(b)
 func repeat_call():
-	VoiceManager.named(message)
+	VoiceManager.named(message, "Welcome, {kid}!" if mode<2 and s.vehicle_type=="mail_truck" else "")
 var name_entry:LineEdit
 func switch_kid():
 	clear()
@@ -403,7 +403,7 @@ func pick(t):
 		shop()
 		return
 	if mode<2 and t!=s.vehicle_type:
-		VoiceManager.speak(s.wrong_vehicle_hint+" Try the "+gm.VEHICLE_CATALOG[s.vehicle_type].name+"!")
+		VoiceManager.speak(s.wrong_vehicle_hint+" Try the "+gm.VEHICLE_CATALOG[s.vehicle_type].name+"!", "Welcome, {kid}!" if s.vehicle_type=="mail_truck" else "")
 		var correct=cards[s.vehicle_type]
 		correct.pivot_offset=correct.size/2
 		var tw=correct.create_tween().set_loops(3)
@@ -767,6 +767,7 @@ func select_extra(idx):
 const EVENTS={
 	"fire_truck":["🔥","💧","Spray!"],
 	"ambulance":["🩹","❤","Help!"],
+	"mail_truck":["📦","📦","Deliver!"],
 	"tow_truck":["🚗","🪝","Tow!"],
 	"excavator":["🕳","⛏","Dig!"],
 	"bulldozer":["🪨","🚜","Push!"],
@@ -1269,7 +1270,7 @@ func action_ui():
 		action.button_up.connect(stop_action)
 	else:
 		prompt=instruction
-	VoiceManager.speak(prompt.to_lower())
+	VoiceManager.speak(prompt.to_lower(), "hold to dump load!" if s.vehicle_type=="mail_truck" else "")
 func toggle_action():
 	gm.profile.hold=not gm.profile.hold
 	gm.save_profile()
@@ -1322,6 +1323,7 @@ func prepare_task():
 	elif t=="fire_truck":task="ladder" if id in [1,2] else "hose"
 	elif t=="police_car":task="pattern" if id%2 else "escort"
 	elif t=="ambulance":task="match" if id%2 else "bandage"
+	elif t=="mail_truck":task="count_tap"
 	elif t=="tow_truck":task="winch"
 	elif t=="bulldozer":task="push"
 	elif t=="excavator":task="dig"
@@ -1687,7 +1689,7 @@ func win():
 	wipe()
 	if gm.profile.hold:pop_sound(s.vehicle_type)
 	gm.complete_current_mission()
-	VoiceManager.named("You did it, {kid}! "+s.celebration_line)
+	VoiceManager.named("You did it, {kid}! "+s.celebration_line, "Great work, {kid}!" if s.vehicle_type=="mail_truck" else "")
 	cheer=0
 	btn(460,563,360,100,"⭐","Next call",garage.bind(mode),mint)
 	btn(28,24,106,98,"🏡","",garage.bind(mode))
@@ -1845,7 +1847,10 @@ func rescue():
 		ui.draw_set_transform(Vector2.ZERO)
 	else:pic(s.vehicle_type,tx,344,370,274)
 	var icon=s.pic
-	if id>50:
+	if s.vehicle_type=="mail_truck":
+		pic(icon,945,300,150)
+		pic("📦",500+370*p,363-110*sin(PI*p),98)
+	elif id>50:
 		var x=915-250*p
 		var y=399-164*p
 		if id in [51,52,53,71]:

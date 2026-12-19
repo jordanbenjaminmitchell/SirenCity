@@ -205,6 +205,8 @@ func equip_label(v_type: String) -> Array:
 		return ["💧", "Spray ON" if equip_active else "Water!"]
 	if v_type == "police_car":
 		return ["🚧", "Roadblock!"]
+	if v_type == "mail_truck":
+		return ["📦", "Deliver Mail!"]
 	if v_type == "ambulance":
 		return ["❤", "Close" if stretcher_out else "Stretcher!"]
 	if v_type == "bulldozer":
@@ -253,6 +255,18 @@ func trigger_equipment() -> void:
 		car.play_horn()
 		return
 
+	if t == "mail_truck":
+		var pkg := Node3D.new()
+		pkg.position = car.position + Vector3(0, 0.33, 0) + car.transform.basis.x * 2.2
+		add_child(pkg)
+		toys.part(pkg, Vector3.ZERO, Vector3(0.95, 0.65, 0.95), "d99b52")
+		toys.part(pkg, Vector3(0, 0.34, 0), Vector3(0.97, 0.08, 0.22), "fff2ce")
+		dumped_piles.append(pkg)
+		if dumped_piles.size() > 14:
+			var old_pkg = dumped_piles.pop_front()
+			if is_instance_valid(old_pkg): old_pkg.queue_free()
+		car.sound("18_magic_sparkle.wav")
+		return
 	if t == "ambulance":
 		stretcher_out = not stretcher_out
 		if stretcher_out:

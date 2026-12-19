@@ -52,7 +52,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [audio]
 
-general/text_to_speech=false
+general/text_to_speech=true
+
 
 [physics]
 common/physics_interpolation=true

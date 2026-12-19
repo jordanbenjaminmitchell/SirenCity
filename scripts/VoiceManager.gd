@@ -33,18 +33,28 @@ func _ready():
 	chirp.data=bytes
 	beep.stream=chirp
 func stop():
+	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):DisplayServer.tts_stop()
 	serial+=1
 	player.stop()
 	beep.stop()
 	MusicManager.set_duck("voice", false)
-func named(template:String):
+func named(template:String, fallback:String=""):
 	var name_key="Captain" if GameManager.slot=="Custom" else GameManager.kid
-	speak(template.replace("{kid}",name_key))
-func speak(words:String):
+	speak(template.replace("{kid}",name_key),fallback.replace("{kid}",name_key))
+func speak(words:String, fallback:String=""):
 	stop()
 	if muted:return
 	var path="res://voice/"+words.md5_text()+".mp3"
 	if not ResourceLoader.exists(path):
+		if fallback!="":
+			if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+				var voices=DisplayServer.tts_get_voices_for_language("en")
+				if not voices.is_empty():
+					DisplayServer.tts_speak(words,voices[0])
+					return
+			var kid="Captain" if GameManager.slot=="Custom" else GameManager.kid
+			speak(fallback.replace("{kid}",kid))
+			return
 		push_warning("Missing voice: "+words)
 		return
 	var current=serial

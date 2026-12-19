@@ -35,12 +35,12 @@ for mf in [
 ]:
     check((ROOT / "audio" / "music" / mf).exists(), f"Missing music track: {mf}")
 
-# 4. Validate all 99 scenarios
+# 4. Validate all 105 scenarios
 scenarios = json.loads((ROOT / "data" / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]
-check(len(scenarios) == 99, f"Expected 99 scenarios, found {len(scenarios)}")
+check(len(scenarios) == 105, f"Expected 105 scenarios, found {len(scenarios)}")
 seen_ids = set()
 valid_vehicles = {
-    "fire_truck", "police_car", "ambulance", "tow_truck",
+    "fire_truck", "police_car", "ambulance", "tow_truck", "mail_truck",
     "excavator", "bulldozer", "dump_truck", "crane",
     "fire_helicopter", "police_helicopter", "medevac_helicopter",
     "sar_helicopter", "skycrane_helicopter", "helicopter",
@@ -123,5 +123,5 @@ if errors:
 else:
     print("FULL TEST PASSED!")
     print(f"  - GDScript files checked for duplicate functions and unmatched delimiters")
-    print(f"  - 99 scenarios (75 downtown + 24 neighborhood): all valid IDs, vehicles, bounds, & SVGs")
+    print(f"  - 105 scenarios (75 downtown + 30 neighborhood): all valid IDs, vehicles, bounds, & SVGs")
     print(f"  - 50 toppers, 20 horns, 8 cozy music tracks, 6 weather modes: all verified")

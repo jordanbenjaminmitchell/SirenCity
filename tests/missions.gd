@@ -75,7 +75,7 @@ func go():
 			if g.stage!="win":print("FAIL ",s.id,g.task,g.progress)
 			assert(g.stage=="win")
 			await process_frame
-		print("99 missions complete, hold=",hold)
+		print("105 missions complete, hold=",hold)
 	print(names.size()," mechanics ",names.keys())
 	g.patrol()
 	g.drive_tick(.1)
