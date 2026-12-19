@@ -59,23 +59,98 @@ func truck(p,t,skin: Dictionary = {}):
 			part(p,Vector3(side*.39,.99,1.23),Vector3(.15,.17,.18),"ffffc7",1)
 	var pieces=paint_parts(p)
 	var colors=skin.get("parts",{})
+	var fill_val:String=str(skin.get("fill",""))
 	for i in pieces.size():
 		var mesh=pieces[i]
 		if mesh.mesh is BoxMesh and mesh.scale[mesh.scale.min_axis_index()]>.18:
 			mesh.mesh=rounded_block(mesh.scale)
 			mesh.scale=Vector3.ONE
 		mesh.set_meta("paint_id",str(i))
-		if colors.has(str(i)):paint_piece(mesh,colors[str(i)])
+		if colors.has(str(i)):
+			paint_piece(mesh,colors[str(i)])
+		elif fill_val!="":
+			paint_piece(mesh,fill_val)
 func paint_parts(p):
 	var pieces=[]
 	for node in p.get_children():
 		if node is MeshInstance3D:pieces.append(node)
 		pieces.append_array(paint_parts(node))
 	return pieces
+const PATTERNS=["zebra","leopard","rainbow","dots","stars","flames","camo","checkers","tiedye","hearts"]
+static var pattern_cache:Dictionary={}
+func get_pattern_texture(pname:String)->ImageTexture:
+	if pattern_cache.has(pname):return pattern_cache[pname]
+	var sz:=64
+	var img:=Image.create(sz,sz,false,Image.FORMAT_RGBA8)
+	for y in sz:
+		for x in sz:
+			var u:=float(x)/sz
+			var v:=float(y)/sz
+			var col:=Color.WHITE
+			match pname:
+				"zebra":
+					var wave=sin(v*TAU*2.0)*0.08
+					col=Color("1b2432") if int((u+wave)*10.0)%2==0 else Color("fffaf0")
+				"leopard":
+					col=Color("f5b942")
+					var gx=fposmod(u*4.0,1.0)-0.5
+					var gy=fposmod(v*4.0+0.5*int(u*4.0),1.0)-0.5
+					var d=Vector2(gx,gy).length()
+					if d<0.28 and d>0.15:col=Color("3a2618")
+					elif d<=0.15:col=Color("d98a2b")
+				"rainbow":
+					col=Color.from_hsv(fposmod(u+v*0.5,1.0),0.85,1.0)
+				"dots":
+					col=Color("3ec1f3")
+					var dx=fposmod(u*4.0,1.0)-0.5
+					var dy=fposmod(v*4.0,1.0)-0.5
+					if Vector2(dx,dy).length()<0.28:
+						var ci=(int(u*4.0)+int(v*4.0))%4
+						col=[Color("ff424b"),Color("ffd440"),Color("ff66b2"),Color("6df3c8")][ci]
+				"stars":
+					col=Color("1e3a6d")
+					var sx=absf(fposmod(u*3.0,1.0)-0.5)
+					var sy=absf(fposmod(v*3.0,1.0)-0.5)
+					if (sx+sy)<0.22 or (sx<0.09 and sy<0.32) or (sy<0.09 and sx<0.32):
+						col=Color("ffd440")
+				"flames":
+					var fwave=0.5+0.25*sin(u*TAU*3.0)+0.12*cos(u*TAU*5.0)
+					if v>fwave+0.15:col=Color("ffd440")
+					elif v>fwave-0.08:col=Color("ff7925")
+					else:col=Color("e62e2e")
+				"camo":
+					var n=sin(u*TAU*2.0+sin(v*TAU*2.0))+cos(v*TAU*3.0-u*TAU)
+					if n>0.7:col=Color("2f5d34")
+					elif n>0.0:col=Color("588f46")
+					elif n>-0.7:col=Color("b69b6d")
+					else:col=Color("4b382a")
+				"checkers":
+					col=Color("1c2536") if (int(u*6.0)+int(v*6.0))%2==0 else Color("ffffff")
+				"tiedye":
+					var ang=atan2(v-0.5,u-0.5)
+					var rad=Vector2(u-0.5,v-0.5).length()
+					col=Color.from_hsv(fposmod(ang/TAU+rad*2.2,1.0),0.72,1.0)
+				"hearts":
+					col=Color("fff2f6")
+					var hx=(fposmod(u*3.0,1.0)-0.5)*2.6
+					var hy=-(fposmod(v*3.0,1.0)-0.5)*2.6
+					var eq=pow(hx*hx+hy*hy-0.65,3.0)-hx*hx*hy*hy*hy
+					if eq<0.0:col=Color("ff477e")
+			img.set_pixel(x,y,col)
+	var tex:=ImageTexture.create_from_image(img)
+	pattern_cache[pname]=tex
+	return tex
 func paint_piece(mesh,color):
 	var mat=StandardMaterial3D.new()
-	mat.albedo_color=Color(color)
-	mat.roughness=0.7
+	mat.roughness=0.68
+	var s:=str(color)
+	if s.begins_with("pat:"):
+		mat.albedo_texture=get_pattern_texture(s.substr(4))
+		mat.uv1_triplanar=true
+		mat.uv1_scale=Vector3(0.42,0.42,0.42)
+		mat.albedo_color=Color.WHITE
+	else:
+		mat.albedo_color=Color(s)
 	mesh.material_override=mat
 func _build_truck(p, t, skin: Dictionary = {}):
 	if t.ends_with("helicopter"):
@@ -257,10 +332,10 @@ func decorate(p,t):
 	drv.render_priority=3
 	p.add_child(drv)
 	if t.ends_with("helicopter"):
-		drv.position=Vector3(0,1.52,1.59)
+		drv.position=Vector3(0,1.52,1.15)
 	else:
 		var cop=t=="police_car"
-		drv.position=Vector3(0,1.32 if cop else 1.68,1.17 if cop else 1.84)
+		drv.position=Vector3(0,1.32 if cop else 1.68,0.85 if cop else 1.52)
 
 	var d_idx=int(GameManager.item(t).get("decal",0))
 	if d_idx>0 and d_idx<GameManager.DECALS.size() and GameManager.unlocked(GameManager.DECALS[d_idx]):
@@ -276,7 +351,7 @@ func decorate(p,t):
 			if t.ends_with("helicopter"):
 				dec.position=Vector3(side*0.95,1.25,-0.25)
 			else:
-				dec.position=Vector3(side*1.15,1.02 if t=="police_car" else 1.48,-0.85)
+				dec.position=Vector3(side*1.02,1.02 if t=="police_car" else 1.28,-0.85)
 
 	var i=int(GameManager.item(t).topper)
 	if i<=0 or not GameManager.unlocked(GameManager.toppers[i]):return

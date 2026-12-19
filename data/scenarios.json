@@ -16,7 +16,7 @@
         0,
         -14
       ],
-      "pic": "🐈"
+      "pic": "\ud83d\udc08"
     },
     {
       "id": 2,
@@ -33,7 +33,7 @@
         0,
         -12
       ],
-      "pic": "🐱"
+      "pic": "\ud83d\udc31"
     },
     {
       "id": 3,
@@ -50,7 +50,7 @@
         0,
         12
       ],
-      "pic": "🪁"
+      "pic": "\ud83e\ude81"
     },
     {
       "id": 4,
@@ -67,7 +67,7 @@
         0,
         16
       ],
-      "pic": "🔥"
+      "pic": "\ud83d\udd25"
     },
     {
       "id": 5,
@@ -84,7 +84,7 @@
         0,
         -20
       ],
-      "pic": "🍿"
+      "pic": "\ud83c\udf7f"
     },
     {
       "id": 6,
@@ -101,7 +101,7 @@
         0,
         -22
       ],
-      "pic": "🐘"
+      "pic": "\ud83d\udc18"
     },
     {
       "id": 7,
@@ -118,7 +118,7 @@
         0,
         18
       ],
-      "pic": "🎂"
+      "pic": "\ud83c\udf82"
     },
     {
       "id": 8,
@@ -135,7 +135,7 @@
         0,
         8
       ],
-      "pic": "🛝"
+      "pic": "\ud83d\udedd"
     },
     {
       "id": 9,
@@ -152,7 +152,7 @@
         0,
         22
       ],
-      "pic": "🐥"
+      "pic": "\ud83d\udc25"
     },
     {
       "id": 10,
@@ -169,7 +169,7 @@
         0,
         -24
       ],
-      "pic": "🎈"
+      "pic": "\ud83c\udf88"
     },
     {
       "id": 11,
@@ -186,7 +186,7 @@
         0,
         6
       ],
-      "pic": "🦆"
+      "pic": "\ud83e\udd86"
     },
     {
       "id": 12,
@@ -203,7 +203,7 @@
         0,
         14
       ],
-      "pic": "🐢"
+      "pic": "\ud83d\udc22"
     },
     {
       "id": 13,
@@ -220,7 +220,7 @@
         0,
         -6
       ],
-      "pic": "🐑"
+      "pic": "\ud83d\udc11"
     },
     {
       "id": 14,
@@ -237,7 +237,7 @@
         0,
         -6
       ],
-      "pic": "🐶"
+      "pic": "\ud83d\udc36"
     },
     {
       "id": 15,
@@ -254,7 +254,7 @@
         0,
         18
       ],
-      "pic": "🥁"
+      "pic": "\ud83e\udd41"
     },
     {
       "id": 16,
@@ -271,7 +271,7 @@
         0,
         -16
       ],
-      "pic": "🧸"
+      "pic": "\ud83e\uddf8"
     },
     {
       "id": 17,
@@ -288,7 +288,7 @@
         0,
         0
       ],
-      "pic": "🚦"
+      "pic": "\ud83d\udea6"
     },
     {
       "id": 18,
@@ -305,7 +305,7 @@
         0,
         0
       ],
-      "pic": "🌿"
+      "pic": "\ud83c\udf3f"
     },
     {
       "id": 19,
@@ -322,7 +322,7 @@
         0,
         20
       ],
-      "pic": "🦜"
+      "pic": "\ud83e\udd9c"
     },
     {
       "id": 20,
@@ -339,7 +339,7 @@
         0,
         16
       ],
-      "pic": "🚌"
+      "pic": "\ud83d\ude8c"
     },
     {
       "id": 21,
@@ -356,7 +356,7 @@
         0,
         -10
       ],
-      "pic": "🧒"
+      "pic": "\ud83e\uddd2"
     },
     {
       "id": 22,
@@ -373,7 +373,7 @@
         0,
         4
       ],
-      "pic": "👧"
+      "pic": "\ud83d\udc67"
     },
     {
       "id": 23,
@@ -383,14 +383,14 @@
       "dispatch_script": "Uh-oh! Someone ate three giant slices of cake and has a rumbly tummy! Time for a checkup!",
       "wrong_vehicle_hint": "Let's send the Ambulance for a friendly tummy checkup!",
       "action_prompt": "TAP FOR CHECKUP!",
-      "celebration_line": "A sip of water and a rest—feeling great again!",
+      "celebration_line": "A sip of water and a rest\u2014feeling great again!",
       "sound_cue": "giggle_happy",
       "target_zone": [
         8,
         0,
         14
       ],
-      "pic": "👦"
+      "pic": "\ud83d\udc66"
     },
     {
       "id": 24,
@@ -400,14 +400,14 @@
       "dispatch_script": "A kid ate a giant blue snow cone way too fast and got a silly brain freeze!",
       "wrong_vehicle_hint": "The Ambulance paramedics know just how to warm up a brain freeze!",
       "action_prompt": "TAP TO WARM UP!",
-      "celebration_line": "Phew! Brain freeze is gone—eat slow next time!",
+      "celebration_line": "Phew! Brain freeze is gone\u2014eat slow next time!",
       "sound_cue": "sparkle_heal",
       "target_zone": [
         -6,
         0,
         -18
       ],
-      "pic": "👧"
+      "pic": "\ud83d\udc67"
     },
     {
       "id": 25,
@@ -424,7 +424,7 @@
         0,
         4
       ],
-      "pic": "🧒"
+      "pic": "\ud83e\uddd2"
     },
     {
       "id": 26,
@@ -434,14 +434,14 @@
       "dispatch_script": "Hic! Someone has the loudest, funniest hiccups in town! Send the paramedics to help!",
       "wrong_vehicle_hint": "The Ambulance team has the best tricks for silly hiccups!",
       "action_prompt": "TAP TO CURE HICCUPS!",
-      "celebration_line": "Hic—gone! Not a single hiccup left!",
+      "celebration_line": "Hic\u2014gone! Not a single hiccup left!",
       "sound_cue": "giggle_happy",
       "target_zone": [
         -20,
         0,
         -14
       ],
-      "pic": "👦"
+      "pic": "\ud83d\udc66"
     },
     {
       "id": 27,
@@ -458,7 +458,7 @@
         0,
         -14
       ],
-      "pic": "👧"
+      "pic": "\ud83d\udc67"
     },
     {
       "id": 28,
@@ -475,7 +475,7 @@
         0,
         18
       ],
-      "pic": "🐱"
+      "pic": "\ud83d\udc31"
     },
     {
       "id": 29,
@@ -492,7 +492,7 @@
         0,
         -18
       ],
-      "pic": "🧸"
+      "pic": "\ud83e\uddf8"
     },
     {
       "id": 30,
@@ -509,7 +509,7 @@
         0,
         10
       ],
-      "pic": "🏃"
+      "pic": "\ud83c\udfc3"
     },
     {
       "id": 31,
@@ -526,7 +526,7 @@
         0,
         10
       ],
-      "pic": "🚐"
+      "pic": "\ud83d\ude90"
     },
     {
       "id": 32,
@@ -543,7 +543,7 @@
         0,
         -2
       ],
-      "pic": "🚌"
+      "pic": "\ud83d\ude8c"
     },
     {
       "id": 33,
@@ -560,7 +560,7 @@
         0,
         -12
       ],
-      "pic": "🚚"
+      "pic": "\ud83d\ude9a"
     },
     {
       "id": 34,
@@ -577,7 +577,7 @@
         0,
         8
       ],
-      "pic": "🚗"
+      "pic": "\ud83d\ude97"
     },
     {
       "id": 35,
@@ -585,7 +585,7 @@
       "vehicle_type": "tow_truck",
       "title": "Tractor in a Pumpkin Patch",
       "dispatch_script": "A big green farm tractor got stuck in the muddy pumpkin patch! Time for a strong pull!",
-      "wrong_vehicle_hint": "Grab the Tow Truck—that tractor needs a heavy winch!",
+      "wrong_vehicle_hint": "Grab the Tow Truck\u2014that tractor needs a heavy winch!",
       "action_prompt": "HOLD TO WINCH TRACTOR!",
       "celebration_line": "Yeehaw! The tractor is free and the pumpkins are safe!",
       "sound_cue": "winch_clank",
@@ -594,7 +594,7 @@
         0,
         12
       ],
-      "pic": "🚜"
+      "pic": "\ud83d\ude9c"
     },
     {
       "id": 36,
@@ -611,7 +611,7 @@
         0,
         20
       ],
-      "pic": "🏎"
+      "pic": "\ud83c\udfce"
     },
     {
       "id": 37,
@@ -628,7 +628,7 @@
         0,
         -16
       ],
-      "pic": "🚙"
+      "pic": "\ud83d\ude99"
     },
     {
       "id": 38,
@@ -645,7 +645,7 @@
         0,
         -8
       ],
-      "pic": "🚐"
+      "pic": "\ud83d\ude90"
     },
     {
       "id": 39,
@@ -662,7 +662,7 @@
         0,
         -22
       ],
-      "pic": "🚗"
+      "pic": "\ud83d\ude97"
     },
     {
       "id": 40,
@@ -679,7 +679,7 @@
         0,
         20
       ],
-      "pic": "🚚"
+      "pic": "\ud83d\ude9a"
     },
     {
       "id": 41,
@@ -696,7 +696,7 @@
         0,
         -12
       ],
-      "pic": "🦆"
+      "pic": "\ud83e\udd86"
     },
     {
       "id": 42,
@@ -713,7 +713,7 @@
         0,
         12
       ],
-      "pic": "🦴"
+      "pic": "\ud83e\uddb4"
     },
     {
       "id": 43,
@@ -730,7 +730,7 @@
         0,
         16
       ],
-      "pic": "🌳"
+      "pic": "\ud83c\udf33"
     },
     {
       "id": 44,
@@ -747,7 +747,7 @@
         0,
         -14
       ],
-      "pic": "🛝"
+      "pic": "\ud83d\udedd"
     },
     {
       "id": 45,
@@ -764,7 +764,7 @@
         0,
         6
       ],
-      "pic": "❄"
+      "pic": "\u2744"
     },
     {
       "id": 46,
@@ -781,7 +781,7 @@
         0,
         -4
       ],
-      "pic": "🌱"
+      "pic": "\ud83c\udf31"
     },
     {
       "id": 47,
@@ -798,7 +798,7 @@
         0,
         -20
       ],
-      "pic": "🏖"
+      "pic": "\ud83c\udfd6"
     },
     {
       "id": 48,
@@ -815,7 +815,7 @@
         0,
         14
       ],
-      "pic": "🏠"
+      "pic": "\ud83c\udfe0"
     },
     {
       "id": 49,
@@ -832,7 +832,7 @@
         0,
         18
       ],
-      "pic": "🌉"
+      "pic": "\ud83c\udf09"
     },
     {
       "id": 50,
@@ -849,7 +849,7 @@
         0,
         -10
       ],
-      "pic": "⭐"
+      "pic": "\u2b50"
     },
     {
       "id": 51,
@@ -866,7 +866,7 @@
         0,
         -16
       ],
-      "pic": "💧"
+      "pic": "\ud83d\udca7"
     },
     {
       "id": 52,
@@ -883,7 +883,7 @@
         0,
         -18
       ],
-      "pic": "🔥"
+      "pic": "\ud83d\udd25"
     },
     {
       "id": 53,
@@ -900,7 +900,7 @@
         0,
         20
       ],
-      "pic": "🐘"
+      "pic": "\ud83d\udc18"
     },
     {
       "id": 54,
@@ -917,7 +917,7 @@
         0,
         18
       ],
-      "pic": "🐶"
+      "pic": "\ud83d\udc36"
     },
     {
       "id": 55,
@@ -934,7 +934,7 @@
         0,
         -22
       ],
-      "pic": "🥁"
+      "pic": "\ud83e\udd41"
     },
     {
       "id": 56,
@@ -951,7 +951,7 @@
         0,
         10
       ],
-      "pic": "🐑"
+      "pic": "\ud83d\udc11"
     },
     {
       "id": 57,
@@ -968,7 +968,7 @@
         0,
         -6
       ],
-      "pic": "🩹"
+      "pic": "\ud83e\ude79"
     },
     {
       "id": 58,
@@ -976,7 +976,7 @@
       "vehicle_type": "medevac_helicopter",
       "title": "Island Picnic Tummy Check",
       "dispatch_script": "Someone on Duck Pond Island ate too many cupcakes! Fly the Medical Helicopter over for a checkup!",
-      "wrong_vehicle_hint": "Roads don't reach the island—send the Medical Helicopter!",
+      "wrong_vehicle_hint": "Roads don't reach the island\u2014send the Medical Helicopter!",
       "action_prompt": "TAP FOR CHECKUP!",
       "celebration_line": "All better and smiling bright!",
       "sound_cue": "giggle_happy",
@@ -985,7 +985,7 @@
         0,
         -18
       ],
-      "pic": "❤"
+      "pic": "\u2764"
     },
     {
       "id": 59,
@@ -1002,7 +1002,7 @@
         0,
         22
       ],
-      "pic": "💧"
+      "pic": "\ud83d\udca7"
     },
     {
       "id": 60,
@@ -1019,7 +1019,7 @@
         0,
         22
       ],
-      "pic": "⛵"
+      "pic": "\u26f5"
     },
     {
       "id": 61,
@@ -1036,7 +1036,7 @@
         0,
         -14
       ],
-      "pic": "🧸"
+      "pic": "\ud83e\uddf8"
     },
     {
       "id": 62,
@@ -1053,14 +1053,14 @@
         0,
         -24
       ],
-      "pic": "🐱"
+      "pic": "\ud83d\udc31"
     },
     {
       "id": 63,
       "mode": "construction",
       "vehicle_type": "skycrane_helicopter",
       "title": "Air-Lift the Treehouse Roof",
-      "dispatch_script": "Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!",
+      "dispatch_script": "Foreman here! The big treehouse roof is too heavy for the road\u2014send the Skycrane Helicopter to fly it in!",
       "wrong_vehicle_hint": "We need the giant flying Skycrane Helicopter for this heavy lift!",
       "action_prompt": "HOLD TO LOWER ROOF!",
       "celebration_line": "Clunk! Perfect sky-drop! Best treehouse ever!",
@@ -1070,7 +1070,7 @@
         0,
         -18
       ],
-      "pic": "🏡"
+      "pic": "\ud83c\udfe1"
     },
     {
       "id": 64,
@@ -1087,7 +1087,7 @@
         0,
         14
       ],
-      "pic": "🌉"
+      "pic": "\ud83c\udf09"
     },
     {
       "id": 65,
@@ -1104,7 +1104,7 @@
         0,
         18
       ],
-      "pic": "🛝"
+      "pic": "\ud83d\udedd"
     },
     {
       "id": 66,
@@ -1121,7 +1121,7 @@
         0,
         -20
       ],
-      "pic": "🚁"
+      "pic": "\ud83d\ude81"
     },
     {
       "id": 67,
@@ -1129,7 +1129,7 @@
       "vehicle_type": "helicopter",
       "title": "Puppy on a Tiny Island",
       "dispatch_script": "A playful puppy paddled out to the middle of Duck Pond Island! Fly over and give him a lift!",
-      "wrong_vehicle_hint": "Roads don't go to the island—let's fly the Rescue Helicopter!",
+      "wrong_vehicle_hint": "Roads don't go to the island\u2014let's fly the Rescue Helicopter!",
       "action_prompt": "HOLD TO LIFT PUPPY!",
       "celebration_line": "Woof-woof! The puppy loved his helicopter ride!",
       "sound_cue": "puppy_bark",
@@ -1138,7 +1138,7 @@
         0,
         -18
       ],
-      "pic": "🐶"
+      "pic": "\ud83d\udc36"
     },
     {
       "id": 68,
@@ -1155,7 +1155,7 @@
         0,
         18
       ],
-      "pic": "🧸"
+      "pic": "\ud83e\uddf8"
     },
     {
       "id": 69,
@@ -1172,7 +1172,7 @@
         0,
         14
       ],
-      "pic": "🐑"
+      "pic": "\ud83d\udc11"
     },
     {
       "id": 70,
@@ -1189,7 +1189,7 @@
         0,
         22
       ],
-      "pic": "🧺"
+      "pic": "\ud83e\uddfa"
     },
     {
       "id": 71,
@@ -1206,7 +1206,7 @@
         0,
         -6
       ],
-      "pic": "💧"
+      "pic": "\ud83d\udca7"
     },
     {
       "id": 72,
@@ -1223,7 +1223,7 @@
         0,
         -24
       ],
-      "pic": "🪁"
+      "pic": "\ud83e\ude81"
     },
     {
       "id": 73,
@@ -1240,7 +1240,7 @@
         0,
         20
       ],
-      "pic": "⛵"
+      "pic": "\u26f5"
     },
     {
       "id": 74,
@@ -1257,7 +1257,7 @@
         0,
         4
       ],
-      "pic": "🐱"
+      "pic": "\ud83d\udc31"
     },
     {
       "id": 75,
@@ -1274,7 +1274,415 @@
         0,
         -14
       ],
-      "pic": "🎉"
+      "pic": "\ud83c\udf89"
+    },
+    {
+      "id": 76,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Airport Runway Foam",
+      "dispatch_script": "Skyport Airport calling! A jumbo jet's tires got super warm landing on the runway! Spray cool foam!",
+      "wrong_vehicle_hint": "We need the Fire Truck to spray cool foam on the runway!",
+      "action_prompt": "HOLD TO SPRAY RUNWAY!",
+      "celebration_line": "Sizzle-splash! The jumbo jet is ready to roll!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -90,
+        0,
+        -104
+      ],
+      "pic": "\u2708"
+    },
+    {
+      "id": 77,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Tow the Baggage Cart",
+      "dispatch_script": "At Skyport Airport, the silly suitcase cart got stuck by the terminal! Give it a quick tow!",
+      "wrong_vehicle_hint": "Send the Tow Truck to pull the airport baggage cart!",
+      "action_prompt": "HOLD TO TOW CART!",
+      "celebration_line": "Zoom! Every suitcase made it onto the plane!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        -102,
+        0,
+        -76
+      ],
+      "pic": "\ud83d\ude9a"
+    },
+    {
+      "id": 78,
+      "mode": "emergency",
+      "vehicle_type": "police_helicopter",
+      "title": "Airport Bird Escort",
+      "dispatch_script": "A flock of friendly geese is napping on the Skyport runway! Fly over and guide them to the pond!",
+      "wrong_vehicle_hint": "Let's fly the Police Chopper to guide the geese off the runway!",
+      "action_prompt": "TAP TO GUIDE GEESE!",
+      "celebration_line": "Honk-honk! Runway is clear for takeoff!",
+      "sound_cue": "duck_quack",
+      "target_zone": [
+        -76,
+        0,
+        -104
+      ],
+      "pic": "\ud83e\udd86"
+    },
+    {
+      "id": 79,
+      "mode": "emergency",
+      "vehicle_type": "fire_helicopter",
+      "title": "Pinewood Campfire Splash",
+      "dispatch_script": "Up in Pinewood Forest, a giant marshmallow campfire needs a big water-bucket splash from the sky!",
+      "wrong_vehicle_hint": "Send the Fire Chopper with its giant water bucket!",
+      "action_prompt": "HOLD TO DROP WATER!",
+      "celebration_line": "Splash! Safe campfire and yummy s'mores!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -14,
+        0,
+        -100
+      ],
+      "pic": "\ud83d\udd25"
+    },
+    {
+      "id": 80,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Camper Pine-Needle Tickle",
+      "dispatch_script": "A camper in Pinewood Forest got a prickly pine-needle poke! Bring a cool band-aid!",
+      "wrong_vehicle_hint": "Send the Ambulance to Pinewood Forest with band-aids!",
+      "action_prompt": "TAP FOR BAND-AID!",
+      "celebration_line": "All better! Happy camping under the pines!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        16,
+        0,
+        -74
+      ],
+      "pic": "\u26fa"
+    },
+    {
+      "id": 81,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "Clear the Forest Trail",
+      "dispatch_script": "A pile of pine logs rolled onto the Pinewood Forest trail! Push them neatly to the side!",
+      "wrong_vehicle_hint": "The Bulldozer's big blade can push those pine logs clear!",
+      "action_prompt": "HOLD TO PUSH LOGS!",
+      "celebration_line": "Trail cleared! Hikers can walk right through!",
+      "sound_cue": "dozer_push",
+      "target_zone": [
+        0,
+        0,
+        -76
+      ],
+      "pic": "\ud83c\udf32"
+    },
+    {
+      "id": 82,
+      "mode": "construction",
+      "vehicle_type": "excavator",
+      "title": "Dig Quarry Crystals",
+      "dispatch_script": "Foreman here! We spotted shiny rainbow crystals at Sunstone Quarry! Scoop them out carefully!",
+      "wrong_vehicle_hint": "Use the Excavator's scoop bucket at Sunstone Quarry!",
+      "action_prompt": "HOLD TO DIG CRYSTALS!",
+      "celebration_line": "Sparkle! The shiniest crystals in town!",
+      "sound_cue": "dig_scoop",
+      "target_zone": [
+        80,
+        0,
+        -76
+      ],
+      "pic": "\ud83e\udea8"
+    },
+    {
+      "id": 83,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Haul Quarry Gravel",
+      "dispatch_script": "Sunstone Quarry has a giant load of smooth pebbles ready for the new park path! Dump them here!",
+      "wrong_vehicle_hint": "Send the Dump Truck to haul the quarry gravel!",
+      "action_prompt": "HOLD TO DUMP GRAVEL!",
+      "celebration_line": "Rumble-tumble! Best gravel delivery ever!",
+      "sound_cue": "dump_pour",
+      "target_zone": [
+        104,
+        0,
+        -90
+      ],
+      "pic": "\ud83e\udea8"
+    },
+    {
+      "id": 84,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "Lift the Quarry Conveyor",
+      "dispatch_script": "The big yellow rock conveyor at Sunstone Quarry needs a gentle lift back into place!",
+      "wrong_vehicle_hint": "We need the tall Crane to hoist the quarry conveyor!",
+      "action_prompt": "HOLD TO HOIST!",
+      "celebration_line": "Clank! The rock crusher is spinning again!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        76,
+        0,
+        -102
+      ],
+      "pic": "\ud83c\udfd7"
+    },
+    {
+      "id": 85,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Fill the Backyard Pool",
+      "dispatch_script": "It's super sunny in Sunny Suburbs and the kids' backyard pool needs a giant splash of cool water!",
+      "wrong_vehicle_hint": "Send the Fire Truck with its big water hose!",
+      "action_prompt": "HOLD TO FILL POOL!",
+      "celebration_line": "Splash! Cannonball time in Sunny Suburbs!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -110,
+        0,
+        -18
+      ],
+      "pic": "\ud83d\udca7"
+    },
+    {
+      "id": 86,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Puppy Parade in Suburbs",
+      "dispatch_script": "Three playful puppies in Sunny Suburbs want to cross the street to the park! Hold traffic for them!",
+      "wrong_vehicle_hint": "Send the Police Car to keep the puppies safe!",
+      "action_prompt": "TAP TO WAVE PUPPIES!",
+      "celebration_line": "Woof-woof! All three puppies crossed safely!",
+      "sound_cue": "puppy_bark",
+      "target_zone": [
+        -90,
+        0,
+        14
+      ],
+      "pic": "\ud83d\udc36"
+    },
+    {
+      "id": 87,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Suburbs Ice-Cream Freeze",
+      "dispatch_script": "Someone in Sunny Suburbs ate a triple-scoop cone too fast and got a silly brain freeze!",
+      "wrong_vehicle_hint": "Send the Ambulance to warm up that brain freeze!",
+      "action_prompt": "TAP TO WARM UP!",
+      "celebration_line": "All warm and smiling again!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -72,
+        0,
+        18
+      ],
+      "pic": "\ud83c\udf66"
+    },
+    {
+      "id": 88,
+      "mode": "emergency",
+      "vehicle_type": "sar_helicopter",
+      "title": "Beach Sailboat Hoist",
+      "dispatch_script": "Out at Turquoise Beach, a toy sailboat drifted past the pier! Fly out and hoist it safely back!",
+      "wrong_vehicle_hint": "Send the orange Rescue Chopper to fly over Turquoise Beach!",
+      "action_prompt": "HOLD TO HOIST BOAT!",
+      "celebration_line": "Woosh! Sailboat rescued right over the waves!",
+      "sound_cue": "wind_whoosh",
+      "target_zone": [
+        110,
+        0,
+        0
+      ],
+      "pic": "\u26f5"
+    },
+    {
+      "id": 89,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Beach Buggy Sand Rescue",
+      "dispatch_script": "A colorful beach buggy got its wheels stuck by the Turquoise Beach umbrellas! Pull it back onto the road!",
+      "wrong_vehicle_hint": "Send the Tow Truck with its strong winch!",
+      "action_prompt": "HOLD TO PULL BUGGY!",
+      "celebration_line": "Pop! Back on the boardwalk in no time!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        78,
+        0,
+        -14
+      ],
+      "pic": "\ud83c\udfd6"
+    },
+    {
+      "id": 90,
+      "mode": "emergency",
+      "vehicle_type": "medevac_helicopter",
+      "title": "Lighthouse Keeper Checkup",
+      "dispatch_script": "The friendly lighthouse keeper at Turquoise Beach needs a quick flying checkup and cool water!",
+      "wrong_vehicle_hint": "Fly the Medical Chopper straight to the lighthouse!",
+      "action_prompt": "TAP FOR CHECKUP!",
+      "celebration_line": "All healthy! The lighthouse beam shines bright!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        112,
+        0,
+        -24
+      ],
+      "pic": "\u2764"
+    },
+    {
+      "id": 91,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "Plow the Mountain Tunnel",
+      "dispatch_script": "A big fluffy snowdrift piled up outside the Alpine Mountain tunnel! Push all that snow clear!",
+      "wrong_vehicle_hint": "Send the Bulldozer to plow the snowy mountain tunnel!",
+      "action_prompt": "HOLD TO PLOW SNOW!",
+      "celebration_line": "Whoosh! The mountain tunnel is wide open!",
+      "sound_cue": "dozer_push",
+      "target_zone": [
+        -90,
+        0,
+        74
+      ],
+      "pic": "\u2744"
+    },
+    {
+      "id": 92,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Ski-Lift Hot Cocoa Drop",
+      "dispatch_script": "The skiers riding the Alpine Mountain cable car want warm hot cocoa delivered from the sky!",
+      "wrong_vehicle_hint": "Fly the Airlift Helicopter up to the mountain peaks!",
+      "action_prompt": "HOLD TO DROP COCOA!",
+      "celebration_line": "Yum! Warm marshmallows high in the snow!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -90,
+        0,
+        108
+      ],
+      "pic": "\ud83d\ude81"
+    },
+    {
+      "id": 93,
+      "mode": "construction",
+      "vehicle_type": "skycrane_helicopter",
+      "title": "Air-Lift Mountain Cabin",
+      "dispatch_script": "Foreman here! Fly the cozy wooden ski-cabin roof straight to the Alpine Mountains with the Skycrane!",
+      "wrong_vehicle_hint": "Only the giant Skycrane can fly a cabin roof to the mountains!",
+      "action_prompt": "HOLD TO LOWER ROOF!",
+      "celebration_line": "Clunk! Coziest mountain cabin ever!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        -74,
+        0,
+        96
+      ],
+      "pic": "\ud83c\udfe1"
+    },
+    {
+      "id": 94,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Round Up Farm Sheep",
+      "dispatch_script": "Baa! The Meadow Farm sheep are having a dance party on the road! Guide them back to the red barn!",
+      "wrong_vehicle_hint": "Send the Police Car to guide the farm sheep safely!",
+      "action_prompt": "TAP TO GUIDE SHEEP!",
+      "celebration_line": "Baa-rilliant! All the sheep are back by the barn!",
+      "sound_cue": "sheep_baa",
+      "target_zone": [
+        14,
+        0,
+        102
+      ],
+      "pic": "\ud83d\udc11"
+    },
+    {
+      "id": 95,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Pull the Silly Tractor",
+      "dispatch_script": "The Meadow Farm tractor got stuck in the golden wheat field! Send the winch for a big pull!",
+      "wrong_vehicle_hint": "Send the Tow Truck to pull out the farm tractor!",
+      "action_prompt": "HOLD TO WINCH TRACTOR!",
+      "celebration_line": "Yeehaw! The tractor is rolling again!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        -18,
+        0,
+        104
+      ],
+      "pic": "\ud83d\ude9c"
+    },
+    {
+      "id": 96,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Deliver Barn Hay",
+      "dispatch_script": "The cows and sheep at Meadow Farm need a giant pile of fresh golden hay by the red barn!",
+      "wrong_vehicle_hint": "Send the Dump Truck to pour the golden hay!",
+      "action_prompt": "HOLD TO DUMP HAY!",
+      "celebration_line": "Moo! Best hay delivery on the farm!",
+      "sound_cue": "dump_pour",
+      "target_zone": [
+        18,
+        0,
+        90
+      ],
+      "pic": "\ud83d\udc2e"
+    },
+    {
+      "id": 97,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Ferris Wheel Balloon Rescue",
+      "dispatch_script": "A giant party balloon got tangled on the top of the Funfair Park Ferris Wheel! Send the tall ladder!",
+      "wrong_vehicle_hint": "We need the Fire Truck's super tall ladder!",
+      "action_prompt": "HOLD TO GRAB BALLOON!",
+      "celebration_line": "Boing! Balloon saved at Funfair Park!",
+      "sound_cue": "balloon_boing",
+      "target_zone": [
+        104,
+        0,
+        76
+      ],
+      "pic": "\ud83c\udf88"
+    },
+    {
+      "id": 98,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Funfair Parade Escort",
+      "dispatch_script": "The Funfair Park carnival parade is starting by the big-top tent! Lead the way with flashing lights!",
+      "wrong_vehicle_hint": "Send the Police Car to lead the carnival parade!",
+      "action_prompt": "TAP TO LEAD PARADE!",
+      "celebration_line": "Boom-crash! Best carnival parade ever!",
+      "sound_cue": "parade_drum",
+      "target_zone": [
+        102,
+        0,
+        104
+      ],
+      "pic": "\ud83c\udf89"
+    },
+    {
+      "id": 99,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Carousel Dizzy Checkup",
+      "dispatch_script": "Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!",
+      "wrong_vehicle_hint": "Send the Ambulance to Funfair Park for a quick checkup!",
+      "action_prompt": "TAP TO GIVE WATER!",
+      "celebration_line": "No more wobbles! Ready for cotton candy!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        74,
+        0,
+        104
+      ],
+      "pic": "\ud83c\udf88"
     }
   ]
 }

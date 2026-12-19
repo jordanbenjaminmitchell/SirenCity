@@ -27,7 +27,7 @@ func solid(pos,size,parent=self):
 func valid(p,pad=2.25):
 	for rect in blocks:
 		if rect.grow(pad).has_point(Vector2(p.x,p.z)):return false
-	return abs(p.x)<41 and abs(p.z)<41
+	return abs(p.x)<130 and abs(p.z)<130
 func safe(p,pad=2.25):
 	if valid(p,pad):return p
 	for radius in range(1,20):
@@ -112,8 +112,8 @@ func build(g):
 			piece(Vector3(x-3+n,.38,z-4.8),Vector3(1.18,.78,.92),"389462",1)
 			piece(Vector3(x-3+n,.76,z-4.8),Vector3(.32,.3,.32),"ffe582" if n%2 else "ff7294",1)
 	for k in [-1,1]:
-		solid(Vector3(44*k,2,0),Vector3(2,6,90))
-		solid(Vector3(0,2,44*k),Vector3(90,6,2))
+		solid(Vector3(136*k,2,0),Vector3(2,6,274))
+		solid(Vector3(0,2,136*k),Vector3(274,6,2))
 		for z in [-29,-12,2,19]:
 			house(k*33,z,4+int(abs(z))%5)
 		for x in [-28,-12,3,18,33]:
@@ -187,16 +187,16 @@ var old_from=Vector2i(99,99)
 var old_to=Vector2i(99,99)
 var route=[]
 func roads():
-	grid.region=Rect2i(-40,-40,81,81)
+	grid.region=Rect2i(-132,-132,265,265)
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
 	for rect in blocks:
 		var r=rect.grow(1.95)
-		for x in range(maxi(-40,ceili(r.position.x)),mini(41,ceili(r.end.x))):
-			for z in range(maxi(-40,ceili(r.position.y)),mini(41,ceili(r.end.y))):
+		for x in range(maxi(-132,ceili(r.position.x)),mini(133,ceili(r.end.x))):
+			for z in range(maxi(-132,ceili(r.position.y)),mini(133,ceili(r.end.y))):
 				grid.set_point_solid(Vector2i(x,z))
 func road(p):
-	var a=Vector2i(roundi(p.x),roundi(p.z)).clamp(Vector2i(-40,-40),Vector2i(40,40))
+	var a=Vector2i(roundi(p.x),roundi(p.z)).clamp(Vector2i(-132,-132),Vector2i(132,132))
 	if not grid.is_point_solid(a):return a
 	for r in range(1,9):
 		for i in range(-r,r+1):

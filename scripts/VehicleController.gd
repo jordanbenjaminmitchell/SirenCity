@@ -264,7 +264,7 @@ func _physics_process(delta: float) -> void:
 					horn.play()
 	velocity.y=0
 	if kick.length()>0:velocity=velocity.slide(kick.normalized())
-	position=position.clamp(Vector3(-41,0,-41),Vector3(41,0,41))
+	position=position.clamp(Vector3(-132,0,-132),Vector3(132,0,132))
 	toys.animate(model,delta)
 	var spd=velocity.length()
 	distance+=spd*delta

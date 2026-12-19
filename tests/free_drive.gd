@@ -32,7 +32,7 @@ func go():
 	g.drive_tick(.05)
 	assert(g.ball_vel.length()>0)
 	for t in g.gm.VEHICLE_CATALOG:
-		if t=="police_car":continue
+		if t in ["police_car","ambulance"]:continue
 		g.open_swap()
 		g.swap_to(t)
 		g.drive_tick(1.6)
@@ -45,6 +45,18 @@ func go():
 		g.drive_tick(9.7)
 		assert(g.active)
 		await process_frame
+	g.open_swap()
+	g.swap_to("ambulance")
+	g.drive_tick(.1)
+	assert(g.is_job_ready())
+	var healed=g.gm.profile.get("healed",0)
+	g.on_unified_action()
+	assert(g.passengers.size()==1 and g.target==g.HOSPITAL)
+	g.car.position=g.HOSPITAL
+	g.drive_tick(.1)
+	assert(g.gm.profile.healed==healed+1)
+	g.drive_tick(2.2)
+	assert(g.passengers.is_empty())
 	g.settings()
 	g.toggle_setting("eco")
 	assert(Engine.max_fps==30)

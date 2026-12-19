@@ -1,0 +1,596 @@
+extends Node3D
+
+## Rescue City 1.8a — The Toy Box
+## Modular live vehicle equipment + ridiculous emergent physics toys for Free Drive.
+## Kept separate from Main.gd so 1.8b (Playable Stations) can plug in cleanly.
+
+var toys = preload("res://scripts/Toys.gd").new()
+var game = null
+var car = null
+
+# --- Live Equipment State ---
+var equip_active: bool = false
+var water_drops: Array = []          # [MeshInstance3D, Vector3 vel, float life]
+var water_spawn_t: float = 0.0
+var roadblocks: Array = []           # Array[Node3D]
+var dug_holes: Array = []            # Array[Node3D]
+var dumped_piles: Array = []         # Array[Node3D]
+var dump_loaded: bool = true
+var stretcher_node: Node3D = null
+var stretcher_out: bool = false
+var heli_landed: bool = false
+
+# Tow / Crane / Helicopter Carry State
+var attached_prop: Dictionary = {}   # Reference to a prop dict in `props`
+var cable_mesh: MeshInstance3D = null
+
+# --- Ridiculous Physics Props ---
+# Each prop: {"node": Node3D, "pos": Vector3, "home": Vector3, "vel": Vector3, "radius": float, "kind": String, "reset_t": float, "extra": Variant}
+var props: Array = []
+var hydrants: Array = []             # {"node": Node3D, "pos": Vector3, "geyser": Node3D, "timer": float}
+var windmills: Array = []            # {"blades": Node3D, "pos": Vector3, "speed": float}
+var trampolines: Array = []          # Vector3 positions
+var inflatables: Array = []          # {"node": Node3D, "pos": Vector3, "wobble": float}
+var fences: Array = []               # {"node": Node3D, "home": Vector3, "broken_t": float}
+
+# --- Duck Parade, Mud Tracks & Rainbow Car Wash ---
+var ducks: Array = []                # Array[Node3D]
+var ducks_following: bool = false
+var duck_trail: Array = []           # Array[Vector3]
+var mud_tracks: Array = []           # [MeshInstance3D, float life]
+var mud_track_t: float = 0.0
+var mud_timer: float = 0.0
+var rainbow_timer: float = 0.0
+
+# --- Silly Getaway Car (Police Chase Toy) ---
+var getaway_node: Node3D = null
+var getaway_angle: float = 0.0
+var getaway_active: bool = false
+
+
+func setup(g, vehicle) -> void:
+	game = g
+	car = vehicle
+	_build_toy_world()
+
+
+func _build_toy_world() -> void:
+	# 1. Erupting Fire Hydrants (6 street corners)
+	var hydrant_spots := [
+		Vector3(-5, 0, -5), Vector3(5, 0, 5), Vector3(-17, 0, 17),
+		Vector3(17, 0, -17), Vector3(-26, 0, -4), Vector3(26, 0, 4)
+	]
+	for pos in hydrant_spots:
+		var h := Node3D.new()
+		h.position = pos
+		add_child(h)
+		toys.part(h, Vector3(0, 0.55, 0), Vector3(0.55, 1.1, 0.55), "ff3935", 2)
+		toys.part(h, Vector3(0, 1.15, 0), Vector3(0.68, 0.25, 0.68), "ffcf44", 1)
+		toys.part(h, Vector3(0, 0.72, 0), Vector3(0.85, 0.22, 0.22), "99b7cc", 2)
+		var geyser := Node3D.new()
+		geyser.visible = false
+		h.add_child(geyser)
+		toys.part(geyser, Vector3(0, 3.0, 0), Vector3(0.55, 5.2, 0.55), "38bbec", 2)
+		toys.part(geyser, Vector3(0, 5.6, 0), Vector3(1.5, 0.85, 1.5), "e0f7ff", 1)
+		hydrants.append({"node": h, "pos": pos, "geyser": geyser, "timer": 0.0})
+
+	# 2. Tumbling Cardboard Box Stacks (4 stacks of 4 chunky boxes)
+	var stack_spots := [Vector3(-14, 0, 4), Vector3(14, 0, -4), Vector3(4, 0, 18), Vector3(-4, 0, -18)]
+	for base in stack_spots:
+		for i in 4:
+			var bx = base + Vector3((i % 2) * 1.05 - 0.5, 0.5 + (i / 2) * 1.0, 0.0)
+			var box_n := Node3D.new()
+			box_n.position = bx
+			add_child(box_n)
+			toys.part(box_n, Vector3.ZERO, Vector3(0.95, 0.95, 0.95), "d99b52")
+			toys.part(box_n, Vector3(0, 0.49, 0), Vector3(0.97, 0.06, 0.22), "fff2ce")
+			props.append({"node": box_n, "pos": bx, "home": bx, "vel": Vector3.ZERO, "radius": 0.85, "kind": "box", "reset_t": 0.0})
+
+	# 3. Giant Rolling Pumpkins (4)
+	var pumpkin_spots := [Vector3(-19, 1.0, -14), Vector3(19, 1.0, 14), Vector3(-8, 1.0, 26), Vector3(8, 1.0, -26)]
+	for p in pumpkin_spots:
+		var pk := Node3D.new()
+		pk.position = p
+		add_child(pk)
+		toys.part(pk, Vector3.ZERO, Vector3(2.0, 1.75, 2.0), "ff7925", 1)
+		toys.part(pk, Vector3(0, 0.95, 0), Vector3(0.28, 0.45, 0.28), "389462", 2)
+		props.append({"node": pk, "pos": p, "home": p, "vel": Vector3.ZERO, "radius": 1.25, "kind": "pumpkin", "reset_t": 0.0})
+
+	# 4. Breakable Picket Fences (4)
+	var fence_spots := [Vector3(-15, 0, -25), Vector3(15, 0, 25), Vector3(-25, 0, 15), Vector3(25, 0, -15)]
+	for fp in fence_spots:
+		var fn := Node3D.new()
+		fn.position = fp
+		add_child(fn)
+		for k in 5:
+			toys.part(fn, Vector3((k - 2) * 0.65, 0.6, 0), Vector3(0.22, 1.2, 0.16), "fff7db")
+		toys.part(fn, Vector3(0, 0.75, 0), Vector3(3.1, 0.18, 0.14), "fff7db")
+		fences.append({"node": fn, "home": fp, "broken_t": 0.0})
+
+	# 5. Bouncy Inflatable Pillars (3)
+	var inf_spots := [Vector3(-6, 0, 11), Vector3(6, 0, -11), Vector3(24, 0, 0)]
+	for ip in inf_spots:
+		var inf := Node3D.new()
+		inf.position = ip
+		add_child(inf)
+		toys.part(inf, Vector3(0, 1.4, 0), Vector3(1.5, 2.8, 1.5), "ff66b2", 2)
+		toys.part(inf, Vector3(0, 2.9, 0), Vector3(1.7, 1.3, 1.7), "ffcf44", 1)
+		inflatables.append({"node": inf, "pos": ip, "wobble": 0.0})
+
+	# 6. Bouncy Trampolines (3)
+	trampolines = [Vector3(-11, 0.15, 22), Vector3(11, 0.15, -22), Vector3(-22, 0.15, 0)]
+	for tp in trampolines:
+		var tr := Node3D.new()
+		tr.position = tp
+		add_child(tr)
+		toys.part(tr, Vector3(0, 0.18, 0), Vector3(4.2, 0.25, 4.2), "9b5de5", 2)
+		toys.part(tr, Vector3(0, 0.34, 0), Vector3(3.4, 0.12, 3.4), "6df3c8", 2)
+
+	# 7. Spinning Park Windmills (3)
+	var wm_spots := [Vector3(28, 0, 16), Vector3(-28, 0, -16), Vector3(0, 0, -28)]
+	for wp in wm_spots:
+		var wm := Node3D.new()
+		wm.position = wp
+		add_child(wm)
+		toys.part(wm, Vector3(0, 2.2, 0), Vector3(0.45, 4.4, 0.45), "fff7db", 2)
+		var blades := Node3D.new()
+		blades.position = Vector3(0, 4.2, 0.35)
+		wm.add_child(blades)
+		toys.part(blades, Vector3.ZERO, Vector3(3.6, 0.32, 0.12), "ff424b")
+		toys.part(blades, Vector3.ZERO, Vector3(0.32, 3.6, 0.12), "ffcf44")
+		toys.part(blades, Vector3.ZERO, Vector3(0.5, 0.5, 0.25), "203354", 2)
+		windmills.append({"blades": blades, "pos": wp, "speed": 1.6})
+
+	# 8. Park Pond Duck Parade (5 cute yellow ducklings)
+	for i in 5:
+		var dk := Node3D.new()
+		dk.position = Vector3(30 + (i % 3) * 1.2, 0.35, 8 + (i / 3) * 1.2)
+		add_child(dk)
+		toys.part(dk, Vector3(0, 0.15, 0), Vector3(0.75, 0.55, 0.9), "ffd440", 1)
+		toys.part(dk, Vector3(0, 0.52, 0.32), Vector3(0.48, 0.48, 0.48), "ffd440", 1)
+		toys.part(dk, Vector3(0, 0.48, 0.62), Vector3(0.28, 0.14, 0.32), "ff7925")
+		ducks.append(dk)
+
+	# 9. Tow/Crane Cable Visual
+	cable_mesh = toys.part(self, Vector3.ZERO, Vector3(0.14, 1.0, 0.14), "ffcf44", 2)
+	cable_mesh.visible = false
+
+
+func reset_vehicle_state() -> void:
+	equip_active = false
+	heli_landed = false
+	attached_prop = {}
+	if is_instance_valid(cable_mesh):
+		cable_mesh.visible = false
+	if is_instance_valid(stretcher_node):
+		stretcher_node.queue_free()
+		stretcher_node = null
+	stretcher_out = false
+
+
+func reset_all_toys() -> void:
+	for p in props:
+		p.pos = p.home
+		p.vel = Vector3.ZERO
+		p.reset_t = 0.0
+		if is_instance_valid(p.node):
+			p.node.position = p.home
+			p.node.rotation = Vector3.ZERO
+	for f in fences:
+		f.broken_t = 0.0
+		if is_instance_valid(f.node):
+			f.node.position = f.home
+			f.node.rotation = Vector3.ZERO
+	for h in hydrants:
+		h.timer = 0.0
+		h.geyser.visible = false
+	for r in roadblocks:
+		if is_instance_valid(r): r.queue_free()
+	roadblocks.clear()
+	for d in dug_holes:
+		if is_instance_valid(d): d.queue_free()
+	dug_holes.clear()
+	for dp in dumped_piles:
+		if is_instance_valid(dp): dp.queue_free()
+	dumped_piles.clear()
+	ducks_following = false
+	attached_prop = {}
+	if is_instance_valid(cable_mesh): cable_mesh.visible = false
+	GameManager.haptic(25)
+
+
+func equip_label(v_type: String) -> Array:
+	# Returns [icon, text] for the Live Toy Equipment button
+	if v_type == "fire_truck":
+		return ["💧", "Spray ON" if equip_active else "Water!"]
+	if v_type == "police_car":
+		return ["🚧", "Roadblock!"]
+	if v_type == "ambulance":
+		return ["❤", "Close" if stretcher_out else "Stretcher!"]
+	if v_type == "bulldozer":
+		return ["🚜", "Shove!"]
+	if v_type == "crane":
+		return ["📦", "Drop!" if not attached_prop.is_empty() else "Lift Toy!"]
+	if v_type == "tow_truck":
+		return ["🪝", "Unhook!" if not attached_prop.is_empty() else "Tow Toy!"]
+	if v_type == "excavator":
+		return ["⛏", "Dig Hole!"]
+	if v_type == "dump_truck":
+		return ["⬇", "Dump!" if dump_loaded else "Fill Bed!"]
+	if v_type.ends_with("helicopter"):
+		if not attached_prop.is_empty():
+			return ["📦", "Drop!"]
+		return ["🚁", "Take Off!" if heli_landed else "Land / Lift!"]
+	return ["⭐", "Toy!"]
+
+
+func trigger_equipment() -> void:
+	if car == null:
+		return
+	var t: String = car.vehicle_type
+	GameManager.haptic(22)
+
+	if t == "fire_truck":
+		equip_active = not equip_active
+		car.sound("05_duck_quack.wav" if not equip_active else "15_slide_whistle_up.wav")
+		return
+
+	if t == "police_car":
+		# Drop a striped roadblock behind the police car + spawn silly getaway car!
+		var rb := Node3D.new()
+		rb.position = car.position - car.transform.basis.z * 3.0
+		rb.rotation.y = car.rotation.y
+		add_child(rb)
+		toys.part(rb, Vector3(0, 0.55, 0), Vector3(3.2, 0.45, 0.25), "ff7925")
+		toys.part(rb, Vector3(0, 0.55, 0.02), Vector3(1.1, 0.46, 0.26), "fff7db")
+		toys.part(rb, Vector3(-1.2, 0.95, 0), Vector3(0.32, 0.32, 0.32), "ff3935", 1)
+		toys.part(rb, Vector3(1.2, 0.95, 0), Vector3(0.32, 0.32, 0.32), "2375ee", 1)
+		roadblocks.append(rb)
+		if roadblocks.size() > 8:
+			var old = roadblocks.pop_front()
+			if is_instance_valid(old): old.queue_free()
+		_spawn_getaway_car()
+		car.play_horn()
+		return
+
+	if t == "ambulance":
+		stretcher_out = not stretcher_out
+		if stretcher_out:
+			if is_instance_valid(stretcher_node): stretcher_node.queue_free()
+			stretcher_node = Node3D.new()
+			car.add_child(stretcher_node)
+			stretcher_node.position = Vector3(0, 0.45, -2.7)
+			toys.part(stretcher_node, Vector3.ZERO, Vector3(1.1, 0.22, 1.9), "fff7db")
+			toys.part(stretcher_node, Vector3(0, 0.16, 0), Vector3(0.9, 0.14, 1.5), "ff424b")
+			car.sound("18_magic_sparkle.wav")
+		elif is_instance_valid(stretcher_node):
+			stretcher_node.queue_free()
+			stretcher_node = null
+		return
+
+	if t == "bulldozer":
+		# Big forward shove wave!
+		var fwd: Vector3 = car.transform.basis.z
+		for p in props:
+			if p.pos.distance_to(car.position) < 7.5:
+				p.vel = (p.pos - car.position).normalized() * 18.0 + fwd * 8.0
+				p.vel.y = 0
+		car.sound("02_big_air_horn.wav")
+		return
+
+	if t in ["crane", "tow_truck"]:
+		if not attached_prop.is_empty():
+			attached_prop.vel = Vector3(car.velocity.x * 0.6, -2.0, car.velocity.z * 0.6)
+			attached_prop = {}
+			cable_mesh.visible = false
+			car.sound("08_boing_spring.wav")
+		else:
+			var best = _nearest_prop(car.position, 8.5)
+			if not best.is_empty():
+				attached_prop = best
+				cable_mesh.visible = true
+				car.sound("19_robot_beep.wav")
+		return
+
+	if t == "excavator":
+		var spot: Vector3 = car.position + car.transform.basis.z * 3.2
+		var hole := Node3D.new()
+		hole.position = Vector3(spot.x, 0.08, spot.z)
+		add_child(hole)
+		toys.part(hole, Vector3.ZERO, Vector3(2.8, 0.14, 2.8), "4a3122", 2)
+		toys.part(hole, Vector3(1.5, 0.45, 0), Vector3(1.4, 0.85, 1.4), "8d5b34", 1)
+		dug_holes.append(hole)
+		if dug_holes.size() > 12:
+			var old_h = dug_holes.pop_front()
+			if is_instance_valid(old_h): old_h.queue_free()
+		car.sound("16_tuba_oompah.wav")
+		return
+
+	if t == "dump_truck":
+		if dump_loaded:
+			var spot: Vector3 = car.position - car.transform.basis.z * 2.8
+			var pile := Node3D.new()
+			pile.position = Vector3(spot.x, 0.4, spot.z)
+			add_child(pile)
+			for i in 5:
+				toys.part(pile, Vector3(cos(i * 1.3) * 0.7, (i % 2) * 0.35, sin(i * 1.3) * 0.7), Vector3(0.8, 0.65, 0.8), ["edb345", "d99b52", "ab663d"][i % 3], 1)
+			dumped_piles.append(pile)
+			if dumped_piles.size() > 10:
+				var old_p = dumped_piles.pop_front()
+				if is_instance_valid(old_p): old_p.queue_free()
+			dump_loaded = false
+			car.sound("08_boing_spring.wav")
+		else:
+			dump_loaded = true
+			car.sound("18_magic_sparkle.wav")
+		return
+
+	if t.ends_with("helicopter"):
+		if not attached_prop.is_empty():
+			attached_prop.vel = Vector3(car.velocity.x * 0.5, -2.5, car.velocity.z * 0.5)
+			attached_prop = {}
+			cable_mesh.visible = false
+			car.sound("08_boing_spring.wav")
+			return
+		var best = _nearest_prop(car.position, 7.5)
+		if not heli_landed and not best.is_empty():
+			attached_prop = best
+			cable_mesh.visible = true
+			car.sound("19_robot_beep.wav")
+		else:
+			heli_landed = not heli_landed
+			car.sound("15_slide_whistle_up.wav")
+
+
+func on_horn_honked() -> void:
+	# Honking near the pond toggles the 5-duckling parade!
+	if car and car.position.distance_to(Vector3(31, 0, 10)) < 14.0:
+		ducks_following = not ducks_following
+		if ducks_following:
+			car.sound("05_duck_quack.wav")
+			GameManager.haptic(20)
+	elif ducks_following:
+		ducks_following = false
+
+
+func trigger_rainbow_wash() -> void:
+	rainbow_timer = 15.0
+	GameManager.haptic(25)
+
+
+func trigger_mud_tracks() -> void:
+	mud_timer = 6.5
+
+
+func _spawn_getaway_car() -> void:
+	if is_instance_valid(getaway_node):
+		getaway_active = true
+		return
+	getaway_node = Node3D.new()
+	add_child(getaway_node)
+	toys.truck(getaway_node, "police_car", {"body": "ff66b2", "trim": "ffcf44"})
+	getaway_angle = 0.0
+	getaway_active = true
+
+
+func _nearest_prop(origin: Vector3, max_d: float) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d := max_d
+	for p in props:
+		var d := Vector2(origin.x - p.pos.x, origin.z - p.pos.z).length()
+		if d < best_d:
+			best_d = d
+			best = p
+	return best
+
+
+func tick(dt: float, clock: float) -> void:
+	if car == null:
+		return
+
+	# 1. Helicopter landing override
+	if car.flight and is_instance_valid(car.model) and heli_landed:
+		car.model.position.y = lerpf(car.model.position.y, 0.25, minf(1.0, dt * 6.0))
+		car.model.rotation.x = 0.0
+		car.model.rotation.z = 0.0
+
+	# 2. Fire Truck Continuous Water Cannon
+	if equip_active and car.vehicle_type == "fire_truck":
+		water_spawn_t -= dt
+		if water_spawn_t <= 0.0:
+			water_spawn_t = 0.055
+			var drop = toys.part(self, car.position + Vector3(0, 2.2, 0) + car.transform.basis.z * 1.6, Vector3(0.45, 0.45, 0.45), "38bbec", 1)
+			var vel: Vector3 = car.transform.basis.z * 18.0 + Vector3(randf_range(-1.5, 1.5), 3.6, randf_range(-1.5, 1.5))
+			water_drops.append([drop, vel, 0.85])
+
+	for i in range(water_drops.size() - 1, -1, -1):
+		var wd = water_drops[i]
+		var node: MeshInstance3D = wd[0]
+		wd[1].y -= 13.0 * dt
+		node.position += wd[1] * dt
+		wd[2] -= dt
+		# Water interactions: spin windmills, boost hydrants, push props, scatter walkers!
+		for wm in windmills:
+			if node.position.distance_to(wm.pos + Vector3(0, 3.0, 0)) < 3.5:
+				wm.speed = 18.0
+		for h in hydrants:
+			if node.position.distance_to(h.pos + Vector3(0, 1.0, 0)) < 2.2:
+				h.timer = 6.0
+				h.geyser.visible = true
+		for p in props:
+			if node.position.distance_to(p.pos) < p.radius + 1.2:
+				p.vel += Vector3(wd[1].x, 0, wd[1].z) * 0.45
+		if wd[2] <= 0.0 or node.position.y < 0.0:
+			node.queue_free()
+			water_drops.remove_at(i)
+
+	# 3. Windmills spin
+	for wm in windmills:
+		if car.flight and car.position.distance_to(wm.pos) < 8.0:
+			wm.speed = maxf(wm.speed, 14.0)
+		wm.blades.rotation.z += wm.speed * dt
+		wm.speed = lerpf(wm.speed, 1.6, dt * 0.8)
+
+	# 4. Erupting Fire Hydrants
+	for h in hydrants:
+		if not car.flight and car.position.distance_to(h.pos) < 2.3 and h.timer <= 0.0:
+			h.timer = 6.0
+			h.geyser.visible = true
+			car.sound("15_slide_whistle_up.wav")
+			GameManager.haptic(25)
+		if h.timer > 0.0:
+			h.timer = maxf(0.0, h.timer - dt)
+			h.geyser.scale.y = 0.85 + sin(clock * 18.0) * 0.25
+			if h.timer == 0.0:
+				h.geyser.visible = false
+
+	# 5. Physics Props (Boxes & Pumpkins) + Attached Tow/Crane/Chopper Carry (never disappears!)
+	for p in props:
+		p.node.visible = true
+		p.node.scale = Vector3.ONE
+		if attached_prop == p:
+			var sway := Vector3(sin(clock * 4.0) * 0.18, 0.0, cos(clock * 3.5) * 0.18)
+			if car.vehicle_type == "tow_truck":
+				var target_p: Vector3 = car.position - car.transform.basis.z * 4.5
+				p.pos = p.pos.lerp(Vector3(target_p.x, p.home.y, target_p.z), minf(1.0, dt * 7.0))
+			elif car.vehicle_type == "crane":
+				p.pos = p.pos.lerp(car.position + Vector3(0, 4.0, 0) - car.transform.basis.z * 2.4 + sway, minf(1.0, dt * 8.0))
+			else: # Helicopter airlift: hangs clearly below the chopper
+				p.pos = p.pos.lerp(car.position + Vector3(0, 2.8, 0) + sway, minf(1.0, dt * 8.0))
+			p.vel = Vector3.ZERO
+			p.node.position = p.pos
+			continue
+
+		if not car.flight and p.pos.y <= p.home.y + 0.6 and car.position.distance_to(p.pos) < p.radius + 1.65:
+			var push = p.pos - car.position
+			push.y = 0
+			if push.length() < 0.05: push = Vector3.RIGHT
+			var mult := 2.4 if car.vehicle_type == "bulldozer" else 1.5
+			p.vel = push.normalized() * maxf(10.0, car.velocity.length() * mult)
+			car.sound("08_boing_spring.wav")
+			GameManager.haptic(15)
+
+		# Smooth gravity when dropped from Crane or Helicopter so it lands gently instead of vanishing/floating
+		if p.pos.y > p.home.y:
+			p.vel.y -= 18.0 * dt
+		p.pos += p.vel * dt
+		if p.pos.y <= p.home.y:
+			p.pos.y = p.home.y
+			if p.vel.y < -3.0:
+				p.vel.y = -p.vel.y * 0.35
+			else:
+				p.vel.y = 0.0
+		p.vel.x = move_toward(p.vel.x, 0.0, dt * 9.0)
+		p.vel.z = move_toward(p.vel.z, 0.0, dt * 9.0)
+		p.pos.x = clampf(p.pos.x, -39.0, 39.0)
+		p.pos.z = clampf(p.pos.z, -39.0, 39.0)
+		p.node.position = p.pos
+		if Vector2(p.vel.x, p.vel.z).length() > 0.4:
+			p.node.rotation.x += p.vel.z * dt * 0.8
+			p.node.rotation.z -= p.vel.x * dt * 0.8
+
+	# Update 3D cable visual
+	if not attached_prop.is_empty() and is_instance_valid(cable_mesh):
+		var a: Vector3 = car.position + Vector3(0, 5.2 if car.flight else 2.2, 0)
+		var b: Vector3 = attached_prop.pos
+		var diff := b - a
+		cable_mesh.position = (a + b) * 0.5
+		cable_mesh.scale = Vector3(0.14, maxf(0.2, diff.length()), 0.14)
+		if diff.length() > 0.05:
+			cable_mesh.quaternion = Quaternion(Vector3.UP, diff.normalized())
+		cable_mesh.visible = true
+
+	# 6. Breakable Fences
+	for f in fences:
+		if f.broken_t > 0.0:
+			f.broken_t = maxf(0.0, f.broken_t - dt)
+			if f.broken_t == 0.0:
+				f.node.position = f.home
+				f.node.rotation = Vector3.ZERO
+		elif not car.flight and car.position.distance_to(f.home) < 2.6:
+			f.broken_t = 12.0
+			f.node.rotation.x = PI * 0.48
+			f.node.position.y = 0.2
+			car.sound("03_awooga.wav")
+			GameManager.haptic(20)
+
+	# 7. Bouncy Inflatables
+	for inf in inflatables:
+		if not car.flight and car.position.distance_to(inf.pos) < 2.5 and inf.wobble <= 0.0:
+			inf.wobble = 1.2
+			var away = (car.position - inf.pos)
+			away.y = 0
+			car.kick = away.normalized() * 9.5
+			car.bump = 0.34
+			car.sound("08_boing_spring.wav")
+			GameManager.haptic(25)
+		if inf.wobble > 0.0:
+			inf.wobble = maxf(0.0, inf.wobble - dt)
+			inf.node.rotation.z = sin(clock * 22.0) * 0.35 * inf.wobble
+
+	# 8. Trampolines
+	if not car.flight:
+		for tp in trampolines:
+			if car.position.distance_to(tp) < 2.6 and car.jumping <= 0.0:
+				car.jumping = 1.0
+				car.sound("08_boing_spring.wav")
+				GameManager.haptic(30)
+
+	# 9. Duck Parade
+	if ducks_following:
+		if duck_trail.is_empty() or car.position.distance_to(duck_trail.back()) > 0.9:
+			duck_trail.append(car.position)
+		while duck_trail.size() > 36:
+			duck_trail.pop_front()
+		for i in ducks.size():
+			var idx := maxi(0, duck_trail.size() - 1 - (i + 1) * 4)
+			var goal: Vector3 = duck_trail[idx]
+			var dk: Node3D = ducks[i]
+			var d := goal - dk.position
+			d.y = 0
+			if d.length() > 0.4:
+				dk.position += d.limit_length(dt * 11.0)
+				dk.rotation.y = atan2(d.x, d.z)
+			dk.position.y = 0.35 + absf(sin(clock * 12.0 + i)) * 0.25
+	else:
+		for i in ducks.size():
+			var dk: Node3D = ducks[i]
+			dk.position.y = 0.35 + sin(clock * 3.0 + i) * 0.08
+
+	# 10. Mud Tire Tracks
+	if mud_timer > 0.0 and not car.flight:
+		mud_timer = maxf(0.0, mud_timer - dt)
+		mud_track_t -= dt
+		if mud_track_t <= 0.0 and car.velocity.length() > 1.5:
+			mud_track_t = 0.14
+			var tr = toys.part(self, Vector3(car.position.x, 0.07, car.position.z), Vector3(1.5, 0.04, 0.65), "704224")
+			tr.rotation.y = car.rotation.y
+			mud_tracks.append([tr, 4.5])
+	for i in range(mud_tracks.size() - 1, -1, -1):
+		mud_tracks[i][1] -= dt
+		if mud_tracks[i][1] <= 0.0:
+			mud_tracks[i][0].queue_free()
+			mud_tracks.remove_at(i)
+
+	# 11. Rainbow Car Wash Shimmer (15 seconds!)
+	if rainbow_timer > 0.0:
+		rainbow_timer = maxf(0.0, rainbow_timer - dt)
+		if is_instance_valid(car.model):
+			var col := Color.from_hsv(fposmod(clock * 0.8, 1.0), 0.78, 1.0)
+			for child in car.model.get_children():
+				if child is MeshInstance3D and child.material_override is StandardMaterial3D:
+					child.material_override = child.material_override.duplicate()
+					child.material_override.albedo_color = col
+		if rainbow_timer == 0.0:
+			car.configure_vehicle(car.vehicle_type)
+
+	# 12. Silly Getaway Car loop
+	if getaway_active and is_instance_valid(getaway_node):
+		getaway_angle += dt * 0.45
+		var gx := cos(getaway_angle) * 22.0
+		var gz := sin(getaway_angle) * 22.0
+		var next_p := Vector3(gx, 0.0, gz)
+		var dir := next_p - getaway_node.position
+		if dir.length() > 0.01:
+			getaway_node.rotation.y = atan2(dir.x, dir.z)
+		getaway_node.position = next_p

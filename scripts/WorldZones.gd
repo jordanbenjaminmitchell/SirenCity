@@ -1,0 +1,521 @@
+extends Node3D
+
+## Rescue City 1.8c — The 9-Neighborhood Living World
+## Expands the town to a massive 3x3 world (-135..+135) with 8 colorful, detailed
+## districts surrounding Downtown, moving set-pieces, wildlife/animals, secret
+## golden collectibles, and optional emergent multi-step rescue chains!
+
+var toys = preload("res://scripts/Toys.gd").new()
+var game = null
+var car = null
+
+# 9 Neighborhood definitions (3x3 grid, each cell 90x90)
+const ZONES := [
+	{"id": "airport",    "name": "SKYPORT AIRPORT",  "cx": -90, "cz": -90, "ground": "697a8c", "map_col": "7d93ab", "icon": "✈"},
+	{"id": "forest",     "name": "PINEWOOD FOREST",  "cx":   0, "cz": -90, "ground": "3f9e59", "map_col": "2f8548", "icon": "🌲"},
+	{"id": "quarry",     "name": "SUNSTONE QUARRY",  "cx":  90, "cz": -90, "ground": "c98a55", "map_col": "c98a55", "icon": "🪨"},
+	{"id": "suburbs",    "name": "SUNNY SUBURBS",    "cx": -90, "cz":   0, "ground": "86d978", "map_col": "7cd16f", "icon": "🏡"},
+	{"id": "downtown",   "name": "RESCUE DOWNTOWN",  "cx":   0, "cz":   0, "ground": "79cf82", "map_col": "5ea870", "icon": "🏙"},
+	{"id": "beach",      "name": "TURQUOISE BEACH",  "cx":  90, "cz":   0, "ground": "f5d782", "map_col": "45c4e0", "icon": "🏖"},
+	{"id": "mountains",  "name": "ALPINE MOUNTAINS", "cx": -90, "cz":  90, "ground": "d6e6f2", "map_col": "c3d9eb", "icon": "❄"},
+	{"id": "farm",       "name": "MEADOW FARM",      "cx":   0, "cz":  90, "ground": "a8cf5b", "map_col": "9dc44d", "icon": "🚜"},
+	{"id": "amusement",  "name": "FUNFAIR PARK",     "cx":  90, "cz":  90, "ground": "ffcf70", "map_col": "ff85a2", "icon": "🎈"},
+]
+
+# Animated set-pieces
+var airplane: Node3D = null
+var radar_dish: Node3D = null
+var lighthouse_beam: Node3D = null
+var ferris_wheel: Node3D = null
+var carousel: Node3D = null
+var cable_car: Node3D = null
+var farm_windmill: Node3D = null
+var boats: Array = []          # [Node3D, base_pos, phase]
+var dolphins: Array = []       # [Node3D, base_pos, phase]
+var animals: Array = []        # {"node": Node3D, "home": Vector3, "angle": float, "speed": float, "radius": float}
+
+# Secret Golden Collectibles (1 hidden in each of the 9 neighborhoods!)
+var collectibles: Array = []   # {"node": Node3D, "pos": Vector3, "found": bool, "zone": String}
+var secrets_found: int = 0
+
+# Optional Emergent Multi-Step Rescue Chains (Fallen Tree -> Traffic Jam -> Broken Car!)
+var fallen_tree_node: Node3D = null
+var fallen_tree_pos: Vector3 = Vector3(0, 0, -56)
+var chain_stage: int = 0       # 0=tree blocking road, 1=broken car revealed, 2=cleared (respawns later)
+var chain_car_node: Node3D = null
+var chain_cooldown: float = 0.0
+
+# Dynamic Day/Night Cycle
+var auto_cycle: bool = false
+var time_of_day: float = 0.25  # 0.0=dawn, 0.25=noon, 0.55=sunset, 0.8=night
+
+
+func setup(g, vehicle) -> void:
+	game = g
+	car = vehicle
+	_build_highways()
+	_build_all_neighborhoods()
+	_build_collectibles()
+	_build_emergent_chain()
+
+
+func get_zone_at(pos: Vector3) -> Dictionary:
+	var gx := -90 if pos.x < -45 else (90 if pos.x > 45 else 0)
+	var gz := -90 if pos.z < -45 else (90 if pos.z > 45 else 0)
+	for z in ZONES:
+		if z.cx == gx and z.cz == gz:
+			return z
+	return ZONES[4]
+
+
+func _build_highways() -> void:
+	# Cross-world asphalt highways connecting all 9 neighborhoods!
+	for x in [-90, 0, 90]:
+		toys.part(self, Vector3(x, 0.02, 0), Vector3(8.5, 0.05, 264), "4c6078")
+		for z in range(-128, 129, 8):
+			if abs(z) < 42 and x == 0: continue
+			toys.part(self, Vector3(x, 0.055, z), Vector3(0.28, 0.02, 3.4), "ffcf44")
+	for z in [-90, 0, 90]:
+		toys.part(self, Vector3(0, 0.025, z), Vector3(264, 0.05, 8.5), "4c6078")
+		for x in range(-128, 129, 8):
+			if abs(x) < 42 and z == 0: continue
+			toys.part(self, Vector3(x, 0.06, z), Vector3(3.4, 0.02, 0.28), "ffcf44")
+
+
+func _build_all_neighborhoods() -> void:
+	for z in ZONES:
+		if z.id == "downtown":
+			continue
+		# Ground slab for each outer neighborhood (90x90)
+		toys.part(self, Vector3(z.cx, -0.22, z.cz), Vector3(90, 0.36, 90), z.ground)
+
+	_build_airport(Vector3(-90, 0, -90))
+	_build_forest(Vector3(0, 0, -90))
+	_build_quarry(Vector3(90, 0, -90))
+	_build_suburbs(Vector3(-90, 0, 0))
+	_build_beach(Vector3(90, 0, 0))
+	_build_mountains(Vector3(-90, 0, 90))
+	_build_farm(Vector3(0, 0, 90))
+	_build_amusement(Vector3(90, 0, 90))
+
+
+func _zone_sign(pos: Vector3, text: String, col: String = "ffcf44") -> void:
+	var lbl := Label3D.new()
+	lbl.text = text
+	lbl.font_size = 72
+	lbl.outline_size = 18
+	lbl.outline_modulate = Color("123557")
+	lbl.modulate = Color(col)
+	lbl.pixel_size = 0.032
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.position = pos
+	add_child(lbl)
+
+
+# 1. AIRPORT (-90, -90)
+func _build_airport(c: Vector3) -> void:
+	# Runway + glowing edge lights
+	toys.part(self, c + Vector3(0, 0.04, -14), Vector3(72, 0.06, 12), "2c3847")
+	for i in range(-30, 31, 8):
+		toys.part(self, c + Vector3(i, 0.08, -14), Vector3(4.2, 0.02, 0.6), "ffffff")
+		toys.part(self, c + Vector3(i, 0.3, -20.5), Vector3(0.4, 0.5, 0.4), "38bbec", 1)
+		toys.part(self, c + Vector3(i, 0.3, -7.5), Vector3(0.4, 0.5, 0.4), "ffcf44", 1)
+	# Terminal + Control Tower
+	toys.part(self, c + Vector3(-16, 2.4, 16), Vector3(22, 4.8, 10), "d7eeff")
+	game.district.solid(c + Vector3(-16, 2.4, 16), Vector3(22, 4.8, 10))
+	toys.part(self, c + Vector3(-16, 2.8, 10.9), Vector3(18, 2.4, 0.2), "42b6f5")
+	toys.part(self, c + Vector3(14, 5.5, 16), Vector3(4.5, 11, 4.5), "fff7db")
+	game.district.solid(c + Vector3(14, 5.5, 16), Vector3(4.5, 11, 4.5))
+	toys.part(self, c + Vector3(14, 11.2, 16), Vector3(6.8, 2.8, 6.8), "38bbec")
+	radar_dish = Node3D.new()
+	radar_dish.position = c + Vector3(14, 13.4, 16)
+	add_child(radar_dish)
+	toys.part(radar_dish, Vector3(0, 0.4, 0), Vector3(3.8, 0.35, 0.7), "ff424b")
+	# Moving 3D Jet Airplane!
+	airplane = Node3D.new()
+	airplane.position = c + Vector3(-20, 1.5, -14)
+	add_child(airplane)
+	toys.part(airplane, Vector3(0, 0, 0), Vector3(1.6, 1.4, 7.5), "ffffff", 1)
+	toys.part(airplane, Vector3(0, 0, 0.5), Vector3(8.5, 0.22, 2.0), "27b3ff")
+	toys.part(airplane, Vector3(0, 1.2, -3.0), Vector3(0.25, 2.0, 1.6), "ff424b")
+	toys.part(airplane, Vector3(0, 0.2, -3.2), Vector3(3.2, 0.18, 1.0), "27b3ff")
+	_zone_sign(c + Vector3(0, 8.5, 16), "AIRPORT")
+
+
+# 2. PINEWOOD FOREST & CAMPGROUND (0, -90)
+func _build_forest(c: Vector3) -> void:
+	# Tall layered pine trees
+	for i in 16:
+		var ang := i * 0.41
+		var rad := 16.0 + (i % 3) * 10.0
+		var tx := c.x + cos(ang) * rad
+		var tz := c.z + sin(ang) * rad
+		if abs(tx - c.x) < 9.0 or abs(tz - c.z) < 9.0: continue
+		toys.part(self, Vector3(tx, 1.4, tz), Vector3(0.8, 2.8, 0.8), "7a4829", 2)
+		game.district.solid(Vector3(tx, 1.4, tz), Vector3(0.8, 2.8, 0.8))
+		toys.part(self, Vector3(tx, 3.2, tz), Vector3(4.2, 2.6, 4.2), "1d6e3f", 1)
+		toys.part(self, Vector3(tx, 5.0, tz), Vector3(3.0, 2.2, 3.0), "2c8c53", 1)
+		toys.part(self, Vector3(tx, 6.4, tz), Vector3(1.8, 1.6, 1.8), "49ad6c", 1)
+	# Colorful Tents + Cozy Campfire + Log Cabin
+	var tent_cols := ["ff595e", "ffca3a", "1982c4", "8ac926"]
+	for i in 4:
+		var tp := c + Vector3(-22 + i * 14, 0, -18)
+		toys.part(self, tp + Vector3(0, 1.2, 0), Vector3(3.4, 2.4, 3.6), tent_cols[i])
+		game.district.solid(tp + Vector3(0, 1.2, 0), Vector3(3.4, 2.4, 3.6))
+		toys.part(self, tp + Vector3(0, 0.9, 1.85), Vector3(1.4, 1.7, 0.15), "203354")
+	# Campfire
+	toys.part(self, c + Vector3(-14, 0.35, -10), Vector3(1.8, 0.6, 1.8), "7a4829", 2)
+	toys.part(self, c + Vector3(-14, 1.0, -10), Vector3(1.1, 1.4, 1.1), "ff7925", 1)
+	toys.part(self, c + Vector3(-14, 1.5, -10), Vector3(0.6, 0.9, 0.6), "ffd440", 1)
+	# Log Cabin
+	toys.part(self, c + Vector3(20, 2.2, 18), Vector3(9.5, 4.4, 7.5), "8f5633")
+	game.district.solid(c + Vector3(20, 2.2, 18), Vector3(9.5, 4.4, 7.5))
+	toys.part(self, c + Vector3(20, 4.7, 18), Vector3(10.5, 0.7, 8.5), "4a2e1b")
+	# Wandering Forest Bears
+	for i in 2:
+		var bear := Node3D.new()
+		var home := c + Vector3(-18 + i * 36, 0.7, 16)
+		bear.position = home
+		add_child(bear)
+		toys.part(bear, Vector3(0, 0.3, 0), Vector3(1.4, 1.1, 1.8), "6e4228", 1)
+		toys.part(bear, Vector3(0, 0.9, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
+		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0})
+	_zone_sign(c + Vector3(0, 7.5, -18), "PINEWOOD FOREST", "9bdd43")
+
+
+# 3. CONSTRUCTION QUARRY (+90, -90)
+func _build_quarry(c: Vector3) -> void:
+	# Terraced canyon walls
+	game.district.solid(c+Vector3(26,1.5,-22),Vector3(16,3,22))
+	for i in 3:
+		toys.part(self, c + Vector3(26, 1.5 + i * 2.4, -22 + i * 2), Vector3(16 - i * 3, 2.5, 22 - i * 3), ["b8733f", "c98a55", "d9a16c"][i])
+	# Giant Yellow Rock Crusher & Conveyor
+	toys.part(self, c + Vector3(-18, 3.0, -18), Vector3(9, 6, 8), "ffb421")
+	game.district.solid(c + Vector3(-18, 3.0, -18), Vector3(9, 6, 8))
+	toys.part(self, c + Vector3(-18, 6.5, -18), Vector3(7, 1.8, 6), "203354")
+	toys.rod(self, c + Vector3(-13, 1.2, -14), c + Vector3(6, 5.5, -14), 1.4, "3b5377")
+	# Gravel mounds & chunky boulders
+	for i in 6:
+		var mp := c + Vector3(-20 + i * 9, 1.1, 18 + (i % 2) * 5)
+		toys.part(self, mp, Vector3(4.5, 2.2, 4.5), ["a87c52", "8a6440", "c49a6c"][i % 3], 1)
+		game.district.solid(mp, Vector3(4.5, 2.2, 4.5))
+	_zone_sign(c + Vector3(-18, 9.5, -18), "SUNSTONE QUARRY", "ffd440")
+
+
+# 4. RESIDENTIAL SUBURBS (-90, 0)
+func _build_suburbs(c: Vector3) -> void:
+	var cols := ["ff9ebb", "9bf6ff", "caffbf", "fdffb6", "bdb2ff", "ffd6a5"]
+	var spots := [
+		Vector3(-24, 0, -20), Vector3(0, 0, -22), Vector3(22, 0, -20),
+		Vector3(-24, 0, 20),  Vector3(0, 0, 22),  Vector3(22, 0, 20)
+	]
+	for i in spots.size():
+		var hp = c + spots[i]
+		toys.part(self, hp + Vector3(0, 2.0, 0), Vector3(8.0, 4.0, 6.8), cols[i])
+		game.district.solid(hp + Vector3(0, 2.0, 0), Vector3(8.0, 4.0, 6.8))
+		toys.part(self, hp + Vector3(0, 4.4, 0), Vector3(8.8, 1.1, 7.6), "ff595e")
+		toys.part(self, hp + Vector3(0, 1.1, 3.45), Vector3(1.6, 2.2, 0.15), "5c3d2e")
+		# Backyard turquoise pool on every second house
+		if i % 2 == 0:
+			toys.part(self, hp + Vector3(0, 0.08, -6.5), Vector3(5.5, 0.12, 3.5), "38bbec")
+			toys.part(self, hp + Vector3(0, 0.06, -6.5), Vector3(6.2, 0.08, 4.2), "fff7db")
+	# Friendly neighborhood dogs
+	for i in 3:
+		var dog := Node3D.new()
+		var home := c + Vector3(-14 + i * 14, 0.5, 11)
+		dog.position = home
+		add_child(dog)
+		toys.part(dog, Vector3(0, 0.25, 0), Vector3(0.75, 0.65, 1.2), ["d99b52", "fff7db", "8d5b34"][i], 1)
+		toys.part(dog, Vector3(0, 0.65, 0.55), Vector3(0.55, 0.55, 0.55), ["d99b52", "fff7db", "8d5b34"][i], 1)
+		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5})
+	_zone_sign(c + Vector3(0, 7.5, -22), "SUNNY SUBURBS", "ff9ebb")
+
+
+# 5. TURQUOISE BEACH & HARBOR (+90, 0)
+func _build_beach(c: Vector3) -> void:
+	# Turquoise Ocean on the East half
+	toys.part(self, c + Vector3(22, -0.08, 0), Vector3(44, 0.2, 90), "20b8e6")
+	# Wooden Pier
+	toys.part(self, c + Vector3(10, 0.45, 0), Vector3(22, 0.35, 5.5), "9c6644")
+	# Colorful Beach Umbrellas
+	var ucols := ["ff424b", "ffcf44", "9b5de5", "27b3ff", "6df3c8"]
+	for i in 5:
+		var up := c + Vector3(-12, 0, -28 + i * 14)
+		toys.part(self, up + Vector3(0, 1.6, 0), Vector3(0.22, 3.2, 0.22), "fff7db", 2)
+		toys.part(self, up + Vector3(0, 3.1, 0), Vector3(4.2, 0.6, 4.2), ucols[i], 2)
+	# Tall Red & White Lighthouse with spinning beam!
+	var lh := c + Vector3(28, 0, -26)
+	game.district.solid(lh+Vector3.UP*3,Vector3(4,6,4))
+	for i in 5:
+		toys.part(self, lh + Vector3(0, 1.2 + i * 2.2, 0), Vector3(4.4 - i * 0.4, 2.2, 4.4 - i * 0.4), "ff424b" if i % 2 == 0 else "ffffff", 2)
+	lighthouse_beam = Node3D.new()
+	lighthouse_beam.position = lh + Vector3(0, 12.2, 0)
+	add_child(lighthouse_beam)
+	toys.part(lighthouse_beam, Vector3(0, 0, 5.5), Vector3(1.6, 1.2, 11.0), "fff59a")
+	# Bobbing Sailboats
+	for i in 3:
+		var bt := Node3D.new()
+		var bp := c + Vector3(20 + (i % 2) * 12, 0.4, -14 + i * 16)
+		bt.position = bp
+		add_child(bt)
+		toys.part(bt, Vector3(0, 0.2, 0), Vector3(2.2, 0.8, 4.5), ["ff424b", "ffcf44", "9b5de5"][i])
+		toys.part(bt, Vector3(0, 2.3, 0), Vector3(0.18, 3.8, 0.18), "fff7db", 2)
+		toys.part(bt, Vector3(0, 2.4, 0.8), Vector3(0.14, 2.8, 2.2), "ffffff")
+		boats.append([bt, bp, i * 1.9])
+	# Leaping Dolphins
+	for i in 2:
+		var dl := Node3D.new()
+		var dp := c + Vector3(32, 0.2, 10 + i * 14)
+		dl.position = dp
+		add_child(dl)
+		toys.part(dl, Vector3.ZERO, Vector3(0.9, 0.8, 2.6), "4cc9f0", 1)
+		dolphins.append([dl, dp, i * 3.1])
+	_zone_sign(c + Vector3(28, 15.0, -26), "TURQUOISE BEACH", "72e1ff")
+
+
+# 6. ALPINE MOUNTAINS & TUNNELS (-90, +90)
+func _build_mountains(c: Vector3) -> void:
+	# Snow-capped rocky peaks
+	var peaks := [Vector3(-24, 0, -22), Vector3(22, 0, -24), Vector3(-26, 0, 22), Vector3(24, 0, 20)]
+	for pk in peaks:
+		var mp = c + pk
+		toys.part(self, mp + Vector3(0, 4.0, 0), Vector3(16, 8, 16), "6b7c93", 1)
+		game.district.solid(mp + Vector3(0, 4.0, 0), Vector3(16, 8, 16))
+		toys.part(self, mp + Vector3(0, 8.2, 0), Vector3(10, 5, 10), "ffffff", 1)
+	# Drive-Through 3D Mountain Tunnel on the main North-South highway!
+	var tp := c + Vector3(0, 0, -18)
+	toys.part(self, tp + Vector3(-6.2, 3.2, 0), Vector3(3.4, 6.4, 16), "5c6d82")
+	game.district.solid(tp + Vector3(-6.2, 3.2, 0), Vector3(3.4, 6.4, 16))
+	toys.part(self, tp + Vector3(6.2, 3.2, 0), Vector3(3.4, 6.4, 16), "5c6d82")
+	game.district.solid(tp + Vector3(6.2, 3.2, 0), Vector3(3.4, 6.4, 16))
+	toys.part(self, tp + Vector3(0, 6.6, 0), Vector3(16, 3.2, 16), "7a8ca3")
+	toys.part(self, tp + Vector3(0, 8.5, 0), Vector3(12, 1.8, 13), "ffffff")
+	toys.part(self, tp + Vector3(0, 5.2, 8.1), Vector3(8.5, 0.45, 0.3), "ffd440")
+	# Moving Ski-Lift Cable Car!
+	toys.rod(self, c + Vector3(-24, 9.0, 22), c + Vector3(24, 9.0, 20), 0.16, "203354")
+	cable_car = Node3D.new()
+	cable_car.position = c + Vector3(0, 7.6, 21)
+	add_child(cable_car)
+	toys.part(cable_car, Vector3(0, 0, 0), Vector3(2.8, 2.2, 2.2), "ff424b")
+	toys.part(cable_car, Vector3(0, 0.2, 0), Vector3(2.9, 0.9, 1.6), "72e1ff")
+	_zone_sign(c + Vector3(0, 11.5, -18), "ALPINE MOUNTAINS", "ffffff")
+
+
+# 7. SUNNY MEADOW FARM (0, +90)
+func _build_farm(c: Vector3) -> void:
+	# Golden wheat & pasture patches
+	toys.part(self, c + Vector3(-22, 0.03, 18), Vector3(28, 0.06, 28), "f4c95d")
+	toys.part(self, c + Vector3(22, 0.03, -18), Vector3(26, 0.06, 26), "7ec850")
+	# Big Red Barn + Tall Silver Silo
+	var bp := c + Vector3(20, 0, 18)
+	toys.part(self, bp + Vector3(0, 3.0, 0), Vector3(12, 6.0, 10), "e63946")
+	game.district.solid(bp + Vector3(0, 3.0, 0), Vector3(12, 6.0, 10))
+	toys.part(self, bp + Vector3(0, 6.4, 0), Vector3(13, 1.4, 11), "fff7db")
+	toys.part(self, bp + Vector3(0, 2.0, 5.1), Vector3(4.2, 4.0, 0.2), "fff7db")
+	toys.part(self, bp + Vector3(8.5, 5.0, -1), Vector3(4.2, 10.0, 4.2), "cbd5e1", 2)
+	game.district.solid(bp + Vector3(8.5, 5.0, -1), Vector3(4.2, 10.0, 4.2))
+	toys.part(self, bp + Vector3(8.5, 10.2, -1), Vector3(4.2, 2.2, 4.2), "e63946", 1)
+	# Spinning Farm Windmill
+	toys.part(self, c + Vector3(-20, 4.0, -18), Vector3(0.7, 8.0, 0.7), "94a3b8", 2)
+	farm_windmill = Node3D.new()
+	farm_windmill.position = c + Vector3(-20, 7.6, -17.3)
+	add_child(farm_windmill)
+	for i in 4:
+		var blade = toys.part(farm_windmill, Vector3.ZERO, Vector3(5.2, 0.45, 0.14), "fff7db")
+		blade.rotation.z = i * PI / 4.0
+	# Escaped Farm Animals (Sheep, Cows, Pigs!)
+	var a_cols := ["ffffff", "fff7db", "ff9ebb", "ffffff", "ff9ebb"]
+	for i in 5:
+		var an := Node3D.new()
+		var home := c + Vector3(-16 + i * 8, 0.55, -8 + (i % 2) * 18)
+		an.position = home
+		add_child(an)
+		toys.part(an, Vector3(0, 0.25, 0), Vector3(1.1, 0.85, 1.4), a_cols[i], 1)
+		toys.part(an, Vector3(0, 0.55, 0.72), Vector3(0.65, 0.6, 0.65), "203354" if i % 2 == 0 else a_cols[i], 1)
+		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5})
+	_zone_sign(bp + Vector3(0, 9.5, 0), "MEADOW FARM", "ffcf44")
+
+
+# 8. AMUSEMENT PARK (+90, +90)
+func _build_amusement(c: Vector3) -> void:
+	# Giant Spinning 3D Ferris Wheel!
+	var fw_base := c + Vector3(20, 0, -16)
+	toys.rod(self, fw_base + Vector3(-4, 0, 0), fw_base + Vector3(0, 11, 0), 0.5, "fff7db")
+	toys.rod(self, fw_base + Vector3(4, 0, 0), fw_base + Vector3(0, 11, 0), 0.5, "fff7db")
+	ferris_wheel = Node3D.new()
+	ferris_wheel.position = fw_base + Vector3(0, 11, 0.8)
+	add_child(ferris_wheel)
+	var gcols := ["ff424b", "ffcf44", "27b3ff", "6df3c8", "a65cef", "ff66b2", "9bdd43", "ff832a"]
+	for i in 8:
+		var ang := i * TAU / 8.0
+		var gx := cos(ang) * 7.5
+		var gy := sin(ang) * 7.5
+		toys.rod(ferris_wheel, Vector3.ZERO, Vector3(gx, gy, 0), 0.24, "ffcf44")
+		toys.part(ferris_wheel, Vector3(gx, gy, 0.5), Vector3(1.7, 1.7, 1.5), gcols[i])
+
+	# Spinning Carousel!
+	var cp := c + Vector3(-20, 0, 18)
+	toys.part(self, cp + Vector3(0, 0.3, 0), Vector3(10.5, 0.6, 10.5), "ff66b2", 2)
+	carousel = Node3D.new()
+	carousel.position = cp
+	add_child(carousel)
+	toys.part(carousel, Vector3(0, 2.8, 0), Vector3(0.8, 5.2, 0.8), "ffcf44", 2)
+	toys.part(carousel, Vector3(0, 5.6, 0), Vector3(11.0, 1.4, 11.0), "ff424b", 2)
+	for i in 6:
+		var ang := i * TAU / 6.0
+		var hx := cos(ang) * 3.6
+		var hz := sin(ang) * 3.6
+		toys.part(carousel, Vector3(hx, 2.8, hz), Vector3(0.18, 4.8, 0.18), "fff7db", 2)
+		toys.part(carousel, Vector3(hx, 1.7 + (i % 2) * 0.5, hz), Vector3(0.9, 1.0, 1.5), gcols[i], 1)
+
+	# Circus Big-Top Tent
+	var tent := c + Vector3(18, 0, 20)
+	toys.part(self, tent + Vector3(0, 2.6, 0), Vector3(13, 5.2, 13), "ff424b", 2)
+	game.district.solid(tent + Vector3(0, 2.6, 0), Vector3(13, 5.2, 13))
+	toys.part(self, tent + Vector3(0, 6.2, 0), Vector3(14, 3.0, 14), "fff7db", 1)
+	_zone_sign(fw_base + Vector3(0, 20.5, 0), "FUNFAIR PARK", "ff66b2")
+
+
+# 9. SECRET GOLDEN COLLECTIBLES (1 in each of the 9 zones!)
+func _build_collectibles() -> void:
+	for z in ZONES:
+		var sp := Vector3(z.cx + 16, 1.6, z.cz + 12)
+		if z.id == "downtown": sp = Vector3(26, 1.6, 26)
+		sp=game.district.safe(sp,2.8)
+		var star := Node3D.new()
+		star.position = sp
+		add_child(star)
+		toys.part(star, Vector3.ZERO, Vector3(1.5, 1.5, 0.55), "ffd440")
+		var s2 = toys.part(star, Vector3.ZERO, Vector3(1.5, 1.5, 0.55), "ffd440")
+		s2.rotation.z = PI / 4.0
+		collectibles.append({"node": star, "pos": sp, "found": false, "zone": z.name})
+
+
+# 10. OPTIONAL EMERGENT MULTI-STEP CHAIN (Fallen Tree -> Broken Car -> Bonus Star!)
+func _build_emergent_chain() -> void:
+	fallen_tree_node = Node3D.new()
+	fallen_tree_node.position = fallen_tree_pos
+	add_child(fallen_tree_node)
+	toys.part(fallen_tree_node, Vector3(0, 0.65, 0), Vector3(7.5, 1.2, 1.2), "7a4829", 2).rotation.z = PI / 2.0
+	toys.part(fallen_tree_node, Vector3(3.2, 1.2, 0), Vector3(3.2, 2.6, 3.2), "2c8c53", 1)
+
+	chain_car_node = Node3D.new()
+	chain_car_node.position = fallen_tree_pos + Vector3(0, 0, -7.5)
+	chain_car_node.visible = false
+	add_child(chain_car_node)
+	toys.truck(chain_car_node, "police_car", {"body": "a65cef", "trim": "ffcf44"})
+	chain_stage = 0
+
+
+func tick(dt: float, clock: float) -> void:
+	if car == null:
+		return
+
+	# 1. Animate all moving world set-pieces!
+	if is_instance_valid(radar_dish):
+		radar_dish.rotation.y += dt * 1.8
+	if is_instance_valid(lighthouse_beam):
+		lighthouse_beam.rotation.y += dt * 1.4
+	if is_instance_valid(ferris_wheel):
+		ferris_wheel.rotation.z += dt * 0.45
+	if is_instance_valid(carousel):
+		carousel.rotation.y += dt * 0.9
+	if is_instance_valid(farm_windmill):
+		farm_windmill.rotation.z += dt * 1.5
+	if is_instance_valid(cable_car):
+		cable_car.position.x = -90.0 + sin(clock * 0.35) * 20.0
+	if is_instance_valid(airplane):
+		var a := clock * 0.38
+		var next_p := Vector3(-90.0 + cos(a) * 32.0, 10.5 + sin(a * 2.0) * 2.5, -90.0 + sin(a) * 24.0)
+		var d := next_p - airplane.position
+		if d.length() > 0.01:
+			airplane.rotation.y = atan2(d.x, d.z)
+		airplane.position = next_p
+
+	for b in boats:
+		b[0].position.y = b[1].y + sin(clock * 2.2 + b[2]) * 0.25
+		b[0].rotation.z = sin(clock * 1.8 + b[2]) * 0.1
+	for dl in dolphins:
+		var arc := sin(clock * 2.5 + dl[2])
+		dl[0].position.y = maxf(-0.3, arc * 2.4)
+		dl[0].rotation.x = -cos(clock * 2.5 + dl[2]) * 0.6
+
+	for an in animals:
+		an.angle += dt * an.speed
+		var target_p: Vector3 = an.home + Vector3(cos(an.angle) * an.radius, 0.0, sin(an.angle) * an.radius)
+		var dir: Vector3 = target_p - an.node.position
+		dir.y = 0
+		if dir.length() > 0.05:
+			an.node.rotation.y = atan2(dir.x, dir.z)
+		an.node.position = Vector3(target_p.x, an.home.y + absf(sin(clock * 8.0 + an.angle)) * 0.25, target_p.z)
+
+	update_sky(dt)
+	if game.mode!=2:return
+	# 2. Spin & collect Secret Golden Stars
+	for c in collectibles:
+		if c.found: continue
+		c.node.rotation.y += dt * 2.6
+		c.node.position.y = c.pos.y + sin(clock * 3.5) * 0.35
+		if car.position.distance_to(Vector3(c.pos.x, 0, c.pos.z)) < 4.0:
+			c.found = true
+			c.node.visible = false
+			secrets_found += 1
+			GameManager.profile.secret_zones.append(c.zone)
+			GameManager.total_stars += 1
+			GameManager.save_profile()
+			GameManager.haptic(35)
+			car.sound("20_trumpet_charge.wav")
+			VoiceManager.named("Great work, {kid}!")
+
+	# 3. Emergent Multi-Step Rescue Chain (Fallen Tree -> Broken Car -> Bonus Star!)
+	if chain_stage == 0:
+		if car.position.distance_to(fallen_tree_pos) < 5.5 and (car.vehicle_type in ["bulldozer", "crane", "excavator", "skycrane_helicopter"] or car.siren_active):
+			chain_stage = 1
+			fallen_tree_node.visible = false
+			chain_car_node.visible = true
+			car.sound("08_boing_spring.wav")
+			GameManager.haptic(25)
+	elif chain_stage == 1:
+		if car.position.distance_to(chain_car_node.position) < 5.5:
+			chain_stage = 2
+			chain_car_node.visible = false
+			chain_cooldown = 25.0
+			GameManager.total_stars += 1
+			GameManager.save_profile()
+			car.sound("20_trumpet_charge.wav")
+			GameManager.haptic(35)
+			VoiceManager.named("Great work, {kid}!")
+	else:
+		chain_cooldown -= dt
+		if chain_cooldown <= 0.0 and car.position.distance_to(fallen_tree_pos) > 30.0:
+			chain_stage = 0
+			fallen_tree_node.visible = true
+			chain_car_node.visible = false
+
+func update_sky(dt):
+	# 4. Dynamic Day/Night Auto-Cycle (when enabled)
+	if auto_cycle and game != null:
+		time_of_day = fposmod(time_of_day + dt * 0.018, 1.0)
+		var sun_h := sin(time_of_day * TAU) # +1 at noon, -1 at midnight
+		game.light.light_energy = lerpf(0.08, 0.56, clampf((sun_h + 0.3) / 1.3, 0.0, 1.0))
+		game.cam.environment.ambient_light_energy = lerpf(0.16, 0.36, clampf((sun_h + 0.3) / 1.3, 0.0, 1.0))
+		if sun_h < -0.15:
+			game.cam.environment.ambient_light_color = Color("768aff")
+			car.headlights.visible = true
+			game.district.set_night(true)
+		elif sun_h < 0.25:
+			game.cam.environment.ambient_light_color = Color("ffbe86") # Golden Sunset / Dawn!
+			car.headlights.visible = false
+			game.district.set_night(false)
+		else:
+			game.cam.environment.ambient_light_color = Color("fff5ed")
+			car.headlights.visible = false
+			game.district.set_night(false)
+
+func restore_stars():
+	if not GameManager.profile.has("secret_zones"):GameManager.profile.secret_zones=[]
+	secrets_found=0
+	for c in collectibles:
+		c.found=c.zone in GameManager.profile.secret_zones
+		c.node.visible=not c.found
+		if c.found:secrets_found+=1

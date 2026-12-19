@@ -73,7 +73,7 @@ func next_track() -> void:
 
 func play_track(idx: int) -> void:
 	track_index = posmod(idx, TRACKS.size())
-	var path: String = "res://audio/music/" + TRACKS[track_index]["file"]
+	var path = "res://audio/music/" + TRACKS[track_index]["file"]
 	if not ResourceLoader.exists(path):
 		return
 	var stream = load(path)
@@ -87,7 +87,6 @@ func play_track(idx: int) -> void:
 
 
 func set_duck(source_key: String, active: bool) -> void:
-	if active==duck_sources.has(source_key):return
 	if active:
 		duck_sources[source_key] = true
 	else:

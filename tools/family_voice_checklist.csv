@@ -20,6 +20,10 @@ a6d9542553a6cf4fa792f141ab89411b.mp3,action_prompt,"tap the glowing circles in o
 f29196a79de9384c264de547cd21476d.mp3,action_prompt,spin the big wheel around and around!
 5c12b763bfb44bf9b0837d010de69a1f.mp3,action_prompt,tap the green light to wave everyone across!
 8eee487625f939605cb823225bac165c.mp3,action_prompt,tap two matching pictures!
+a4506ca7da9e4d7296f2c84822c00c06.mp3,system,"Roll out, Ezra! Your rescue team is right behind you!"
+cf4f5be94e5363857e075545d26fa4b9.mp3,system,"Patient on board, Ezra! Follow the cross to the hospital."
+3cb54ed6fe6b236df6d46279fb38b542.mp3,system,"You made it, Ezra! The doctors will take care of them."
+8f5121f90a01737d80e5213c262be00a.mp3,system,"Nice driving, Ezra! You made it to the jail."
 58d2498eeaccaa50ae12ae29c07a11df.mp3,system,"Free drive! Ezra, pick any vehicle and explore the town!"
 80bdb4ea56b716b5b2c81debd2208e94.mp3,system,"Roll out, Ezra! Follow the arrow to the yellow circle!"
 7be1a9109d1d4d209f920e48626d3248.mp3,system,"Have fun, Ezra! Touch the grass or road to drive."
@@ -31,102 +35,82 @@ bff68b78a7f30291b08bcb015f7fd9ec.mp3,dispatch,Calling Ezra! Dispatch here! A fri
 256bbf1f49c9afc87d1f21a4bfbc340e.mp3,wrong_vehicle,Good try! We need a tall ladder to reach that kitty up in the tree! Try the Fire Truck!
 9d30053950ebb38dd18c26c6099616b1.mp3,celebration,"You did it, Ezra! Meow! Kitty is safe on the ground! Great job!"
 efd392d789cb68030a01b05a4874804f.mp3,action_prompt,hold to raise ladder!
-b0ed7a67b36478231af4e3022864cf22.mp3,action_prompt,tap the bright circles to raise ladder!
 d31311c55a1df96f2fdca6f82bccde0e.mp3,dispatch,Calling Ezra! Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!
 301dd09128e5cbcd0c3cb4c579881f53.mp3,wrong_vehicle,Let's grab the truck with the super tall ladder! Try the Fire Truck!
 13362572e1c4565be24edc5413ca1c30.mp3,celebration,"You did it, Ezra! Purr-fect rescue! The kitten is purring happily!"
 4f1c87e79ef10c00d0a702900f792f37.mp3,action_prompt,hold to rescue kitten!
-6a8c99d05fb914e63f8162e61200ead6.mp3,action_prompt,tap the bright circles to rescue kitten!
 fa700997334eb5ab0d4e0f0bf3b931a0.mp3,dispatch,Calling Ezra! A bright rainbow kite got tangled up high on a pole! Who can reach up and untangle it?
 60adc88f118182d51a2e2102ca245f9b.mp3,wrong_vehicle,"That's a cool truck, but we need a big ladder to reach the kite! Try the Fire Truck!"
 809747680f3cf4669678446ee8bb72ce.mp3,celebration,"You did it, Ezra! Woohoo! The rainbow kite is flying high again!"
 aee706d648c72bae7608047d508229f2.mp3,action_prompt,hold to untangle kite!
-02ee7783d81af497f52e0ac1ba28c994.mp3,action_prompt,tap the bright circles to untangle kite!
 a68a5bf616f7b2f07e665ccb73fcd377.mp3,dispatch,Calling Ezra! The campers are ready for bed and need a big splash of water to put out their campfire!
 e8781f693b4c5d905ff53bc9e403b4a8.mp3,wrong_vehicle,We need a vehicle with a big water hose for this campfire! Try the Fire Truck!
 2f4a241365c0350e1143c0d048bd000c.mp3,celebration,"You did it, Ezra! Sizzle-splash! The campfire is completely out!"
 be952a0fb9c75c1f50e4ad30b9d2f90b.mp3,action_prompt,hold to spray water!
-8240373e5c0bf9648171a8c399a09d09.mp3,action_prompt,tap the bright circles to spray water!
 c4cc28b89747279bd273828c07840dbb.mp3,dispatch,Calling Ezra! The movie theater popcorn machine is puffing giant clouds of buttery smoke! Let's cool it down!
 e48218c3b26f0a2bd9fe2d3d2068ca6d.mp3,wrong_vehicle,Let's call the Fire Truck to clear out that silly popcorn smoke! Try the Fire Truck!
 07c48d0d61ee398ab57fc1442920a427.mp3,celebration,"You did it, Ezra! Pop-pop! No more smoke, just yummy popcorn!"
 35a12f5fc00c0727b1dd85fb2b34990d.mp3,action_prompt,hold to cool machine!
-d471d47b6ba9057d7be709b7c2808ae8.mp3,action_prompt,tap the bright circles to cool machine!
 806e9cc4b7989c41bdb63a17e5dee4af.mp3,dispatch,Calling Ezra! A silly zoo elephant jumped in a giant mud puddle and needs a big fire-hose bath!
 8ee356e9b8686f5efbbae3a71117aaa8.mp3,wrong_vehicle,Only the Fire Truck has a hose big enough for an elephant bath! Try the Fire Truck!
 8741253afe1e728f495630dd5ea588dc.mp3,celebration,"You did it, Ezra! Toot-toot! The elephant is sparkling clean!"
 697d6991e90ec33017f78bd1e423d60b.mp3,action_prompt,hold to spray bath!
-e00f7996f9ce50fd29361710d480ea67.mp3,action_prompt,tap the bright circles to spray bath!
 49525a5362d2a9b9f1c3788105ae8212.mp3,dispatch,Calling Ezra! The baker put one hundred candles on a giant cake! Send the Fire Truck to keep it safe!
 bb4b254cf96dcfcaf87bbebe3934f136.mp3,wrong_vehicle,Let's send the Fire Truck just in case those candles get too warm! Try the Fire Truck!
 bcdfd4c23e3926820b218a14503772f1.mp3,celebration,"You did it, Ezra! Happy Birthday! Everyone gets a giant slice!"
 89e5a4314cbc01c1e88df90dc1f63dea.mp3,action_prompt,hold to mist candles!
-36eeaa3d2179e296fb26a5c6c7f4178d.mp3,action_prompt,tap the bright circles to mist candles!
 39a0bf28431bba7cf995d290345bd91c.mp3,dispatch,Calling Ezra! The shiny metal slide got too warm in the sun! Give it a quick cool-water spray!
 6a9f291beac34900939a4c21740eb8da.mp3,wrong_vehicle,We need a water hose to cool down that sunny slide! Try the Fire Truck!
 7ebc7c5638bdb814a3853c7ab9634c5e.mp3,celebration,"You did it, Ezra! Wheee! Now the slide is nice and cool!"
 3aaa4fcdc2980b8bf98cf7256325053f.mp3,action_prompt,hold to cool slide!
-5c901dbcf6fddfaaac47b907b4378671.mp3,action_prompt,tap the bright circles to cool slide!
 4b78a580fd81c8ea756628e54c3cc63f.mp3,dispatch,Calling Ezra! Three tiny ducklings hopped through a sidewalk grate and need a gentle lift back to mama!
 9b2e8721a367c6b2ac4fcf0a5ae59d85.mp3,wrong_vehicle,The firefighters have the special rescue gear for those ducklings! Try the Fire Truck!
 d6d5c52f0b393521624a2acaf9998a48.mp3,celebration,"You did it, Ezra! Quack-quack! All three ducklings are back with mama!"
 f3edeba315b911ea00fdffaf58c9894f.mp3,action_prompt,hold to lift ducklings!
-3ce872df245158733219ad4019e03359.mp3,action_prompt,tap the bright circles to lift ducklings!
 7a9a142508cecd578be02802953081b0.mp3,dispatch,Calling Ezra! A giant dinosaur balloon floated up and snagged on the town clocktower! Send the ladder!
 103d6ee859723608002cff5bd5af419e.mp3,wrong_vehicle,We need our tallest ladder to reach the clocktower! Try the Fire Truck!
 22a18505e12f8f17a352f6681290f4d0.mp3,celebration,"You did it, Ezra! Roar! The dinosaur balloon is back safe and sound!"
 d0eb7167883061ce4942e11b683d8ba5.mp3,action_prompt,hold to grab balloon!
-ad4e8c1cfb397747657660b88670ef67.mp3,action_prompt,tap the bright circles to grab balloon!
 1b94606469c8a9b17e166c5e8c0015be.mp3,dispatch,Calling Ezra! A mama duck and six fluffy ducklings want to cross Main Street! Stop traffic so they can waddle safely!
 f5f54a9880b626b47f78dadf79321606.mp3,wrong_vehicle,Let's send the Police Car with flashing lights to stop traffic for the ducks! Try the Police Car!
 1c502385e21acc42ef34c97aa39bd88a.mp3,celebration,"You did it, Ezra! Quack-quack! Every duckling made it across safely!"
 07c50b9e2dc02c68de1bc59ac3b0da0c.mp3,action_prompt,hold to direct traffic!
-fe266254c45ba1c4bcc7bb3711e863ce.mp3,action_prompt,tap the bright circles to direct traffic!
 10e43f91cd1f710226e8da30da37e0ad.mp3,dispatch,Calling Ezra! A friendly box turtle is taking his sweet time crossing the street! Keep him safe!
 c960a23e27942c4bbe4fdc9dfce04320.mp3,wrong_vehicle,The Police Car can turn on its lights and guard the crosswalk! Try the Police Car!
 6ed4928994d3939fb7b4726de81632ed.mp3,celebration,"You did it, Ezra! Slow and steady! The turtle made it to the grass!"
 5cddf1322dd3b5a56a0a042475806ce1.mp3,action_prompt,hold to guard crosswalk!
-dd5c8a3a126ed4d895d93c3ea01d8f47.mp3,action_prompt,tap the bright circles to guard crosswalk!
 8a3728f8b4eecdbefdd66a48190f2f79.mp3,dispatch,Calling Ezra! Baa! A flock of fluffy sheep wandered onto the street! Help guide them back to the meadow!
 7f42e59496c228d4ae221de60e0f064f.mp3,wrong_vehicle,Let's call the Police Car to safely guide those sheep! Try the Police Car!
 a4506900ba7cbaa387d87aec2c31238a.mp3,celebration,"You did it, Ezra! Baa-rilliant! All the sheep are back in the meadow!"
 2967bcf72fe78fe6d59e7dee2131e538.mp3,action_prompt,hold to guide sheep!
-d599e7cbf4c50c3c62b3740294134e10.mp3,action_prompt,tap the bright circles to guide sheep!
 7dab9b3782255d5f0372d16f331db31d.mp3,dispatch,Calling Ezra! A friendly golden puppy lost his way in the park! Help give him a safe ride home!
 27f05c0982ebb92be57902ce5dd8f5a2.mp3,wrong_vehicle,Our friendly Police Officer is great at reuniting lost puppies! Try the Police Car!
 174f5b9d6a8b729599265f668c2986d7.mp3,celebration,"You did it, Ezra! Woof-woof! Tail wags all around, puppy is home!"
 b77c7a136e297092ac245fe08196d396.mp3,action_prompt,hold to help puppy!
-9d807aed3fdc63c9e75ab09b333ccb26.mp3,action_prompt,tap the bright circles to help puppy!
 abfd81aae13a86e57915710c29eccdd1.mp3,dispatch,Calling Ezra! The town marching band is ready to parade! Lead the way with flashing lights!
 9fcafd156e0f634d7caf5f7a13b7e78d.mp3,wrong_vehicle,Parades love a Police Car leading the front with flashing lights! Try the Police Car!
 b0a64b17781c0bd245bd3f0d322c3eab.mp3,celebration,"You did it, Ezra! Boom-crash! What an awesome town parade!"
 093d0b7fac07f29e403f399f01727e8d.mp3,action_prompt,hold to lead parade!
-1bf84e59b04102a27fe870f6a3a18fd9.mp3,action_prompt,tap the bright circles to lead parade!
 72928dcfee5ea882a7c29d682412ddc8.mp3,dispatch,Calling Ezra! Someone left their fuzzy teddy bear on a park bench! Let's return it to its kid!
 39b05801805f4e2dfb923618022829ee.mp3,wrong_vehicle,The Police Car can pick up the lost teddy bear and deliver it! Try the Police Car!
 e8f6c616a37cc78385ec16d0ee240421.mp3,celebration,"You did it, Ezra! Big hugs! Teddy bear is back with his best friend!"
 095c3b729a8f128182065d438f8760b1.mp3,action_prompt,hold to pick up teddy!
-33701559cdab7df34bebcc3be3aa340a.mp3,action_prompt,tap the bright circles to pick up teddy!
 1848a32c32bdeb003b53036840192e0f.mp3,dispatch,Calling Ezra! The main traffic light is stuck blinking yellow! Head over and help cars take turns!
 3f7ace94d609a1307f664ff0dceed190.mp3,wrong_vehicle,A Police Officer is the best helper for directing traffic! Try the Police Car!
 da5c78679a0f1f87b9e23ceb13cff1ad.mp3,celebration,"You did it, Ezra! Beep-beep! Traffic is flowing smoothly again!"
 72819ab6db5f5ddc1379efb9f713833d.mp3,action_prompt,hold to wave cars!
-eeec5153844c66ae9579a359c33720c5.mp3,action_prompt,tap the bright circles to wave cars!
 eafdfd19785592303e73f754f17bd22c.mp3,dispatch,Calling Ezra! A big leafy branch fell into the bike lane! Set up bright orange safety cones!
 222c302f2884fc043a0b85284b858c2f.mp3,wrong_vehicle,The Police Car carries orange safety cones in its trunk! Try the Police Car!
 8de376ba4d79080c5610c54ab37a2a71.mp3,celebration,"You did it, Ezra! Nice work! All the bike riders can see the cones!"
 d0aafcda222757fefa9dbb14bf11925c.mp3,action_prompt,hold to place cones!
-57bc4967c1b44a5581e591d0746c4922.mp3,action_prompt,tap the bright circles to place cones!
 6106a5e99858e1a7d48e50fb34f69774.mp3,dispatch,Calling Ezra! A silly green parrot is sitting on a streetlamp yelling Hello at cars! Help get him home!
 463ca371535056717734250190c6eceb.mp3,wrong_vehicle,Let's send the Police Car to help our chatty parrot friend! Try the Police Car!
 15ee32a4c0984a8df4931c764ba000cb.mp3,celebration,"You did it, Ezra! Squawk! Thank you! The parrot flew right onto his perch!"
 f335f6b60caf8a2374c97fa55deb8107.mp3,action_prompt,hold to call parrot!
-08ebfc18f3f299ac26a16a06700b960a.mp3,action_prompt,tap the bright circles to call parrot!
 b9400c347c43357c30bd333ca39fae5f.mp3,dispatch,Calling Ezra! The big yellow school bus needs a friendly helper to pull out into morning traffic!
 d0f105c25522fc520d0ac15c3d7b8e1b.mp3,wrong_vehicle,Send the Police Car to hold traffic for the school bus! Try the Police Car!
 78376462e318faf0edf57e921351b613.mp3,celebration,"You did it, Ezra! Honk-honk! The kids on the bus are waving thank you!"
 8791e4d04b72c0840bd9dd59d9dd930e.mp3,action_prompt,hold to clear lane!
-17e4a8a6fef901b077ee186f9b7e4098.mp3,action_prompt,tap the bright circles to clear lane!
 c05f7a9dbb00825e0893636b427606f6.mp3,dispatch,Calling Ezra! A kid took a little tumble on their scooter and needs a super cool dinosaur band-aid!
 3d6b772df79e6befd5aaddbe74a27061.mp3,wrong_vehicle,The Ambulance has all the dinosaur band-aids and first-aid kits! Try the Ambulance!
 363ac9a512e6d178fb73e4c76d5387da.mp3,celebration,"You did it, Ezra! All better! That dinosaur band-aid looks awesome!"
@@ -143,7 +127,6 @@ d5b6e52e693d0d032a4b8a426de05f72.mp3,dispatch,Calling Ezra! A kid ate a giant bl
 532b08bc7c7350450661021f527cf258.mp3,wrong_vehicle,The Ambulance paramedics know just how to warm up a brain freeze! Try the Ambulance!
 4401579dae6f5a77a2c46fb2b52a6b66.mp3,celebration,"You did it, Ezra! Phew! Brain freeze is gone—eat slow next time!"
 5fa3a59594575c64d16b560eb01e56c8.mp3,action_prompt,hold to warm up!
-4ef7157266f5da2568a8285ba2b14446.mp3,action_prompt,tap the bright circles to warm up!
 552eb7a1184bbf1676ee7cf949b22ac9.mp3,dispatch,Calling Ezra! Spinning super fast on the merry-go-round made someone wobbly! Bring a cozy chair and water!
 f3811b5b5676d66f5495c5105b2a9e08.mp3,wrong_vehicle,Send the Ambulance to help our dizzy friend sit down! Try the Ambulance!
 f07d5ffcbe66a975268db5f1c4e1edeb.mp3,celebration,"You did it, Ezra! No more wobbles! Ready to smile again!"
@@ -152,7 +135,6 @@ f07d5ffcbe66a975268db5f1c4e1edeb.mp3,celebration,"You did it, Ezra! No more wobb
 d43fce72cd3c91c4080954a75337d7a3.mp3,wrong_vehicle,The Ambulance team has the best tricks for silly hiccups! Try the Ambulance!
 d01d8f2350746012c59a03a2f90e3b2e.mp3,celebration,"You did it, Ezra! Hic—gone! Not a single hiccup left!"
 78e1b068ae4f25cabd58c6433153972f.mp3,action_prompt,hold to cure hiccups!
-b2b0b9aba5c9816a8f0cf03031e91bf5.mp3,action_prompt,tap the bright circles to cure hiccups!
 5993fb525c7beed554090f85f0aa3b75.mp3,dispatch,Calling Ezra! A pinky finger got a tiny buzz-sting while picking flowers! Bring the soothing cream!
 4587532eb67dfcd900c8e9475169bf36.mp3,wrong_vehicle,The Ambulance carries soothing cream and cute stickers! Try the Ambulance!
 3b97bd3a40b9776f99cef5fc55f947ec.mp3,celebration,"You did it, Ezra! Cool and comfy! Plus a shiny gold sticker!"
@@ -165,142 +147,114 @@ ce60cb8abecbf3c26e5eef71aec52346.mp3,action_prompt,hold for paw bandage!
 22daead8bbdd36a7d81dadbbf80df7e9.mp3,wrong_vehicle,The Ambulance loves doing teddy bear checkups! Try the Ambulance!
 ae8b29df372d074669beb9bcb8d74930.mp3,celebration,"You did it, Ezra! Good as new! Teddy got a heart sticker too!"
 ece2897ab97100b834f7f2d801d44f95.mp3,action_prompt,hold to patch teddy!
-72058e56d6ceceee99faac8e8a0217cf.mp3,action_prompt,tap the bright circles to patch teddy!
 13a269079a1ada72f4ae60988997329a.mp3,dispatch,Calling Ezra! A runner crossed the big finish line super thirsty! Bring cool water and a big cheer!
 70d016d2d177734efc340af00158965d.mp3,wrong_vehicle,Send the Ambulance with cool water for the runner! Try the Ambulance!
 54b40f1bb21a8c58c9d3ee1d0505ef83.mp3,celebration,"You did it, Ezra! Hooray! Hydrated and ready for a trophy!"
 859500acb2648633434b6b21c5fdc62d.mp3,action_prompt,hold to give water!
-c9466e9b7bbe00fe0c9057943e859c8c.mp3,action_prompt,tap the bright circles to give water!
 a4767b5de43c95635ee7c77cf2d19ed1.mp3,dispatch,Calling Ezra! Oh no! The ice cream truck got a flat tire before the popsicles melt! Send the winch!
 65b576ac733dd1d8a883d68433a66f44.mp3,wrong_vehicle,We need the big strong Tow Truck to help the ice cream truck! Try the Tow Truck!
 216f7b2d17d3e4140c5fc63cb6e5f595.mp3,celebration,"You did it, Ezra! Yum! The ice cream truck is saved and popsicles are cold!"
 49a11fa3f55f41643bc7f3e4109e991b.mp3,action_prompt,hold to tow truck!
-a67eb642b294eb1a4a5252bdb93f5748.mp3,action_prompt,tap the bright circles to tow truck!
 9bd1baa6cda90884753b0f134afb34f8.mp3,dispatch,Calling Ezra! The big yellow school bus won't start its engine! Send a tow truck for a jump-start!
 f901a997db2930120fb5026fdb801b18.mp3,wrong_vehicle,The Tow Truck has the heavy-duty jumper cables! Try the Tow Truck!
 a9c239ff022c4d946fd9dfec938483c0.mp3,celebration,"You did it, Ezra! Vroom! The school bus engine roared right back to life!"
 5755e1419e71222a4c4e950b8ae4bb74.mp3,action_prompt,hold to jump-start!
-aec8f28c3072025bcd0e445bf51eb3c2.mp3,action_prompt,tap the bright circles to jump-start!
 3219c4bff3b9bcfb63f0e768e00cced9.mp3,dispatch,Calling Ezra! The mail van splashed into a deep mud puddle and is spinning its wheels! Pull it out!
 56ca9825c20b6c27b8aae8fda2cde67d.mp3,wrong_vehicle,Only the Tow Truck's strong winch can pull a van out of mud! Try the Tow Truck!
 b6ed94e19377742655201c1533a829dd.mp3,celebration,"You did it, Ezra! Squelch-pop! The mail van is back on the road!"
 abd050948bf84d3dc516b982a5696beb.mp3,action_prompt,hold to pull out!
-01d74fc1797dde13c12338bfac44ebbf.mp3,action_prompt,tap the bright circles to pull out!
 780393c5629b992e195b95b2265b2ad2.mp3,dispatch,Calling Ezra! The pizza delivery car sputtered to a stop! Give it a lift to the gas station!
 65a2c9f445152f265d489647e5756399.mp3,wrong_vehicle,Let's send the Tow Truck to rescue the pizza car! Try the Tow Truck!
 566fbbb8175548e6768d2fa6d81235ea.mp3,celebration,"You did it, Ezra! Mamma mia! Warm pizzas delivered right on time!"
 6fdbd13e06b2fd8b15f95549299eb12a.mp3,action_prompt,hold to hook car!
-d22be0cf7d08a808ec5e2aed5d84a3f0.mp3,action_prompt,tap the bright circles to hook car!
 5720ec688d0f0c0b09f6141424f82232.mp3,dispatch,Calling Ezra! A big green farm tractor got stuck in the muddy pumpkin patch! Time for a strong pull!
 80e68fa233ab18cd72d32e7f5aed1b19.mp3,wrong_vehicle,Grab the Tow Truck—that tractor needs a heavy winch! Try the Tow Truck!
 074badd6bcbccb54aefa5939afd3348f.mp3,celebration,"You did it, Ezra! Yeehaw! The tractor is free and the pumpkins are safe!"
 ce662bcde5f31f77a88eaca96c852427.mp3,action_prompt,hold to winch tractor!
-df0f4a7c4ad5f8e8b307562ea54fedad.mp3,action_prompt,tap the bright circles to winch tractor!
 d84a74f21b8a21aeecaf5cefbc714e34.mp3,dispatch,Calling Ezra! A shiny red race car broke down on its way to the big stadium! Tow it to the pit crew!
 684b9fe215fb5885cf36a719b5b2204e.mp3,wrong_vehicle,Send the Tow Truck to carry that speedy race car! Try the Tow Truck!
 617ff0d355c8fef505dc39bf8a92ca70.mp3,celebration,"You did it, Ezra! Zoom-zoom! The pit crew fixed it in a flash!"
 05fce9313112c9ebf9bc6c3843829d3e.mp3,action_prompt,hold to load race car!
-401b00975c3543142a817e9e1d3f5702.mp3,action_prompt,tap the bright circles to load race car!
 7602aebf9b962fd6e7f5ef93cb658542.mp3,dispatch,Calling Ezra! A sunny beach buggy dug its tires too deep in the soft sand! Pull it back onto the path!
 b9961915d9cb9f99612ded07a6f999a6.mp3,wrong_vehicle,The Tow Truck can pull that buggy right out of the sand! Try the Tow Truck!
 a9cf106a2eb155ad773e2e21f594d245.mp3,celebration,"You did it, Ezra! Awesome pull! Time to build sandcastles!"
 cde5bce627265d506dbfda9217d60b7f.mp3,action_prompt,hold to pull buggy!
-68921890807e5f78a83a7a7eb4a7b8fd.mp3,action_prompt,tap the bright circles to pull buggy!
 4a8a7c02cec723058764cdb06a3ea677.mp3,dispatch,Calling Ezra! The library-on-wheels has a sleepy engine and needs a tow to the repair shop!
 abc0fbcad637e79f77d313c518680913.mp3,wrong_vehicle,Let's call the Tow Truck to help the Bookmobile! Try the Tow Truck!
 0be1ad71891c90bc5423fec0555b668c.mp3,celebration,"You did it, Ezra! Hooray! Story time is saved for everyone!"
 66828697a0e535e54be6ac3ed7f7e0a6.mp3,action_prompt,hold to tow bookmobile!
-d8eeddc74dedd30f289530a4f0833afe.mp3,action_prompt,tap the bright circles to tow bookmobile!
 0d975c4e0c54a22181057557046a2fa1.mp3,dispatch,Calling Ezra! A silly circus car lost all four hubcaps and is wobbling! Give it a ride to the circus!
 992c75787382c1ffe5626ef10028dc09.mp3,wrong_vehicle,The Tow Truck can lift that silly clown car safely! Try the Tow Truck!
 7105b37b38ae7c00d73330a5165c1ec7.mp3,celebration,"You did it, Ezra! Honk-honk-boing! The circus show goes on!"
 b36661b5f71731726eb30dc4abf32622.mp3,action_prompt,hold to lift clown car!
-59bf742af423b1e87beb2cbbf17f344d.mp3,action_prompt,tap the bright circles to lift clown car!
 9440940031f80b801e72568508badc40.mp3,dispatch,Calling Ezra! A van packed with brand-new toys broke down right before opening time! Rescue the toys!
 3603b9e10e3a6965f5813ab9e1e65dcb.mp3,wrong_vehicle,Send the Tow Truck so the toy store can open on time! Try the Tow Truck!
 208a4a2a02ed456eaa7b37456227b1b5.mp3,celebration,"You did it, Ezra! Woohoo! The toy store doors are wide open!"
 727a14164485172e99766cf6d953b2d7.mp3,action_prompt,hold to tow toy van!
-94c41dcdab23e26e13aa7c8a12a63b25.mp3,action_prompt,tap the bright circles to tow toy van!
 ff81796a38433cf57408ec18f612f6cc.mp3,dispatch,Calling Ezra! Foreman here! The park ducks want a brand-new swimming pond! Send the Excavator to dig!
 b997fdc69295ea91f0db7539844ea0eb.mp3,wrong_vehicle,We need the Excavator's big scoop bucket to dig this pond! Try the Excavator!
 c0af7324f30bda4b28be7a4e19b47713.mp3,celebration,"You did it, Ezra! Splash! The ducks love their brand-new pond!"
 4668dfdc99f3427a01ae958a2615e144.mp3,action_prompt,hold to scoop dirt!
-e513c698468d73c263774a91a2fd755a.mp3,action_prompt,tap the bright circles to scoop dirt!
 5114d343172afeb792d2befdab03e0fa.mp3,dispatch,Calling Ezra! Whoa! We spotted giant pretend dinosaur bones in the sandbox! Scoop the sand carefully!
 4a8c02da96a301056de88d9b563e474c.mp3,wrong_vehicle,The Excavator is the best digger for uncovering dinosaur bones! Try the Excavator!
 d52d23cf0b0b8b877610b74c82bd8571.mp3,celebration,"You did it, Ezra! Roar! You found a whole T-Rex skeleton!"
 bd8f920f866d419d3a69c3864c52b4cb.mp3,action_prompt,hold to dig sand!
-d6f4f4e55a74c0910cc44e493d23f7ec.mp3,action_prompt,tap the bright circles to dig sand!
 ada7524ecdede9ebdf56e72020c4bbe7.mp3,dispatch,"Calling Ezra! We need a deep, cozy hole to plant a new shade tree at the playground!"
 6a9a1521e9b9ef7016942a2fa6381599.mp3,wrong_vehicle,Send the Excavator to scoop out the planting hole! Try the Excavator!
 f67ea2cdbfae185ea762c8e3889d759a.mp3,celebration,"You did it, Ezra! Awesome! That new tree is going to grow super tall!"
 de3a77934c2dd9276d5e7c9a8179e4c0.mp3,action_prompt,hold to dig hole!
-e8760e6746b96c567366f566694f7967.mp3,action_prompt,tap the bright circles to dig hole!
 1cb395fc58a290e4cd2282d322b73a59.mp3,dispatch,Calling Ezra! There are bumpy dirt piles where the new swings go! Send the Bulldozer to push them flat!
 f96144360179df90e8330c28cad57309.mp3,wrong_vehicle,The Bulldozer has the giant front blade to push dirt flat! Try the Bulldozer!
 c9ada502fdb6f02ff90c3abbd3bfb985.mp3,celebration,"You did it, Ezra! Smooth as butter! Ready for the new swings!"
 90da532ece722fabfffcd9a442d6466b.mp3,action_prompt,hold to push flat!
-f51f5c30512d2f538448c2eead33d89c.mp3,action_prompt,tap the bright circles to push flat!
 e7f96134eeb43cbefcc8ec947bbe8a2d.mp3,dispatch,Calling Ezra! A giant fluffy snowdrift blocked the bakery path! Push all that snow out of the way!
 7902a5ca9f1feb2675f609c5c05752e1.mp3,wrong_vehicle,Let's use the Bulldozer's big plow blade for this snow! Try the Bulldozer!
 8816e63d0ba4f2ca079ca2ed2782baef.mp3,celebration,"You did it, Ezra! Path cleared! Time for warm cinnamon rolls!"
 f3d76f67c0c25c0f58b9324fcfd89681.mp3,action_prompt,hold to plow snow!
-c90cdae67ea2f09bb119896b1f1e17eb.mp3,action_prompt,tap the bright circles to plow snow!
 e57adb0563d7f9522faeb2a54c8079ab.mp3,dispatch,Calling Ezra! We need a big load of soft woodchips poured under the climbing castle! Send the Dump Truck!
 42720e48c85f6438025192626595c737.mp3,wrong_vehicle,The Dump Truck carries big loads in its tilting bed! Try the Dump Truck!
 c4d1761980129e286b54f7306edb8e79.mp3,celebration,"You did it, Ezra! Rumble-tumble! Soft bouncy mulch for everyone!"
 687524a046691eb3a370db95488e376e.mp3,action_prompt,hold to dump load!
-de06eecd2066406a2e7313af55feb940.mp3,action_prompt,tap the bright circles to dump load!
 9c5c3755a25607b3cdc245083f7c8e1e.mp3,dispatch,Calling Ezra! The town sandbox is ready for fresh golden sand! Tilt the bed and pour it in!
 441cb43a71d18a0ed07b05c6e53e0deb.mp3,wrong_vehicle,Grab the Dump Truck to pour in all that golden sand! Try the Dump Truck!
 1e8fbdde1cc655d5cf73ebac6f33dc06.mp3,celebration,"You did it, Ezra! Awesome! Time to build the biggest sandcastle ever!"
 bbb596d3a99d1fe9a7a3be7a764695da.mp3,action_prompt,hold to pour sand!
-36ca1a8cc6fa2c6e5bb9094cad14b68b.mp3,action_prompt,tap the bright circles to pour sand!
 af9a9ec2caa17d9117d3e3445f1b0597.mp3,dispatch,Calling Ezra! The kids' clubhouse needs its colorful roof lifted way up high! Send the tall Crane!
 6c0ea43782bf024f9258404b53aa66c7.mp3,wrong_vehicle,We need the Crane's tall hook to lift that roof up high! Try the Crane!
 144981e5de0a6336fea4b12147961df7.mp3,celebration,"You did it, Ezra! Click! The treehouse roof is locked right in place!"
 7a983ded28fc324413a8fa98a095ff53.mp3,action_prompt,hold to hoist roof!
-39724dfc44faed16ff343a3f99d27d2b.mp3,action_prompt,tap the bright circles to hoist roof!
 6df3d17ce4cfe52eae622d34381fdeb1.mp3,dispatch,Calling Ezra! Time to lower the wooden footbridge across the duck stream! Steady hands with the Crane!
 c02f19aad4eea5ae26631d456962e8d3.mp3,wrong_vehicle,Only the Crane can lift a whole bridge into place! Try the Crane!
 9723c1346824e9386fff7d45ffd8325c.mp3,celebration,"You did it, Ezra! Ta-da! Now everyone can walk right across the stream!"
 3b16fe5c78264730f9f2e974610debf3.mp3,action_prompt,hold to lower bridge!
-d12aafc3dd4b964947a9e37406482b30.mp3,action_prompt,tap the bright circles to lower bridge!
 838b0659b0d9576eb49b1ac5f47f5a0e.mp3,dispatch,Calling Ezra! Final job! Lift the giant golden star onto the top of the Fire Station tower!
 5ed8ed9f22f9a162bbfc815922d32cbb.mp3,wrong_vehicle,Send the Crane to lift the golden star to the very top! Try the Crane!
 cdff44defceb8035058804c3cb9c9d4f.mp3,celebration,"You did it, Ezra! Spectacular! The whole town is cheering for you!"
 c06142b3cb3cb63e6b67b88df85a3d8a.mp3,action_prompt,hold to place star!
-4e960b1cf76813f085a85b5a88d7346d.mp3,action_prompt,tap the bright circles to place star!
 d7d87463b4f892ffd78dc9e8c360728f.mp3,dispatch,Calling Ezra! Calling Air Fire Rescue! A smoky campfire in the pine woods needs a giant water-bucket splash!
 fb200084b353edb4227cbed2ca4ece0d.mp3,wrong_vehicle,Let's fly the Firefighting Helicopter with its giant water bucket! Try the Fire Chopper!
 6788dbfda44855412d800b3bcc48eb7b.mp3,celebration,"You did it, Ezra! Splash! The campfire is cool and out! Amazing flying!"
 ff996f06b721a95361145ce5231d609d.mp3,action_prompt,hold to drop water!
-f7c6c9f425763957cd11c954d855e3ed.mp3,action_prompt,tap the bright circles to drop water!
 0961c31bbcb15769819fd9bfff262720.mp3,dispatch,Calling Ezra! The bakery roof got super toasty in the sun! Fly the Firefighting Helicopter over for a cool mist!
 407830ba7c650c7c5f7735b7850ca3c1.mp3,wrong_vehicle,We need the Firefighting Helicopter to spray water from the sky! Try the Fire Chopper!
 aa4527cd8dc22522c22b33b885ff896b.mp3,celebration,"You did it, Ezra! Sizzle-splash! Nice and cool up top!"
 94a8e4c8affe1527abef5c42a320ffd5.mp3,action_prompt,hold to mist roof!
-46f51cab4a31edf240e6669ba1693f70.mp3,action_prompt,tap the bright circles to mist roof!
 602dc08899004a06321ead9c13fb54f5.mp3,dispatch,Calling Ezra! The zoo elephant wants the biggest bubble shower ever from the sky! Send the water bucket!
 7422ace383c10b509c8e6cdf10be0935.mp3,wrong_vehicle,Only the Firefighting Helicopter has a flying water bucket! Try the Fire Chopper!
 28fbd0fe05578dfc6128a362e7ea3230.mp3,celebration,"You did it, Ezra! Toot-toot! That elephant is sparkling clean!"
 308228639f5ee896209fb62ece1ccb56.mp3,action_prompt,hold to pour shower!
-4ec3e45d2ed8fb60e7f279674a5618dc.mp3,action_prompt,tap the bright circles to pour shower!
 e1d495ffce771290e19561f690736823.mp3,dispatch,Calling Ezra! Police Chopper needed! A golden puppy is playing hide-and-seek in the big park! Shine your spotlight!
 bc3fa9ec49ba4527240c094a57c54a03.mp3,wrong_vehicle,We need the Police Helicopter's bright spotlight to spot that puppy from the sky! Try the Police Chopper!
 97ba963f5e99fb5d6fc1d3fb48686a6c.mp3,celebration,"You did it, Ezra! Woof! You spotted the puppy right away!"
 b56fa2ce19b708db8bce98b2eb8a3765.mp3,action_prompt,hold to shine spotlight!
-239a5b2d9a28386b0cf2ff72c5ae13a4.mp3,action_prompt,tap the bright circles to shine spotlight!
 84381fc6822d321823db469e2ba17a1d.mp3,dispatch,Calling Ezra! The town marching band is starting! Fly the Police Helicopter overhead to guide the parade!
 d0c214a47ce42913200166eac1bfc512.mp3,wrong_vehicle,Let's send the Police Helicopter to watch over the parade from above! Try the Police Chopper!
 6753845d586880de34dcaefc6e699bc5.mp3,celebration,"You did it, Ezra! Boom-boom! Best sky escort in town!"
 0d00ca3da5f559bb6ef6b6bd2d4f3fe2.mp3,action_prompt,hold to flash lights!
-94cbf0b962d3de525c7bf35d60c5fc6f.mp3,action_prompt,tap the bright circles to flash lights!
 0c02e31bd4ea26816530fc12fd581591.mp3,dispatch,Calling Ezra! Baa! Three fluffy sheep wandered into the tall grass! Use the Police Helicopter to spot them!
 5fad03f2dd218608d1361c0a45755c1c.mp3,wrong_vehicle,The Police Helicopter can see the whole town from up high! Try the Police Chopper!
 7d32ee4fb6506f68e2c8d6e12953ffa8.mp3,celebration,"You did it, Ezra! Baa! Found all three fluffy sheep!"
 599734fed7d57b1457e32e09ed3be9cf.mp3,action_prompt,hold to spot sheep!
-41eba77c09c18ae19703bd7db6a93c46.mp3,action_prompt,tap the bright circles to spot sheep!
 db966eac40d43fc3f81d75a1b579c593.mp3,dispatch,Calling Ezra! Calling Air Ambulance! A hiker bumped their knee up on Sunny Hill and needs a flying paramedic!
 99512448915710406ac6b93efc4c0321.mp3,wrong_vehicle,Let's fly the Medical Helicopter right to the hilltop! Try the Med Chopper!
 a98ad50d8d994f5373ad9264fe99ab3a.mp3,celebration,"You did it, Ezra! All patched up! Great flying, Doctor Ezra!"
@@ -314,32 +268,26 @@ edabe8d12c92470c8065bed16fbec55e.mp3,celebration,"You did it, Ezra! Woohoo! Refr
 10bdded41bb43a953948c635af469b9a.mp3,wrong_vehicle,Send the bright orange Rescue Helicopter with the hoist winch! Try the Rescue Chopper!
 1aa6d970ebf4ea3ba7fb2fdcdfb7edf8.mp3,celebration,"You did it, Ezra! Hoisted safe and sound! Awesome rescue!"
 594e78e93899fd9a91e1c0894404916e.mp3,action_prompt,hold to lower basket!
-6f1850e2a63b430ac9d00f5e2a3b200c.mp3,action_prompt,tap the bright circles to lower basket!
 d93c855a722cdb3ec19a9acf98cbe488.mp3,dispatch,Calling Ezra! A windy gust blew a teddy bear onto the tall water tower! Send Search and Rescue to hoist him down!
 dd2b1705c8c30e8cc317208e8cb03868.mp3,wrong_vehicle,We need the Rescue Helicopter's hoist winch to reach that tower! Try the Rescue Chopper!
 96ecd74f76507f553116827d9dd9f1f8.mp3,celebration,"You did it, Ezra! Hooray! Teddy is back in safe hands!"
 da51c6ca6ba5628e41036fd56989a7b6.mp3,action_prompt,hold to hoist teddy!
-0891186428a1d747d063c7e755e2c735.mp3,action_prompt,tap the bright circles to hoist teddy!
 ffd5a0ce0b523724287a3c1b47d3aa95.mp3,dispatch,Calling Ezra! A curious kitten climbed all the way up the clocktower! Lower the cozy rescue basket!
 6b443160989e22efd6cfe9f0fc1508b7.mp3,wrong_vehicle,Let's fly the orange Search and Rescue Helicopter! Try the Rescue Chopper!
 bd3b35f8d4cee5c2a4a631f9722b5790.mp3,celebration,"You did it, Ezra! Meow! Kitty loved her sky basket ride!"
 8ea883bce036a1f9110085d8555d6615.mp3,action_prompt,hold to lift kitten!
-dc3e46220e6d92fa6edd660184dcd601.mp3,action_prompt,tap the bright circles to lift kitten!
 a1a5a6ab2f2455719a3476ad8e8f9630.mp3,dispatch,Calling Ezra! Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!
 f7a48750dfaf039b3096d986329dfe5f.mp3,wrong_vehicle,We need the giant flying Skycrane Helicopter for this heavy lift! Try the Skycrane!
 d4e814c40ed9cb6d376baaaf478410e2.mp3,celebration,"You did it, Ezra! Clunk! Perfect sky-drop! Best treehouse ever!"
 4c3dd8c0f56ae849b58ec78a27345193.mp3,action_prompt,hold to lower roof!
-625b93341ecdb533f7d973d9c03b5327.mp3,action_prompt,tap the bright circles to lower roof!
 53ff5aec27d1cab4f2c102da9ff14189.mp3,dispatch,Calling Ezra! Time to fly the new wooden footbridge across the duck stream! Send the Skycrane Helicopter!
 96f8f1209145755596b336d64b812b79.mp3,wrong_vehicle,Grab the giant Skycrane Helicopter to carry that bridge through the air! Try the Skycrane!
 56e7a8f10b5a6ac7d10cc2c089327b10.mp3,celebration,"You did it, Ezra! Steady hands! Now the ducks and kids can cross!"
 5393aff289fad2b496cf91caac10741d.mp3,action_prompt,hold to set bridge!
-3cb311ed02985af85c19b49face13e86.mp3,action_prompt,tap the bright circles to set bridge!
 ea87549bc79d536f34bbd710520277ac.mp3,dispatch,Calling Ezra! A brand-new giant twisty slide arrived! Fly it straight to the playground with the Skycrane!
 bee2e6542743f815277c4679e166497d.mp3,wrong_vehicle,Only the Skycrane Helicopter can fly a giant slide over the trees! Try the Skycrane!
 5224e3cc33b76fa31f4385ed0ad97f02.mp3,celebration,"You did it, Ezra! Wheee! Everyone is lining up to slide!"
 79a4728e8e47e7e355995d407fe3b6c9.mp3,action_prompt,hold to place slide!
-d703aa5b934bf0e5ace3ccbcb3895731.mp3,action_prompt,tap the bright circles to place slide!
 8bb41f85ab0247896cbcfb2a40f00d7f.mp3,dispatch,Calling Ezra! Calling Air Rescue! A tired hiker waved from the top of Sunny Hill and wants a fun flying ride back!
 d36aaab5edf7369b1ab35332b913b3b5.mp3,wrong_vehicle,We need something with spinning blades that can fly way up to the hilltop! Try the Airlift!
 dff54149fdcbe41817e9d785873ebb6e.mp3,celebration,"You did it, Ezra! Whoosh! Safe airlift back to town! Awesome flying!"
@@ -347,22 +295,18 @@ dff54149fdcbe41817e9d785873ebb6e.mp3,celebration,"You did it, Ezra! Whoosh! Safe
 481658be092a0556a663e90d006a0624.mp3,wrong_vehicle,Roads don't go to the island—let's fly the Rescue Helicopter! Try the Airlift!
 8759857afd82c6003c01594e6cec4a85.mp3,celebration,"You did it, Ezra! Woof-woof! The puppy loved his helicopter ride!"
 f88d2c6691f8786252e664e403a29205.mp3,action_prompt,hold to lift puppy!
-a0e469e189ccfc5508796e101af0f4e6.mp3,action_prompt,tap the bright circles to lift puppy!
 9c40ce695ad548a435a6c1cbf1f5382b.mp3,dispatch,Calling Ezra! A big gust of wind carried a teddy bear all the way to the top of the tall water tower!
 0692094ce4dc4d19ab1d98a709d2a19a.mp3,wrong_vehicle,That tower is super tall! Send the Rescue Helicopter! Try the Airlift!
 0a6718f6e829a0793dea4737e7327930.mp3,celebration,"You did it, Ezra! Hooray! Teddy is safe and ready for hugs!"
 860d6c3c71f5fe455442c6954978f2bc.mp3,action_prompt,hold to grab teddy!
-60b4f72abc11647efeb7a8ada6d7de18.mp3,action_prompt,tap the bright circles to grab teddy!
 77444299d55d13f796761f4e7d0877f7.mp3,dispatch,Calling Ezra! Baa! A bouncy sheep hopped onto the tall red barn roof! Send the chopper for a gentle airlift!
 2112c763d013300d9056c4e27430ebc0.mp3,wrong_vehicle,Let's grab the Rescue Helicopter to reach the barn roof! Try the Airlift!
 a7bb2c8e6933abc746a155e334cb7093.mp3,celebration,"You did it, Ezra! Baa-rilliant! The fluffy sheep is back in the meadow!"
 2ac291392ece3a35050d182d79357283.mp3,action_prompt,hold to airlift sheep!
-98e1d36773c09eac7d7ea3adb64a6437.mp3,action_prompt,tap the bright circles to airlift sheep!
 01d46856f1df68eb6cc7c864e411204c.mp3,dispatch,Calling Ezra! The park campers forgot their yummy picnic basket! Fly it straight over to their camp!
 646645e486aa920154d891770c9fd408.mp3,wrong_vehicle,The fastest way over the trees is the Rescue Helicopter! Try the Airlift!
 6529e09aeba75093e1cf1d1eb130aaf6.mp3,celebration,"You did it, Ezra! Yum! Special air-mail picnic delivered!"
 ec3a9aa177c700e80101a88018cdcc46.mp3,action_prompt,hold to drop picnic!
-9a6c055bb190d5a594e5e554019c8bb5.mp3,action_prompt,tap the bright circles to drop picnic!
 aeb73a2e2712174d620a6eb0926ec23b.mp3,dispatch,Calling Ezra! A smoky campfire up in the pine woods needs a giant splash from the helicopter water bucket!
 608578865a54210ea8e8e3b893ff3ba2.mp3,wrong_vehicle,Let's fly the Rescue Helicopter with its big water bucket! Try the Airlift!
 ea25b6771e2b47880ef3d3a0356113a4.mp3,celebration,"You did it, Ezra! Splash! That giant water drop cooled it right down!"
@@ -370,22 +314,107 @@ ea25b6771e2b47880ef3d3a0356113a4.mp3,celebration,"You did it, Ezra! Splash! That
 dbe551743383d22784918534943f2edb.mp3,wrong_vehicle,We need to fly up in the sky to catch that kite! Try the Airlift!
 760a0a1d31c7e85b46c23ef7da02b154.mp3,celebration,"You did it, Ezra! Woohoo! You caught the dragon kite right out of the sky!"
 b240ebaae93e161b1ac9e35f46ec4e57.mp3,action_prompt,hold to catch kite!
-4890c0df2bb7b30c4803107f204751a9.mp3,action_prompt,tap the bright circles to catch kite!
 4131846d545c638af1f539e1fa538830.mp3,dispatch,Calling Ezra! A little toy sailboat drifted to the center of the lake with no wind! Fly over and guide it home!
 198bef2216dab864e2f648231024ae9b.mp3,wrong_vehicle,Only the Rescue Helicopter can fly right over the water! Try the Airlift!
 f588496d547261a3eeba3da08e8e5832.mp3,celebration,"You did it, Ezra! Whoosh! Your rotor breeze sailed it right to shore!"
 be9645602118138942248623e12587ef.mp3,action_prompt,hold to blow wind!
-67ac200b7efec974641b6a59a2849db1.mp3,action_prompt,tap the bright circles to blow wind!
 caac6165bb132d5cb5ef981473f6e73d.mp3,dispatch,Calling Ezra! A curious orange kitty climbed onto the tall library roof to watch the birds! Send Air Rescue!
 61ad0bad1e007f71c312d90f075de061.mp3,wrong_vehicle,Let's send the Rescue Helicopter to scoop up that kitty! Try the Airlift!
 ce9c39c55e59b69f53a46542a2bebf8a.mp3,celebration,"You did it, Ezra! Meow! Kitty loved soaring through the clouds!"
 ffcd5e5a9196697978325edec0ef71bb.mp3,action_prompt,hold to rescue kitty!
-e94c5cddf1283e4c06fd6e733dc68fe2.mp3,action_prompt,tap the bright circles to rescue kitty!
 7ef7c3ddc9e919a121064d001df457f4.mp3,dispatch,Calling Ezra! It's town celebration time! Fly the Rescue Helicopter over Main Street and drop rainbow confetti!
 f3ae23ca72faeb0be069be9aa6fd4269.mp3,wrong_vehicle,We need the Rescue Helicopter to fly over the parade! Try the Airlift!
 90492bd943f801ae92a43339f6fa72d2.mp3,celebration,"You did it, Ezra! Pop! Rainbow confetti everywhere! Best pilot in town!"
 9c9a3c6f5e440bc8ea42cf4da4065735.mp3,action_prompt,hold to drop confetti!
-998ce664ea60582579eca84fc43631a7.mp3,action_prompt,tap the bright circles to drop confetti!
+ef093da0bb5a80abe3c7f2244dc79b0f.mp3,dispatch,Calling Ezra! Skyport Airport calling! A jumbo jet's tires got super warm landing on the runway! Spray cool foam!
+09ac4275ab22cff277b08207a0859134.mp3,wrong_vehicle,We need the Fire Truck to spray cool foam on the runway! Try the Fire Truck!
+413b2302a2372da3aca5d5fa851157fd.mp3,celebration,"You did it, Ezra! Sizzle-splash! The jumbo jet is ready to roll!"
+47be03fbdaeb07b1a671376c48158879.mp3,action_prompt,hold to spray runway!
+bc35f1d60de71e60416aa7132ad411d2.mp3,dispatch,"Calling Ezra! At Skyport Airport, the silly suitcase cart got stuck by the terminal! Give it a quick tow!"
+cab172eb84a9e422f1578f2ce9685ce0.mp3,wrong_vehicle,Send the Tow Truck to pull the airport baggage cart! Try the Tow Truck!
+feffcec57e64e00dc302179779a00a7c.mp3,celebration,"You did it, Ezra! Zoom! Every suitcase made it onto the plane!"
+38f346a14e848b472c64191244656c6b.mp3,action_prompt,hold to tow cart!
+894f8fe0bddd77e6411e72fabf410bce.mp3,dispatch,Calling Ezra! A flock of friendly geese is napping on the Skyport runway! Fly over and guide them to the pond!
+dd25bfca5524ea935b3b129fac9a4a42.mp3,wrong_vehicle,Let's fly the Police Chopper to guide the geese off the runway! Try the Police Chopper!
+35de5fd28e2237de4adf003fed306ee2.mp3,celebration,"You did it, Ezra! Honk-honk! Runway is clear for takeoff!"
+02949cd923d2b50a03fa6d62782730e9.mp3,action_prompt,hold to guide geese!
+f28c691c6c4afded121a8a31e0f44528.mp3,dispatch,"Calling Ezra! Up in Pinewood Forest, a giant marshmallow campfire needs a big water-bucket splash from the sky!"
+36976899b3570c7e918f473f73db5702.mp3,wrong_vehicle,Send the Fire Chopper with its giant water bucket! Try the Fire Chopper!
+14906ea43bd49e922c86100681c8c535.mp3,celebration,"You did it, Ezra! Splash! Safe campfire and yummy s'mores!"
+4709b4fbb57ff9e7a23e493ffbcae3c4.mp3,dispatch,Calling Ezra! A camper in Pinewood Forest got a prickly pine-needle poke! Bring a cool band-aid!
+32acc0067df3fce654eef40fff1825dd.mp3,wrong_vehicle,Send the Ambulance to Pinewood Forest with band-aids! Try the Ambulance!
+6aeacf70fc127d71ed6eb67221697fca.mp3,celebration,"You did it, Ezra! All better! Happy camping under the pines!"
+20b838b53f206cb22c3ed7701b698235.mp3,action_prompt,hold for band-aid!
+3850776316a560ba0d10f1d807073006.mp3,dispatch,Calling Ezra! A pile of pine logs rolled onto the Pinewood Forest trail! Push them neatly to the side!
+40c81ca6ba0e1481a9e6c92fb28ce956.mp3,wrong_vehicle,The Bulldozer's big blade can push those pine logs clear! Try the Bulldozer!
+332dad0bb2977ba4b437db7795237ebf.mp3,celebration,"You did it, Ezra! Trail cleared! Hikers can walk right through!"
+963c721c5ddd8419192e20f692779814.mp3,action_prompt,hold to push logs!
+ebe29f497f521e947058278b5f783bf6.mp3,dispatch,Calling Ezra! Foreman here! We spotted shiny rainbow crystals at Sunstone Quarry! Scoop them out carefully!
+e92a3080c8d2ea9067dd15921f334859.mp3,wrong_vehicle,Use the Excavator's scoop bucket at Sunstone Quarry! Try the Excavator!
+78a4165e9f2a70109dcbe39bf217f53e.mp3,celebration,"You did it, Ezra! Sparkle! The shiniest crystals in town!"
+92fcc953c6270ddbee7aa5f260d8bc3c.mp3,action_prompt,hold to dig crystals!
+aca2a11ceb9254bc73f56009be415043.mp3,dispatch,Calling Ezra! Sunstone Quarry has a giant load of smooth pebbles ready for the new park path! Dump them here!
+4f3cb6dbb07b35871d8646f004fd4b7c.mp3,wrong_vehicle,Send the Dump Truck to haul the quarry gravel! Try the Dump Truck!
+c98532aa105ef8f36ec965a65f5a62ff.mp3,celebration,"You did it, Ezra! Rumble-tumble! Best gravel delivery ever!"
+35c3e286478f639aea82f23b8e902142.mp3,action_prompt,hold to dump gravel!
+83d03025bbed36e3753fc01a63a4b751.mp3,dispatch,Calling Ezra! The big yellow rock conveyor at Sunstone Quarry needs a gentle lift back into place!
+7a0b7f8b15e88a1f598271bf57e76a18.mp3,wrong_vehicle,We need the tall Crane to hoist the quarry conveyor! Try the Crane!
+73f2415d49a7031a88f1fb44235f0768.mp3,celebration,"You did it, Ezra! Clank! The rock crusher is spinning again!"
+c17c594daa10fd71b90389cb11a87dc9.mp3,action_prompt,hold to hoist!
+f914f9578ca409c715fa8bd72fadb505.mp3,dispatch,Calling Ezra! It's super sunny in Sunny Suburbs and the kids' backyard pool needs a giant splash of cool water!
+1f38fca50ec99d91109fa2d09d02f257.mp3,wrong_vehicle,Send the Fire Truck with its big water hose! Try the Fire Truck!
+ea32d7ca22a8d5a73d762ca55a2c50e0.mp3,celebration,"You did it, Ezra! Splash! Cannonball time in Sunny Suburbs!"
+f2d4692b2bd0337f62b587bd8381d274.mp3,action_prompt,hold to fill pool!
+2d8263c7e7e156dddc761208d96a82a2.mp3,dispatch,Calling Ezra! Three playful puppies in Sunny Suburbs want to cross the street to the park! Hold traffic for them!
+466be765d469e6243117d948aaac596c.mp3,wrong_vehicle,Send the Police Car to keep the puppies safe! Try the Police Car!
+232db53573cba54cb87b360e5c8a0f8b.mp3,celebration,"You did it, Ezra! Woof-woof! All three puppies crossed safely!"
+b93dd6f5cc6b329fb67212dd5691fe26.mp3,action_prompt,hold to wave puppies!
+c17338577bff3ba70f30125409cfa393.mp3,dispatch,Calling Ezra! Someone in Sunny Suburbs ate a triple-scoop cone too fast and got a silly brain freeze!
+4669fbe435ac9770f2b75be69136dda3.mp3,wrong_vehicle,Send the Ambulance to warm up that brain freeze! Try the Ambulance!
+f6dff032472fba4de2b5889ef9f401a7.mp3,celebration,"You did it, Ezra! All warm and smiling again!"
+18c50233838fdaf0174c7f0703c18ba5.mp3,dispatch,"Calling Ezra! Out at Turquoise Beach, a toy sailboat drifted past the pier! Fly out and hoist it safely back!"
+782d5c9e85b74b24ac031ed275b3b40a.mp3,wrong_vehicle,Send the orange Rescue Chopper to fly over Turquoise Beach! Try the Rescue Chopper!
+c591db4e5f484af81ba7eda595696279.mp3,celebration,"You did it, Ezra! Woosh! Sailboat rescued right over the waves!"
+3cb33f677fe6d92c47e1d592aef32b83.mp3,action_prompt,hold to hoist boat!
+a91528e1b308f2f04858b880c431ebc5.mp3,dispatch,Calling Ezra! A colorful beach buggy got its wheels stuck by the Turquoise Beach umbrellas! Pull it back onto the road!
+c6c6408a8781149258a99ccb17c0900f.mp3,wrong_vehicle,Send the Tow Truck with its strong winch! Try the Tow Truck!
+fe07aeaffb3507849f766b982ccb98ad.mp3,celebration,"You did it, Ezra! Pop! Back on the boardwalk in no time!"
+23c43b40bc604b3631b05a2d33fb7c89.mp3,dispatch,Calling Ezra! The friendly lighthouse keeper at Turquoise Beach needs a quick flying checkup and cool water!
+0231581bcc64e718a2b3448e3670974b.mp3,wrong_vehicle,Fly the Medical Chopper straight to the lighthouse! Try the Med Chopper!
+39b17e279bc2610a55a55f1ce81df7b2.mp3,celebration,"You did it, Ezra! All healthy! The lighthouse beam shines bright!"
+ec4adf80127f0f1906814a05c76ceac7.mp3,dispatch,Calling Ezra! A big fluffy snowdrift piled up outside the Alpine Mountain tunnel! Push all that snow clear!
+77958029477ab332ecd6fc932099be50.mp3,wrong_vehicle,Send the Bulldozer to plow the snowy mountain tunnel! Try the Bulldozer!
+0075dc220136bb98df5ea447b5ffa2cf.mp3,celebration,"You did it, Ezra! Whoosh! The mountain tunnel is wide open!"
+e22515eee67031ced220e49f29e0cbb4.mp3,dispatch,Calling Ezra! The skiers riding the Alpine Mountain cable car want warm hot cocoa delivered from the sky!
+becb31d0bb1e494dab1c7021ecfa66ca.mp3,wrong_vehicle,Fly the Airlift Helicopter up to the mountain peaks! Try the Airlift!
+32e80c65a2e9d67f5db3bec79a6a556a.mp3,celebration,"You did it, Ezra! Yum! Warm marshmallows high in the snow!"
+910db05f34ed6638db9983cc7aa0807f.mp3,action_prompt,hold to drop cocoa!
+4f9e269552dcd83be553df6d176c6c46.mp3,dispatch,Calling Ezra! Foreman here! Fly the cozy wooden ski-cabin roof straight to the Alpine Mountains with the Skycrane!
+5acd43731377587fd51e1963133ad72f.mp3,wrong_vehicle,Only the giant Skycrane can fly a cabin roof to the mountains! Try the Skycrane!
+cc4549df0ccd7b04f2d3c48eac463798.mp3,celebration,"You did it, Ezra! Clunk! Coziest mountain cabin ever!"
+dfe90138d66382a4843e5a41fdbef94e.mp3,dispatch,Calling Ezra! Baa! The Meadow Farm sheep are having a dance party on the road! Guide them back to the red barn!
+77ce657c55946b31381fe51cd6e1d379.mp3,wrong_vehicle,Send the Police Car to guide the farm sheep safely! Try the Police Car!
+e9f84d0f7d0668b52b274c5eda40e1c6.mp3,celebration,"You did it, Ezra! Baa-rilliant! All the sheep are back by the barn!"
+2a34200a4da5edd50efc4bd424463370.mp3,dispatch,Calling Ezra! The Meadow Farm tractor got stuck in the golden wheat field! Send the winch for a big pull!
+df2d5e0f6e2844f76582ec3d73ea419a.mp3,wrong_vehicle,Send the Tow Truck to pull out the farm tractor! Try the Tow Truck!
+956c875f1e8f3012c94b672f85dd5c6a.mp3,celebration,"You did it, Ezra! Yeehaw! The tractor is rolling again!"
+36b42fba640aee4f3320172ac4899d5c.mp3,dispatch,Calling Ezra! The cows and sheep at Meadow Farm need a giant pile of fresh golden hay by the red barn!
+216cfb1582b169511d6846221d524ddc.mp3,wrong_vehicle,Send the Dump Truck to pour the golden hay! Try the Dump Truck!
+189b55cd1e081358b2ab9a4eb3302970.mp3,celebration,"You did it, Ezra! Moo! Best hay delivery on the farm!"
+f800f4df11cf889460adbb77d7fddf03.mp3,action_prompt,hold to dump hay!
+b38392fcda78a15595158a1ac7010963.mp3,dispatch,Calling Ezra! A giant party balloon got tangled on the top of the Funfair Park Ferris Wheel! Send the tall ladder!
+62302aca340a0ef44073fe6889ffe429.mp3,wrong_vehicle,We need the Fire Truck's super tall ladder! Try the Fire Truck!
+73d66ede9dc1048969d656dca5fabc70.mp3,celebration,"You did it, Ezra! Boing! Balloon saved at Funfair Park!"
+589f6c83a2b063f523e409c6b50b9c7f.mp3,dispatch,Calling Ezra! The Funfair Park carnival parade is starting by the big-top tent! Lead the way with flashing lights!
+66fe54fb77fd906822d2592ae9735bb3.mp3,wrong_vehicle,Send the Police Car to lead the carnival parade! Try the Police Car!
+8423a2d5b5ecd704a6f9cf1bdb02b0ac.mp3,celebration,"You did it, Ezra! Boom-crash! Best carnival parade ever!"
+769637cefd1959631392d8e12e5675d6.mp3,dispatch,Calling Ezra! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
+e067cfb3f166da85853683b778c60d7a.mp3,wrong_vehicle,Send the Ambulance to Funfair Park for a quick checkup! Try the Ambulance!
+2309bb998d1f69a323c0e52dc2bf4ce8.mp3,celebration,"You did it, Ezra! No more wobbles! Ready for cotton candy!"
+f225bc96f3a759a6b26c1324da6c1855.mp3,system,"Roll out, Liam! Your rescue team is right behind you!"
+b41792ed647a6a03b161cded680999ae.mp3,system,"Patient on board, Liam! Follow the cross to the hospital."
+6be882d559e63bd1226a56a52aa456f8.mp3,system,"You made it, Liam! The doctors will take care of them."
+6e4c22f5ac53df66af3338bdf6ff4bcd.mp3,system,"Nice driving, Liam! You made it to the jail."
 b62ddc3502596b05a208bff8688a4943.mp3,system,"Free drive! Liam, pick any vehicle and explore the town!"
 c1812055f4abdaf1f7ebdf777c4c1b30.mp3,system,"Roll out, Liam! Follow the arrow to the yellow circle!"
 eeb0dbf08641a8b49b30db7d8358d63a.mp3,system,"Have fun, Liam! Touch the grass or road to drive."
@@ -543,6 +572,58 @@ bff9a6103cd9baaff570cf72efe1712c.mp3,dispatch,Calling Liam! A curious orange kit
 94c9940b4fca0d4021ba942ed7b8aca9.mp3,celebration,"You did it, Liam! Meow! Kitty loved soaring through the clouds!"
 fe84a7370768e8106e7aa231f0aaa790.mp3,dispatch,Calling Liam! It's town celebration time! Fly the Rescue Helicopter over Main Street and drop rainbow confetti!
 966049809fd6a5f86326cb673daca98d.mp3,celebration,"You did it, Liam! Pop! Rainbow confetti everywhere! Best pilot in town!"
+f3805ffd3c7b99bb917d31cd79e09f27.mp3,dispatch,Calling Liam! Skyport Airport calling! A jumbo jet's tires got super warm landing on the runway! Spray cool foam!
+ff76dcc0342ebc07927fdec29bb927a6.mp3,celebration,"You did it, Liam! Sizzle-splash! The jumbo jet is ready to roll!"
+59ace4e6c4bbff5ebbbad401e832028f.mp3,dispatch,"Calling Liam! At Skyport Airport, the silly suitcase cart got stuck by the terminal! Give it a quick tow!"
+eaa7a1221c6ab7e37d23f7aa639149f3.mp3,celebration,"You did it, Liam! Zoom! Every suitcase made it onto the plane!"
+1c2da34c77589885c6929d41a2d1db5a.mp3,dispatch,Calling Liam! A flock of friendly geese is napping on the Skyport runway! Fly over and guide them to the pond!
+2edb7adf3e74755a3cc82f24ee6457f7.mp3,celebration,"You did it, Liam! Honk-honk! Runway is clear for takeoff!"
+df486bd5b7465501712de47772e8d1d5.mp3,dispatch,"Calling Liam! Up in Pinewood Forest, a giant marshmallow campfire needs a big water-bucket splash from the sky!"
+db2e0e4a3c8eba6ddcc2189d709c015a.mp3,celebration,"You did it, Liam! Splash! Safe campfire and yummy s'mores!"
+2f12d117b190004d17c943365e4d4b45.mp3,dispatch,Calling Liam! A camper in Pinewood Forest got a prickly pine-needle poke! Bring a cool band-aid!
+de21cc10ac28e73f782b44854b72cd08.mp3,celebration,"You did it, Liam! All better! Happy camping under the pines!"
+13d202878a9f84893d0f9c0ac1aed618.mp3,dispatch,Calling Liam! A pile of pine logs rolled onto the Pinewood Forest trail! Push them neatly to the side!
+2339843d616ca093ff3adb6557f6c4c3.mp3,celebration,"You did it, Liam! Trail cleared! Hikers can walk right through!"
+583e8bc99e8069a9079ff66ae8684d8b.mp3,dispatch,Calling Liam! Foreman here! We spotted shiny rainbow crystals at Sunstone Quarry! Scoop them out carefully!
+d393287f9f3c91451eaaf8f60f30f369.mp3,celebration,"You did it, Liam! Sparkle! The shiniest crystals in town!"
+9df9335e5124a31c6e3bd8012a6fb873.mp3,dispatch,Calling Liam! Sunstone Quarry has a giant load of smooth pebbles ready for the new park path! Dump them here!
+5a3b2be5a952033d1aa253fce53e520d.mp3,celebration,"You did it, Liam! Rumble-tumble! Best gravel delivery ever!"
+dfd14b80d3ff0e5fb50db99cbf7de6d2.mp3,dispatch,Calling Liam! The big yellow rock conveyor at Sunstone Quarry needs a gentle lift back into place!
+72e08d18df1f193851bb1d9df918d16e.mp3,celebration,"You did it, Liam! Clank! The rock crusher is spinning again!"
+b5706f75b049de2757cdb02d3f07be42.mp3,dispatch,Calling Liam! It's super sunny in Sunny Suburbs and the kids' backyard pool needs a giant splash of cool water!
+89fa5460f5c222af1caabc21d846205d.mp3,celebration,"You did it, Liam! Splash! Cannonball time in Sunny Suburbs!"
+f9ae72efbab8396bfb43b923f6accedc.mp3,dispatch,Calling Liam! Three playful puppies in Sunny Suburbs want to cross the street to the park! Hold traffic for them!
+64811b411d0a91a605733d63dc581756.mp3,celebration,"You did it, Liam! Woof-woof! All three puppies crossed safely!"
+d4ed7c2bf35f44b6be8d076fe8bd27b6.mp3,dispatch,Calling Liam! Someone in Sunny Suburbs ate a triple-scoop cone too fast and got a silly brain freeze!
+646d3631f95583ffc3ad1a8c1e7afde0.mp3,celebration,"You did it, Liam! All warm and smiling again!"
+4bef9ce43305384a29e613f364c8de55.mp3,dispatch,"Calling Liam! Out at Turquoise Beach, a toy sailboat drifted past the pier! Fly out and hoist it safely back!"
+f40a11db525ab7f8bc52da0f46cd0845.mp3,celebration,"You did it, Liam! Woosh! Sailboat rescued right over the waves!"
+a5a7628f8b700677abd35e686f9681ec.mp3,dispatch,Calling Liam! A colorful beach buggy got its wheels stuck by the Turquoise Beach umbrellas! Pull it back onto the road!
+4322ebd0025a8d266563308416a0f054.mp3,celebration,"You did it, Liam! Pop! Back on the boardwalk in no time!"
+0c3da9d359f1cf23b7f7b18bf4bb2a29.mp3,dispatch,Calling Liam! The friendly lighthouse keeper at Turquoise Beach needs a quick flying checkup and cool water!
+b9c16be660715869950592cf8512fa4e.mp3,celebration,"You did it, Liam! All healthy! The lighthouse beam shines bright!"
+06e690d3baf1ad46717960d03e7c3cba.mp3,dispatch,Calling Liam! A big fluffy snowdrift piled up outside the Alpine Mountain tunnel! Push all that snow clear!
+0f0c34cc2641577d010202cacf3b1b52.mp3,celebration,"You did it, Liam! Whoosh! The mountain tunnel is wide open!"
+4943e9a5e06c82ad4ecbc194978cecb3.mp3,dispatch,Calling Liam! The skiers riding the Alpine Mountain cable car want warm hot cocoa delivered from the sky!
+e5fb0b6ca1908a8d8d5a607b8070db1f.mp3,celebration,"You did it, Liam! Yum! Warm marshmallows high in the snow!"
+3d497934e4644d160a16b653d5cc9e88.mp3,dispatch,Calling Liam! Foreman here! Fly the cozy wooden ski-cabin roof straight to the Alpine Mountains with the Skycrane!
+7705735de2dbd53521bcafc615a90db0.mp3,celebration,"You did it, Liam! Clunk! Coziest mountain cabin ever!"
+722e7ba5c1173fc33c20a3726cf71357.mp3,dispatch,Calling Liam! Baa! The Meadow Farm sheep are having a dance party on the road! Guide them back to the red barn!
+8b78e06cb5d38a2ecfd5a1dc8461c05d.mp3,celebration,"You did it, Liam! Baa-rilliant! All the sheep are back by the barn!"
+818e4ef0ebfee2070c310eb6689c104a.mp3,dispatch,Calling Liam! The Meadow Farm tractor got stuck in the golden wheat field! Send the winch for a big pull!
+de91d6c107025f23f56e4329663fab48.mp3,celebration,"You did it, Liam! Yeehaw! The tractor is rolling again!"
+9337057ebb9f907d109b05057346a6e3.mp3,dispatch,Calling Liam! The cows and sheep at Meadow Farm need a giant pile of fresh golden hay by the red barn!
+9210fe82e76fbf95f30e4eb8fdcf6509.mp3,celebration,"You did it, Liam! Moo! Best hay delivery on the farm!"
+ce73155868201f852aa4e5b0af28f9ad.mp3,dispatch,Calling Liam! A giant party balloon got tangled on the top of the Funfair Park Ferris Wheel! Send the tall ladder!
+f8650d5f4b705905fee0719d908d0a93.mp3,celebration,"You did it, Liam! Boing! Balloon saved at Funfair Park!"
+fda55b6291a4fdef304a7c8441a0c06f.mp3,dispatch,Calling Liam! The Funfair Park carnival parade is starting by the big-top tent! Lead the way with flashing lights!
+36d1e1cbc490e699f05787994ddcd5f0.mp3,celebration,"You did it, Liam! Boom-crash! Best carnival parade ever!"
+f2e45109a2b99519eb74fad09488d10a.mp3,dispatch,Calling Liam! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
+6e8f20bee8bfeee67528c0b55b2cd81d.mp3,celebration,"You did it, Liam! No more wobbles! Ready for cotton candy!"
+587cc3d95090474aa8ce548bc81ae964.mp3,system,"Roll out, Captain! Your rescue team is right behind you!"
+6698fe5cd927d6d4c7d3663c00113da3.mp3,system,"Patient on board, Captain! Follow the cross to the hospital."
+b26b911e3a708482fb2cafaf8e287a74.mp3,system,"You made it, Captain! The doctors will take care of them."
+84e4d7037df27155f818f1ac6515c1f1.mp3,system,"Nice driving, Captain! You made it to the jail."
 f4d91eb10b92c29adcac3e9d525b9a29.mp3,system,"Free drive! Captain, pick any vehicle and explore the town!"
 ce2800a51f3c72841bb5fc08b2a27198.mp3,system,"Roll out, Captain! Follow the arrow to the yellow circle!"
 51b65ad01be00ded51b850d44ea2e006.mp3,system,"Have fun, Captain! Touch the grass or road to drive."
@@ -700,3 +781,51 @@ b20ef6ee31a60346902ce4ecf5d31a95.mp3,celebration,"You did it, Captain! Whoosh! Y
 6f19a1a4eba7334c837aeee76c6e8060.mp3,celebration,"You did it, Captain! Meow! Kitty loved soaring through the clouds!"
 d129ef5ed747b4101593da020ab978c9.mp3,dispatch,Calling Captain! It's town celebration time! Fly the Rescue Helicopter over Main Street and drop rainbow confetti!
 e50208295111d16fd2b183ceea5a69f0.mp3,celebration,"You did it, Captain! Pop! Rainbow confetti everywhere! Best pilot in town!"
+d633227ed570ed2fc11001896c34eb50.mp3,dispatch,Calling Captain! Skyport Airport calling! A jumbo jet's tires got super warm landing on the runway! Spray cool foam!
+5c915f230edfaeaae043dae74c9c8628.mp3,celebration,"You did it, Captain! Sizzle-splash! The jumbo jet is ready to roll!"
+756bf0a3325e8dd7349b80cfa3fd410f.mp3,dispatch,"Calling Captain! At Skyport Airport, the silly suitcase cart got stuck by the terminal! Give it a quick tow!"
+a24e9f0b4b5bc149fbcfb549a2339c37.mp3,celebration,"You did it, Captain! Zoom! Every suitcase made it onto the plane!"
+3758e2abad828d166582d5bec2f66080.mp3,dispatch,Calling Captain! A flock of friendly geese is napping on the Skyport runway! Fly over and guide them to the pond!
+1057411d0af542d7009cf7fecb857c4d.mp3,celebration,"You did it, Captain! Honk-honk! Runway is clear for takeoff!"
+4d865be0b58b704fb83cf75713b1d5cf.mp3,dispatch,"Calling Captain! Up in Pinewood Forest, a giant marshmallow campfire needs a big water-bucket splash from the sky!"
+5997a831dbc66378bf2be3e06656d7a1.mp3,celebration,"You did it, Captain! Splash! Safe campfire and yummy s'mores!"
+bdea6a1390ce83f48e21fac99636ced6.mp3,dispatch,Calling Captain! A camper in Pinewood Forest got a prickly pine-needle poke! Bring a cool band-aid!
+c5cf9e60a9828fec6b489057c9cfdd00.mp3,celebration,"You did it, Captain! All better! Happy camping under the pines!"
+1e2f9ce0cfae6983436347e45c6813a9.mp3,dispatch,Calling Captain! A pile of pine logs rolled onto the Pinewood Forest trail! Push them neatly to the side!
+7a7fd0a868243cf77713daef35d8da92.mp3,celebration,"You did it, Captain! Trail cleared! Hikers can walk right through!"
+a70ead915a904aa29b0f0a8f84dee813.mp3,dispatch,Calling Captain! Foreman here! We spotted shiny rainbow crystals at Sunstone Quarry! Scoop them out carefully!
+733379e332b0f00e8ae2e95c524740af.mp3,celebration,"You did it, Captain! Sparkle! The shiniest crystals in town!"
+e6ae6c45625e54fb709de439bcdbd4ea.mp3,dispatch,Calling Captain! Sunstone Quarry has a giant load of smooth pebbles ready for the new park path! Dump them here!
+00561492e274ee827614e2a0c837b588.mp3,celebration,"You did it, Captain! Rumble-tumble! Best gravel delivery ever!"
+ded8505daece21211e88560fb67ee9cf.mp3,dispatch,Calling Captain! The big yellow rock conveyor at Sunstone Quarry needs a gentle lift back into place!
+bc0131d2242b907914e0aa12e93ee8b2.mp3,celebration,"You did it, Captain! Clank! The rock crusher is spinning again!"
+cb86a70190e9d4fe5f9cea1933404e29.mp3,dispatch,Calling Captain! It's super sunny in Sunny Suburbs and the kids' backyard pool needs a giant splash of cool water!
+737147eda893a2fe25b1c960b0218a84.mp3,celebration,"You did it, Captain! Splash! Cannonball time in Sunny Suburbs!"
+8d643fcdb0a67f509c28fdb2fce700c8.mp3,dispatch,Calling Captain! Three playful puppies in Sunny Suburbs want to cross the street to the park! Hold traffic for them!
+9608809d05d2492abacdc2be3b83842e.mp3,celebration,"You did it, Captain! Woof-woof! All three puppies crossed safely!"
+4a8c1aef7b65acdba5b336225c34acd2.mp3,dispatch,Calling Captain! Someone in Sunny Suburbs ate a triple-scoop cone too fast and got a silly brain freeze!
+3f57f7f39dc925cc226ac38ac320ac90.mp3,celebration,"You did it, Captain! All warm and smiling again!"
+184b51100a6e27d5e140dd3b6bfb7337.mp3,dispatch,"Calling Captain! Out at Turquoise Beach, a toy sailboat drifted past the pier! Fly out and hoist it safely back!"
+27fa111f3261c4ca3eded961865df241.mp3,celebration,"You did it, Captain! Woosh! Sailboat rescued right over the waves!"
+5fc199ded68bea26c17cdbd7ab3743e4.mp3,dispatch,Calling Captain! A colorful beach buggy got its wheels stuck by the Turquoise Beach umbrellas! Pull it back onto the road!
+bb7c521303108ce09c1b939838cf95aa.mp3,celebration,"You did it, Captain! Pop! Back on the boardwalk in no time!"
+abce117596f4f98975bea9148b3589d2.mp3,dispatch,Calling Captain! The friendly lighthouse keeper at Turquoise Beach needs a quick flying checkup and cool water!
+ed7b298e2f30fcdfc46dfbe779ea29ea.mp3,celebration,"You did it, Captain! All healthy! The lighthouse beam shines bright!"
+7f34c569d90bf3b173c3da8d3f314cd6.mp3,dispatch,Calling Captain! A big fluffy snowdrift piled up outside the Alpine Mountain tunnel! Push all that snow clear!
+5de3b82c09f1ed55f78d56180658207d.mp3,celebration,"You did it, Captain! Whoosh! The mountain tunnel is wide open!"
+ee2ede0713b0efd7aef930d419d726cb.mp3,dispatch,Calling Captain! The skiers riding the Alpine Mountain cable car want warm hot cocoa delivered from the sky!
+479863628b5f1e93023fba4f5c95edd5.mp3,celebration,"You did it, Captain! Yum! Warm marshmallows high in the snow!"
+e7de49b7960ab5eb33f93b9a56bd948c.mp3,dispatch,Calling Captain! Foreman here! Fly the cozy wooden ski-cabin roof straight to the Alpine Mountains with the Skycrane!
+718eb352e1d3287341175c11f94719d6.mp3,celebration,"You did it, Captain! Clunk! Coziest mountain cabin ever!"
+2f3a88ee91bd25f309873b46efb1e8d2.mp3,dispatch,Calling Captain! Baa! The Meadow Farm sheep are having a dance party on the road! Guide them back to the red barn!
+ca97dc5117170b0b43217df25776aa63.mp3,celebration,"You did it, Captain! Baa-rilliant! All the sheep are back by the barn!"
+f9a9ce94788c73586269214d444be876.mp3,dispatch,Calling Captain! The Meadow Farm tractor got stuck in the golden wheat field! Send the winch for a big pull!
+bcbeff4f077997eb067e669facb5a309.mp3,celebration,"You did it, Captain! Yeehaw! The tractor is rolling again!"
+d9685eee9bab6749434fd42358bdf619.mp3,dispatch,Calling Captain! The cows and sheep at Meadow Farm need a giant pile of fresh golden hay by the red barn!
+50059988b8f5e14b5a8e3e76d859e66b.mp3,celebration,"You did it, Captain! Moo! Best hay delivery on the farm!"
+ea9d112c8c9681b717bd976a92717951.mp3,dispatch,Calling Captain! A giant party balloon got tangled on the top of the Funfair Park Ferris Wheel! Send the tall ladder!
+fbd33d05c660cfe5592a10f8c4fbdd9c.mp3,celebration,"You did it, Captain! Boing! Balloon saved at Funfair Park!"
+5af56782d15171c75d83c9a22d28bb47.mp3,dispatch,Calling Captain! The Funfair Park carnival parade is starting by the big-top tent! Lead the way with flashing lights!
+d307b3f9c363631c930ac00dc619511e.mp3,celebration,"You did it, Captain! Boom-crash! Best carnival parade ever!"
+dd628412cb35098f930bac8d5fb28b3f.mp3,dispatch,Calling Captain! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
+f6fbb95d0091ffbc52746d2423450612.mp3,celebration,"You did it, Captain! No more wobbles! Ready for cotton candy!"

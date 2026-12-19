@@ -28,6 +28,8 @@ func go():
 			g.start_chosen_mission(int(s.id))
 			assert(g.stage=="drive" and g.car.vehicle_type==s.vehicle_type)
 			assert(not g.district.directions(Vector3.ZERO,g.target).is_empty())
+			assert(g.district.directions(Vector3.ZERO,g.target).back()==g.district.road(g.target))
+			assert(g.district.road(g.target).distance_to(Vector2i(g.target.x,g.target.z))<4)
 			g.car.position=g.target
 			g._process(.01)
 			assert(g.stage=="action")
@@ -73,7 +75,7 @@ func go():
 			if g.stage!="win":print("FAIL ",s.id,g.task,g.progress)
 			assert(g.stage=="win")
 			await process_frame
-		print("75 missions complete, hold=",hold)
+		print("99 missions complete, hold=",hold)
 	print(names.size()," mechanics ",names.keys())
 	g.patrol()
 	g.drive_tick(.1)

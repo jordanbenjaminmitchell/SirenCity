@@ -87,7 +87,7 @@ func load_profile():
 func read_save():
 	kid=custom_name if slot=="Custom" else slot
 	var path="user://save_"+slot.to_lower()+".json"
-	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"system":slot=="Custom","haptics":true,"minimap":true,"coop":false}
+	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false}
 	if FileAccess.file_exists(path):
 		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary:profile.merge(data,true)

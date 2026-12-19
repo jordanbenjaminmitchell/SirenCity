@@ -12,3 +12,5 @@ builds/
 .env.*
 .DS_Store
 __pycache__/
+
+docs/*.import
