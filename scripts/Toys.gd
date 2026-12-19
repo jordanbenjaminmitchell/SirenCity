@@ -394,7 +394,7 @@ func decorate(p,t):
 	p.add_child(n)
 	n.position=Vector3(0,3.18,0.5) if t.ends_with("helicopter") else Vector3(0,2.84 if t!="police_car" else 2.38,0.72)
 func animate(p,dt,state:Dictionary={}):
-	var t_ms:=Time.get_ticks_msec()*0.001
+	var t_ms:float=Time.get_ticks_msec()*0.001
 	if p.has_node("MainRotor"):
 		p.get_node("MainRotor").rotation.y+=dt*17
 		p.get_node("TailRotor").rotation.x+=dt*22
@@ -402,7 +402,7 @@ func animate(p,dt,state:Dictionary={}):
 		p.get_node("Topper").offset.y=sin(t_ms*4.0)*10
 	if p.has_node("LadderPivot"):
 		var lp=p.get_node("LadderPivot")
-		var target_x:=-0.46+sin(t_ms*5.0)*0.06 if state.get("spray",false) else 0.0
+		var target_x:float=-0.46+sin(t_ms*5.0)*0.06 if bool(state.get("spray",false)) else 0.0
 		lp.rotation.x=lerpf(lp.rotation.x,target_x,minf(1.0,dt*6.0))
 	if p.has_node("BedPivot"):
 		var bp=p.get_node("BedPivot")
@@ -413,19 +413,19 @@ func animate(p,dt,state:Dictionary={}):
 	if p.has_node("ArmPivot"):
 		var ap=p.get_node("ArmPivot")
 		var dig_t:float=float(state.get("dig",0.0))
-		var target_a:=sin(dig_t*PI)*0.48 if dig_t>0.0 else 0.0
+		var target_a:float=sin(dig_t*PI)*0.48 if dig_t>0.0 else 0.0
 		ap.rotation.x=lerpf(ap.rotation.x,target_a,minf(1.0,dt*10.0))
 	if p.has_node("BladePivot"):
 		var bl=p.get_node("BladePivot")
 		var shove_t:float=float(state.get("shove",0.0))
-		var target_z:=sin(shove_t*PI)*0.42 if shove_t>0.0 else 0.0
+		var target_z:float=sin(shove_t*PI)*0.42 if shove_t>0.0 else 0.0
 		bl.position.z=lerpf(bl.position.z,2.0+target_z,minf(1.0,dt*12.0))
 		bl.rotation.x=lerpf(bl.rotation.x,-target_z*0.35,minf(1.0,dt*12.0))
 	# Playful subtle headlight blink when parked or in showcase
-	var blink:=fposmod(t_ms,4.5)<0.16
+	var blink:bool=fposmod(t_ms,4.5)<0.16
 	for child in p.get_children():
 		if child is MeshInstance3D and child.has_meta("headlight"):
-			child.scale=Vector3(0.42,0.28,0.12) if (state.get("idle",false) and blink) else Vector3(0.36,0.23,0.09)
+			child.scale=Vector3(0.42,0.28,0.12) if (bool(state.get("idle",false)) and blink) else Vector3(0.36,0.23,0.09)
 
 # A small rounded edge catches light on the toy cabins. Share meshes by size.
 var beveled={}

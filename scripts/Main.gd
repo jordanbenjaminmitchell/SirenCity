@@ -1801,7 +1801,7 @@ func _input(e):
 				b.pressed.emit()
 				return
 func fast_travel_to_zone(z:Dictionary):
-	var dest:=district.safe(Vector3(z.cx,0.0,z.cz),2.2)
+	var dest:Vector3=district.safe(Vector3(z.cx,0.0,z.cz),2.2)
 	car.position=dest
 	car.velocity=Vector3.ZERO
 	car.steering=false

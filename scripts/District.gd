@@ -41,36 +41,36 @@ func solid_cyl(pos,radius,height,parent=self,layer=1,add_to_blocks=true):
 	if parent==self and add_to_blocks:blocks.append(Rect2(Vector2(pos.x-radius,pos.z-radius),Vector2(radius*2.0,radius*2.0)))
 	return body
 func resolve_circle(pos:Vector3,vel:Vector3,radius:float)->Array:
-	var p:=pos
-	var v:=vel
-	for rect in blocks:
-		var cx:=clampf(p.x,rect.position.x,rect.end.x)
-		var cz:=clampf(p.z,rect.position.y,rect.end.y)
-		var dx:=p.x-cx
-		var dz:=p.z-cz
-		var d2:=dx*dx+dz*dz
+	var p:Vector3=pos
+	var v:Vector3=vel
+	for rect:Rect2 in blocks:
+		var cx:float=clampf(p.x,rect.position.x,rect.end.x)
+		var cz:float=clampf(p.z,rect.position.y,rect.end.y)
+		var dx:float=p.x-cx
+		var dz:float=p.z-cz
+		var d2:float=dx*dx+dz*dz
 		if d2<radius*radius:
-			var nx:=0.0
-			var nz:=0.0
-			var push:=0.0
+			var nx:float=0.0
+			var nz:float=0.0
+			var push:float=0.0
 			if d2>0.00001:
-				var d:=sqrt(d2)
+				var d:float=sqrt(d2)
 				nx=dx/d
 				nz=dz/d
 				push=radius-d
 			else:
-				var left:=p.x-rect.position.x
-				var right:=rect.end.x-p.x
-				var top:=p.z-rect.position.y
-				var bottom:=rect.end.y-p.z
-				var m:=minf(minf(left,right),minf(top,bottom))
+				var left:float=p.x-rect.position.x
+				var right:float=rect.end.x-p.x
+				var top:float=p.z-rect.position.y
+				var bottom:float=rect.end.y-p.z
+				var m:float=minf(minf(left,right),minf(top,bottom))
 				if m==left:nx=-1.0;push=left+radius
 				elif m==right:nx=1.0;push=right+radius
 				elif m==top:nz=-1.0;push=top+radius
 				else:nz=1.0;push=bottom+radius
 			p.x+=nx*push
 			p.z+=nz*push
-			var vn:=v.x*nx+v.z*nz
+			var vn:float=v.x*nx+v.z*nz
 			if vn<0.0:
 				v.x-=1.6*vn*nx
 				v.z-=1.6*vn*nz

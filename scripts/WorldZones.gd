@@ -557,11 +557,11 @@ func tick(dt: float, clock: float) -> void:
 		b[0].rotation.z = sin(clock * 1.8 + b[2]) * 0.1
 	for dl in dolphins:
 		dl[3] = maxf(0.0, float(dl[3]) - dt)
-		var boost := 1.6 if dl[3] > 0.0 else 1.0
-		var arc := sin(clock * (4.2 if dl[3] > 0.0 else 2.5) + dl[2])
+		var boost: float = 1.6 if float(dl[3]) > 0.0 else 1.0
+		var arc: float = sin(clock * (4.2 if float(dl[3]) > 0.0 else 2.5) + float(dl[2]))
 		dl[0].position.y = maxf(-0.3, arc * 2.4 * boost)
-		dl[0].rotation.x = -cos(clock * 2.5 + dl[2]) * 0.6
-		dl[0].rotation.z = dl[3] * TAU if dl[3] > 0.0 else 0.0
+		dl[0].rotation.x = -cos(clock * 2.5 + float(dl[2])) * 0.6
+		dl[0].rotation.z = float(dl[3]) * TAU if float(dl[3]) > 0.0 else 0.0
 
 	for an in animals:
 		var exc: float = maxf(0.0, float(an.get("excited", 0.0)) - dt)
@@ -594,7 +594,7 @@ func tick(dt: float, clock: float) -> void:
 				ambience_player.play()
 
 	update_sky(dt)
-	var free_mode := (game.mode == 2)
+	var free_mode: bool = (game.mode == 2)
 	if is_instance_valid(fallen_tree_node):
 		fallen_tree_node.visible = free_mode and chain_stage == 0
 	if is_instance_valid(chain_car_node):

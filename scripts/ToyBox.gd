@@ -501,10 +501,10 @@ func tick_fx(dt: float) -> void:
 			if fx_puffs.size() >= 34:
 				var old = fx_puffs.pop_front()
 				if is_instance_valid(old[0]): old[0].queue_free()
-			var side := -0.75 if (fx_puffs.size() % 2 == 0) else 0.75
-			var rear := car.position - car.transform.basis.z * 1.65 + car.transform.basis.x * side + Vector3(0, 0.25, 0)
+			var side: float = -0.75 if (fx_puffs.size() % 2 == 0) else 0.75
+			var rear: Vector3 = car.position - car.transform.basis.z * 1.65 + car.transform.basis.x * side + Vector3(0, 0.25, 0)
 			var puff = toys.part(self, rear, Vector3.ONE * 0.36, col, 1)
-			var pvel := -car.velocity * 0.15 + Vector3(randf_range(-0.6, 0.6), randf_range(0.9, 1.8), randf_range(-0.6, 0.6))
+			var pvel: Vector3 = -car.velocity * 0.15 + Vector3(randf_range(-0.6, 0.6), randf_range(0.9, 1.8), randf_range(-0.6, 0.6))
 			fx_puffs.append([puff, pvel, 0.45, 0.45])
 
 	for i in range(fx_puffs.size() - 1, -1, -1):

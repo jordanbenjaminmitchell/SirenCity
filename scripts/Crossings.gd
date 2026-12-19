@@ -58,7 +58,7 @@ func tick(dt,x,clock,car):
 			bell.play()
 			bell_cd=2.4
 		gate[1].rotation.z=move_toward(gate[1].rotation.z,0 if approaching else 1.46,dt*2.0)
-		var blink:=approaching and sin(clock*13)>0
+		var blink:bool=approaching and sin(clock*13)>0
 		gate[2].visible=blink
 		gate[3].light_energy=4.5 if blink else 0.0
 		gate[4].visible=approaching
