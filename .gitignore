@@ -1,0 +1,14 @@
+.godot/
+builds/
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.pem
+*.key
+*.idsig
+*.apk
+.env
+.env.*
+.DS_Store
+__pycache__/

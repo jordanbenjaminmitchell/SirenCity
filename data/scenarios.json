@@ -1,0 +1,1280 @@
+{
+  "version": "1.0",
+  "scenarios": [
+    {
+      "id": 1,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Cat in an Oak Tree",
+      "dispatch_script": "Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!",
+      "wrong_vehicle_hint": "Good try! We need a tall ladder to reach that kitty up in the tree!",
+      "action_prompt": "HOLD TO RAISE LADDER!",
+      "celebration_line": "Meow! Kitty is safe on the ground! Great job!",
+      "sound_cue": "meow_happy",
+      "target_zone": [
+        18,
+        0,
+        -14
+      ],
+      "pic": "🐈"
+    },
+    {
+      "id": 2,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Kitten on a Porch Roof",
+      "dispatch_script": "Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!",
+      "wrong_vehicle_hint": "Let's grab the truck with the super tall ladder!",
+      "action_prompt": "HOLD TO RESCUE KITTEN!",
+      "celebration_line": "Purr-fect rescue! The kitten is purring happily!",
+      "sound_cue": "kitten_purr",
+      "target_zone": [
+        -16,
+        0,
+        -12
+      ],
+      "pic": "🐱"
+    },
+    {
+      "id": 3,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Kite on a Telephone Pole",
+      "dispatch_script": "A bright rainbow kite got tangled up high on a pole! Who can reach up and untangle it?",
+      "wrong_vehicle_hint": "That's a cool truck, but we need a big ladder to reach the kite!",
+      "action_prompt": "HOLD TO UNTANGLE KITE!",
+      "celebration_line": "Woohoo! The rainbow kite is flying high again!",
+      "sound_cue": "wind_whoosh",
+      "target_zone": [
+        20,
+        0,
+        12
+      ],
+      "pic": "🪁"
+    },
+    {
+      "id": 4,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Campfire Before Bedtime",
+      "dispatch_script": "The campers are ready for bed and need a big splash of water to put out their campfire!",
+      "wrong_vehicle_hint": "We need a vehicle with a big water hose for this campfire!",
+      "action_prompt": "HOLD TO SPRAY WATER!",
+      "celebration_line": "Sizzle-splash! The campfire is completely out!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -22,
+        0,
+        16
+      ],
+      "pic": "🔥"
+    },
+    {
+      "id": 5,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Smoky Popcorn Machine",
+      "dispatch_script": "The movie theater popcorn machine is puffing giant clouds of buttery smoke! Let's cool it down!",
+      "wrong_vehicle_hint": "Let's call the Fire Truck to clear out that silly popcorn smoke!",
+      "action_prompt": "HOLD TO COOL MACHINE!",
+      "celebration_line": "Pop-pop! No more smoke, just yummy popcorn!",
+      "sound_cue": "popcorn_pop",
+      "target_zone": [
+        10,
+        0,
+        -20
+      ],
+      "pic": "🍿"
+    },
+    {
+      "id": 6,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Muddy Zoo Elephant",
+      "dispatch_script": "A silly zoo elephant jumped in a giant mud puddle and needs a big fire-hose bath!",
+      "wrong_vehicle_hint": "Only the Fire Truck has a hose big enough for an elephant bath!",
+      "action_prompt": "HOLD TO SPRAY BATH!",
+      "celebration_line": "Toot-toot! The elephant is sparkling clean!",
+      "sound_cue": "elephant_trumpet",
+      "target_zone": [
+        -14,
+        0,
+        -22
+      ],
+      "pic": "🐘"
+    },
+    {
+      "id": 7,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Giant Birthday Cake",
+      "dispatch_script": "The baker put one hundred candles on a giant cake! Send the Fire Truck to keep it safe!",
+      "wrong_vehicle_hint": "Let's send the Fire Truck just in case those candles get too warm!",
+      "action_prompt": "HOLD TO MIST CANDLES!",
+      "celebration_line": "Happy Birthday! Everyone gets a giant slice!",
+      "sound_cue": "party_horn",
+      "target_zone": [
+        14,
+        0,
+        18
+      ],
+      "pic": "🎂"
+    },
+    {
+      "id": 8,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Hot Playground Slide",
+      "dispatch_script": "The shiny metal slide got too warm in the sun! Give it a quick cool-water spray!",
+      "wrong_vehicle_hint": "We need a water hose to cool down that sunny slide!",
+      "action_prompt": "HOLD TO COOL SLIDE!",
+      "celebration_line": "Wheee! Now the slide is nice and cool!",
+      "sound_cue": "kids_cheer",
+      "target_zone": [
+        -18,
+        0,
+        8
+      ],
+      "pic": "🛝"
+    },
+    {
+      "id": 9,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Ducklings in a Storm Drain",
+      "dispatch_script": "Three tiny ducklings hopped through a sidewalk grate and need a gentle lift back to mama!",
+      "wrong_vehicle_hint": "The firefighters have the special rescue gear for those ducklings!",
+      "action_prompt": "HOLD TO LIFT DUCKLINGS!",
+      "celebration_line": "Quack-quack! All three ducklings are back with mama!",
+      "sound_cue": "duck_quack",
+      "target_zone": [
+        6,
+        0,
+        22
+      ],
+      "pic": "🐥"
+    },
+    {
+      "id": 10,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Balloon on the Clocktower",
+      "dispatch_script": "A giant dinosaur balloon floated up and snagged on the town clocktower! Send the ladder!",
+      "wrong_vehicle_hint": "We need our tallest ladder to reach the clocktower!",
+      "action_prompt": "HOLD TO GRAB BALLOON!",
+      "celebration_line": "Roar! The dinosaur balloon is back safe and sound!",
+      "sound_cue": "balloon_boing",
+      "target_zone": [
+        0,
+        0,
+        -24
+      ],
+      "pic": "🎈"
+    },
+    {
+      "id": 11,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Duck Family Crossing",
+      "dispatch_script": "A mama duck and six fluffy ducklings want to cross Main Street! Stop traffic so they can waddle safely!",
+      "wrong_vehicle_hint": "Let's send the Police Car with flashing lights to stop traffic for the ducks!",
+      "action_prompt": "TAP TO DIRECT TRAFFIC!",
+      "celebration_line": "Quack-quack! Every duckling made it across safely!",
+      "sound_cue": "whistle_chirp",
+      "target_zone": [
+        12,
+        0,
+        6
+      ],
+      "pic": "🦆"
+    },
+    {
+      "id": 12,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Slow Turtle in the Crosswalk",
+      "dispatch_script": "A friendly box turtle is taking his sweet time crossing the street! Keep him safe!",
+      "wrong_vehicle_hint": "The Police Car can turn on its lights and guard the crosswalk!",
+      "action_prompt": "TAP TO GUARD CROSSWALK!",
+      "celebration_line": "Slow and steady! The turtle made it to the grass!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -10,
+        0,
+        14
+      ],
+      "pic": "🐢"
+    },
+    {
+      "id": 13,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Fluffy Sheep on the Road",
+      "dispatch_script": "Baa! A flock of fluffy sheep wandered onto the street! Help guide them back to the meadow!",
+      "wrong_vehicle_hint": "Let's call the Police Car to safely guide those sheep!",
+      "action_prompt": "TAP TO GUIDE SHEEP!",
+      "celebration_line": "Baa-rilliant! All the sheep are back in the meadow!",
+      "sound_cue": "sheep_baa",
+      "target_zone": [
+        -20,
+        0,
+        -6
+      ],
+      "pic": "🐑"
+    },
+    {
+      "id": 14,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Lost Puppy in the Park",
+      "dispatch_script": "A friendly golden puppy lost his way in the park! Help give him a safe ride home!",
+      "wrong_vehicle_hint": "Our friendly Police Officer is great at reuniting lost puppies!",
+      "action_prompt": "TAP TO HELP PUPPY!",
+      "celebration_line": "Woof-woof! Tail wags all around, puppy is home!",
+      "sound_cue": "puppy_bark",
+      "target_zone": [
+        16,
+        0,
+        -6
+      ],
+      "pic": "🐶"
+    },
+    {
+      "id": 15,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Marching Band Parade Escort",
+      "dispatch_script": "The town marching band is ready to parade! Lead the way with flashing lights!",
+      "wrong_vehicle_hint": "Parades love a Police Car leading the front with flashing lights!",
+      "action_prompt": "TAP TO LEAD PARADE!",
+      "celebration_line": "Boom-crash! What an awesome town parade!",
+      "sound_cue": "parade_drum",
+      "target_zone": [
+        0,
+        0,
+        18
+      ],
+      "pic": "🥁"
+    },
+    {
+      "id": 16,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Lost Teddy Bear on a Bench",
+      "dispatch_script": "Someone left their fuzzy teddy bear on a park bench! Let's return it to its kid!",
+      "wrong_vehicle_hint": "The Police Car can pick up the lost teddy bear and deliver it!",
+      "action_prompt": "TAP TO PICK UP TEDDY!",
+      "celebration_line": "Big hugs! Teddy bear is back with his best friend!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        -12,
+        0,
+        -16
+      ],
+      "pic": "🧸"
+    },
+    {
+      "id": 17,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Blinking Traffic Light",
+      "dispatch_script": "The main traffic light is stuck blinking yellow! Head over and help cars take turns!",
+      "wrong_vehicle_hint": "A Police Officer is the best helper for directing traffic!",
+      "action_prompt": "TAP TO WAVE CARS!",
+      "celebration_line": "Beep-beep! Traffic is flowing smoothly again!",
+      "sound_cue": "whistle_chirp",
+      "target_zone": [
+        0,
+        0,
+        0
+      ],
+      "pic": "🚦"
+    },
+    {
+      "id": 18,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Branch in the Bike Lane",
+      "dispatch_script": "A big leafy branch fell into the bike lane! Set up bright orange safety cones!",
+      "wrong_vehicle_hint": "The Police Car carries orange safety cones in its trunk!",
+      "action_prompt": "TAP TO PLACE CONES!",
+      "celebration_line": "Nice work! All the bike riders can see the cones!",
+      "sound_cue": "cone_pop",
+      "target_zone": [
+        22,
+        0,
+        0
+      ],
+      "pic": "🌿"
+    },
+    {
+      "id": 19,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Talking Parrot on a Lamp",
+      "dispatch_script": "A silly green parrot is sitting on a streetlamp yelling Hello at cars! Help get him home!",
+      "wrong_vehicle_hint": "Let's send the Police Car to help our chatty parrot friend!",
+      "action_prompt": "TAP TO CALL PARROT!",
+      "celebration_line": "Squawk! Thank you! The parrot flew right onto his perch!",
+      "sound_cue": "parrot_hello",
+      "target_zone": [
+        -8,
+        0,
+        20
+      ],
+      "pic": "🦜"
+    },
+    {
+      "id": 20,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "School Bus Merge Helper",
+      "dispatch_script": "The big yellow school bus needs a friendly helper to pull out into morning traffic!",
+      "wrong_vehicle_hint": "Send the Police Car to hold traffic for the school bus!",
+      "action_prompt": "TAP TO CLEAR LANE!",
+      "celebration_line": "Honk-honk! The kids on the bus are waving thank you!",
+      "sound_cue": "bus_horn",
+      "target_zone": [
+        18,
+        0,
+        16
+      ],
+      "pic": "🚌"
+    },
+    {
+      "id": 21,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Scraped Knee on a Scooter",
+      "dispatch_script": "A kid took a little tumble on their scooter and needs a super cool dinosaur band-aid!",
+      "wrong_vehicle_hint": "The Ambulance has all the dinosaur band-aids and first-aid kits!",
+      "action_prompt": "TAP FOR DINO BAND-AID!",
+      "celebration_line": "All better! That dinosaur band-aid looks awesome!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        14,
+        0,
+        -10
+      ],
+      "pic": "🧒"
+    },
+    {
+      "id": 22,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Bumped Elbow on Monkey Bars",
+      "dispatch_script": "Someone bonked their funny bone on the monkey bars! Send a friendly paramedic with an ice pack!",
+      "wrong_vehicle_hint": "We need the Ambulance with a nice cool ice pack!",
+      "action_prompt": "TAP FOR ICE PACK!",
+      "celebration_line": "Much better! Back to playing on the playground!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -16,
+        0,
+        4
+      ],
+      "pic": "👧"
+    },
+    {
+      "id": 23,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Birthday Cake Tummy Ache",
+      "dispatch_script": "Uh-oh! Someone ate three giant slices of cake and has a rumbly tummy! Time for a checkup!",
+      "wrong_vehicle_hint": "Let's send the Ambulance for a friendly tummy checkup!",
+      "action_prompt": "TAP FOR CHECKUP!",
+      "celebration_line": "A sip of water and a rest—feeling great again!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        8,
+        0,
+        14
+      ],
+      "pic": "👦"
+    },
+    {
+      "id": 24,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Snow Cone Brain Freeze",
+      "dispatch_script": "A kid ate a giant blue snow cone way too fast and got a silly brain freeze!",
+      "wrong_vehicle_hint": "The Ambulance paramedics know just how to warm up a brain freeze!",
+      "action_prompt": "TAP TO WARM UP!",
+      "celebration_line": "Phew! Brain freeze is gone—eat slow next time!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -6,
+        0,
+        -18
+      ],
+      "pic": "👧"
+    },
+    {
+      "id": 25,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Merry-Go-Round Dizziness",
+      "dispatch_script": "Spinning super fast on the merry-go-round made someone wobbly! Bring a cozy chair and water!",
+      "wrong_vehicle_hint": "Send the Ambulance to help our dizzy friend sit down!",
+      "action_prompt": "TAP FOR REST & WATER!",
+      "celebration_line": "No more wobbles! Ready to smile again!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        20,
+        0,
+        4
+      ],
+      "pic": "🧒"
+    },
+    {
+      "id": 26,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Unstoppable Hiccups",
+      "dispatch_script": "Hic! Someone has the loudest, funniest hiccups in town! Send the paramedics to help!",
+      "wrong_vehicle_hint": "The Ambulance team has the best tricks for silly hiccups!",
+      "action_prompt": "TAP TO CURE HICCUPS!",
+      "celebration_line": "Hic—gone! Not a single hiccup left!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        -20,
+        0,
+        -14
+      ],
+      "pic": "👦"
+    },
+    {
+      "id": 27,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Garden Bee Sting",
+      "dispatch_script": "A pinky finger got a tiny buzz-sting while picking flowers! Bring the soothing cream!",
+      "wrong_vehicle_hint": "The Ambulance carries soothing cream and cute stickers!",
+      "action_prompt": "TAP FOR SOOTHING CREAM!",
+      "celebration_line": "Cool and comfy! Plus a shiny gold sticker!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        4,
+        0,
+        -14
+      ],
+      "pic": "👧"
+    },
+    {
+      "id": 28,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Thorn in a Cat's Paw",
+      "dispatch_script": "A sweet kitty stepped on a prickly bush and needs a tiny paw bandage!",
+      "wrong_vehicle_hint": "Let's send the Ambulance with a gentle little bandage!",
+      "action_prompt": "TAP FOR PAW BANDAGE!",
+      "celebration_line": "Meow! Kitty is hopping around happily again!",
+      "sound_cue": "kitten_purr",
+      "target_zone": [
+        -14,
+        0,
+        18
+      ],
+      "pic": "🐱"
+    },
+    {
+      "id": 29,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Stuffed Bear Checkup",
+      "dispatch_script": "A favorite teddy bear lost a button and needs a pretend hospital patch-up!",
+      "wrong_vehicle_hint": "The Ambulance loves doing teddy bear checkups!",
+      "action_prompt": "TAP TO PATCH TEDDY!",
+      "celebration_line": "Good as new! Teddy got a heart sticker too!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        16,
+        0,
+        -18
+      ],
+      "pic": "🧸"
+    },
+    {
+      "id": 30,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Tired Race Runner",
+      "dispatch_script": "A runner crossed the big finish line super thirsty! Bring cool water and a big cheer!",
+      "wrong_vehicle_hint": "Send the Ambulance with cool water for the runner!",
+      "action_prompt": "TAP TO GIVE WATER!",
+      "celebration_line": "Hooray! Hydrated and ready for a trophy!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -4,
+        0,
+        10
+      ],
+      "pic": "🏃"
+    },
+    {
+      "id": 31,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Ice Cream Truck Flat Tire",
+      "dispatch_script": "Oh no! The ice cream truck got a flat tire before the popsicles melt! Send the winch!",
+      "wrong_vehicle_hint": "We need the big strong Tow Truck to help the ice cream truck!",
+      "action_prompt": "HOLD TO TOW TRUCK!",
+      "celebration_line": "Yum! The ice cream truck is saved and popsicles are cold!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        10,
+        0,
+        10
+      ],
+      "pic": "🚐"
+    },
+    {
+      "id": 32,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "School Bus Sleepy Battery",
+      "dispatch_script": "The big yellow school bus won't start its engine! Send a tow truck for a jump-start!",
+      "wrong_vehicle_hint": "The Tow Truck has the heavy-duty jumper cables!",
+      "action_prompt": "HOLD TO JUMP-START!",
+      "celebration_line": "Vroom! The school bus engine roared right back to life!",
+      "sound_cue": "engine_vroom",
+      "target_zone": [
+        -18,
+        0,
+        -2
+      ],
+      "pic": "🚌"
+    },
+    {
+      "id": 33,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Mail Truck in a Mud Puddle",
+      "dispatch_script": "The mail van splashed into a deep mud puddle and is spinning its wheels! Pull it out!",
+      "wrong_vehicle_hint": "Only the Tow Truck's strong winch can pull a van out of mud!",
+      "action_prompt": "HOLD TO PULL OUT!",
+      "celebration_line": "Squelch-pop! The mail van is back on the road!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        22,
+        0,
+        -12
+      ],
+      "pic": "🚚"
+    },
+    {
+      "id": 34,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Pizza Car Out of Gas",
+      "dispatch_script": "The pizza delivery car sputtered to a stop! Give it a lift to the gas station!",
+      "wrong_vehicle_hint": "Let's send the Tow Truck to rescue the pizza car!",
+      "action_prompt": "HOLD TO HOOK CAR!",
+      "celebration_line": "Mamma mia! Warm pizzas delivered right on time!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -12,
+        0,
+        8
+      ],
+      "pic": "🚗"
+    },
+    {
+      "id": 35,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Tractor in a Pumpkin Patch",
+      "dispatch_script": "A big green farm tractor got stuck in the muddy pumpkin patch! Time for a strong pull!",
+      "wrong_vehicle_hint": "Grab the Tow Truck—that tractor needs a heavy winch!",
+      "action_prompt": "HOLD TO WINCH TRACTOR!",
+      "celebration_line": "Yeehaw! The tractor is free and the pumpkins are safe!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        -22,
+        0,
+        12
+      ],
+      "pic": "🚜"
+    },
+    {
+      "id": 36,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Race Car Breakdown",
+      "dispatch_script": "A shiny red race car broke down on its way to the big stadium! Tow it to the pit crew!",
+      "wrong_vehicle_hint": "Send the Tow Truck to carry that speedy race car!",
+      "action_prompt": "HOLD TO LOAD RACE CAR!",
+      "celebration_line": "Zoom-zoom! The pit crew fixed it in a flash!",
+      "sound_cue": "engine_vroom",
+      "target_zone": [
+        16,
+        0,
+        20
+      ],
+      "pic": "🏎"
+    },
+    {
+      "id": 37,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Beach Buggy in Soft Sand",
+      "dispatch_script": "A sunny beach buggy dug its tires too deep in the soft sand! Pull it back onto the path!",
+      "wrong_vehicle_hint": "The Tow Truck can pull that buggy right out of the sand!",
+      "action_prompt": "HOLD TO PULL BUGGY!",
+      "celebration_line": "Awesome pull! Time to build sandcastles!",
+      "sound_cue": "winch_clank",
+      "target_zone": [
+        0,
+        0,
+        -16
+      ],
+      "pic": "🚙"
+    },
+    {
+      "id": 38,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Bookmobile Won't Start",
+      "dispatch_script": "The library-on-wheels has a sleepy engine and needs a tow to the repair shop!",
+      "wrong_vehicle_hint": "Let's call the Tow Truck to help the Bookmobile!",
+      "action_prompt": "HOLD TO TOW BOOKMOBILE!",
+      "celebration_line": "Hooray! Story time is saved for everyone!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -8,
+        0,
+        -8
+      ],
+      "pic": "🚐"
+    },
+    {
+      "id": 39,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Clown Car Lost Hubcaps",
+      "dispatch_script": "A silly circus car lost all four hubcaps and is wobbling! Give it a ride to the circus!",
+      "wrong_vehicle_hint": "The Tow Truck can lift that silly clown car safely!",
+      "action_prompt": "HOLD TO LIFT CLOWN CAR!",
+      "celebration_line": "Honk-honk-boing! The circus show goes on!",
+      "sound_cue": "party_horn",
+      "target_zone": [
+        12,
+        0,
+        -22
+      ],
+      "pic": "🚗"
+    },
+    {
+      "id": 40,
+      "mode": "emergency",
+      "vehicle_type": "tow_truck",
+      "title": "Toy Store Delivery Van",
+      "dispatch_script": "A van packed with brand-new toys broke down right before opening time! Rescue the toys!",
+      "wrong_vehicle_hint": "Send the Tow Truck so the toy store can open on time!",
+      "action_prompt": "HOLD TO TOW TOY VAN!",
+      "celebration_line": "Woohoo! The toy store doors are wide open!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -16,
+        0,
+        20
+      ],
+      "pic": "🚚"
+    },
+    {
+      "id": 41,
+      "mode": "construction",
+      "vehicle_type": "excavator",
+      "title": "Dig a Duck Pond",
+      "dispatch_script": "Foreman here! The park ducks want a brand-new swimming pond! Send the Excavator to dig!",
+      "wrong_vehicle_hint": "We need the Excavator's big scoop bucket to dig this pond!",
+      "action_prompt": "HOLD TO SCOOP DIRT!",
+      "celebration_line": "Splash! The ducks love their brand-new pond!",
+      "sound_cue": "dig_scoop",
+      "target_zone": [
+        14,
+        0,
+        -12
+      ],
+      "pic": "🦆"
+    },
+    {
+      "id": 42,
+      "mode": "construction",
+      "vehicle_type": "excavator",
+      "title": "Uncover Dinosaur Bones",
+      "dispatch_script": "Whoa! We spotted giant pretend dinosaur bones in the sandbox! Scoop the sand carefully!",
+      "wrong_vehicle_hint": "The Excavator is the best digger for uncovering dinosaur bones!",
+      "action_prompt": "HOLD TO DIG SAND!",
+      "celebration_line": "Roar! You found a whole T-Rex skeleton!",
+      "sound_cue": "dig_scoop",
+      "target_zone": [
+        -16,
+        0,
+        12
+      ],
+      "pic": "🦴"
+    },
+    {
+      "id": 43,
+      "mode": "construction",
+      "vehicle_type": "excavator",
+      "title": "Plant a Giant Oak Tree",
+      "dispatch_script": "We need a deep, cozy hole to plant a new shade tree at the playground!",
+      "wrong_vehicle_hint": "Send the Excavator to scoop out the planting hole!",
+      "action_prompt": "HOLD TO DIG HOLE!",
+      "celebration_line": "Awesome! That new tree is going to grow super tall!",
+      "sound_cue": "dig_scoop",
+      "target_zone": [
+        8,
+        0,
+        16
+      ],
+      "pic": "🌳"
+    },
+    {
+      "id": 44,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "Smooth the Playground",
+      "dispatch_script": "There are bumpy dirt piles where the new swings go! Send the Bulldozer to push them flat!",
+      "wrong_vehicle_hint": "The Bulldozer has the giant front blade to push dirt flat!",
+      "action_prompt": "HOLD TO PUSH FLAT!",
+      "celebration_line": "Smooth as butter! Ready for the new swings!",
+      "sound_cue": "dozer_push",
+      "target_zone": [
+        -12,
+        0,
+        -14
+      ],
+      "pic": "🛝"
+    },
+    {
+      "id": 45,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "Clear Snowy Driveway",
+      "dispatch_script": "A giant fluffy snowdrift blocked the bakery path! Push all that snow out of the way!",
+      "wrong_vehicle_hint": "Let's use the Bulldozer's big plow blade for this snow!",
+      "action_prompt": "HOLD TO PLOW SNOW!",
+      "celebration_line": "Path cleared! Time for warm cinnamon rolls!",
+      "sound_cue": "dozer_push",
+      "target_zone": [
+        18,
+        0,
+        6
+      ],
+      "pic": "❄"
+    },
+    {
+      "id": 46,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Deliver Playground Mulch",
+      "dispatch_script": "We need a big load of soft woodchips poured under the climbing castle! Send the Dump Truck!",
+      "wrong_vehicle_hint": "The Dump Truck carries big loads in its tilting bed!",
+      "action_prompt": "HOLD TO DUMP LOAD!",
+      "celebration_line": "Rumble-tumble! Soft bouncy mulch for everyone!",
+      "sound_cue": "dump_pour",
+      "target_zone": [
+        -18,
+        0,
+        -4
+      ],
+      "pic": "🌱"
+    },
+    {
+      "id": 47,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Pour Sandbox Sand",
+      "dispatch_script": "The town sandbox is ready for fresh golden sand! Tilt the bed and pour it in!",
+      "wrong_vehicle_hint": "Grab the Dump Truck to pour in all that golden sand!",
+      "action_prompt": "HOLD TO POUR SAND!",
+      "celebration_line": "Awesome! Time to build the biggest sandcastle ever!",
+      "sound_cue": "dump_pour",
+      "target_zone": [
+        6,
+        0,
+        -20
+      ],
+      "pic": "🏖"
+    },
+    {
+      "id": 48,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "Lift the Treehouse Roof",
+      "dispatch_script": "The kids' clubhouse needs its colorful roof lifted way up high! Send the tall Crane!",
+      "wrong_vehicle_hint": "We need the Crane's tall hook to lift that roof up high!",
+      "action_prompt": "HOLD TO HOIST ROOF!",
+      "celebration_line": "Click! The treehouse roof is locked right in place!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        16,
+        0,
+        14
+      ],
+      "pic": "🏠"
+    },
+    {
+      "id": 49,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "Place the Park Bridge",
+      "dispatch_script": "Time to lower the wooden footbridge across the duck stream! Steady hands with the Crane!",
+      "wrong_vehicle_hint": "Only the Crane can lift a whole bridge into place!",
+      "action_prompt": "HOLD TO LOWER BRIDGE!",
+      "celebration_line": "Ta-da! Now everyone can walk right across the stream!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        -10,
+        0,
+        18
+      ],
+      "pic": "🌉"
+    },
+    {
+      "id": 50,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "Hoist the Golden Star",
+      "dispatch_script": "Final job! Lift the giant golden star onto the top of the Fire Station tower!",
+      "wrong_vehicle_hint": "Send the Crane to lift the golden star to the very top!",
+      "action_prompt": "HOLD TO PLACE STAR!",
+      "celebration_line": "Spectacular! The whole town is cheering for you!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        0,
+        0,
+        -10
+      ],
+      "pic": "⭐"
+    },
+    {
+      "id": 51,
+      "mode": "emergency",
+      "vehicle_type": "fire_helicopter",
+      "title": "Pine Woods Campfire Drop",
+      "dispatch_script": "Calling Air Fire Rescue! A smoky campfire in the pine woods needs a giant water-bucket splash!",
+      "wrong_vehicle_hint": "Let's fly the Firefighting Helicopter with its giant water bucket!",
+      "action_prompt": "HOLD TO DROP WATER!",
+      "celebration_line": "Splash! The campfire is cool and out! Amazing flying!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -22,
+        0,
+        -16
+      ],
+      "pic": "💧"
+    },
+    {
+      "id": 52,
+      "mode": "emergency",
+      "vehicle_type": "fire_helicopter",
+      "title": "Hot Rooftop Cool-Down",
+      "dispatch_script": "The bakery roof got super toasty in the sun! Fly the Firefighting Helicopter over for a cool mist!",
+      "wrong_vehicle_hint": "We need the Firefighting Helicopter to spray water from the sky!",
+      "action_prompt": "HOLD TO MIST ROOF!",
+      "celebration_line": "Sizzle-splash! Nice and cool up top!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        20,
+        0,
+        -18
+      ],
+      "pic": "🔥"
+    },
+    {
+      "id": 53,
+      "mode": "emergency",
+      "vehicle_type": "fire_helicopter",
+      "title": "Muddy Elephant Sky-Shower",
+      "dispatch_script": "The zoo elephant wants the biggest bubble shower ever from the sky! Send the water bucket!",
+      "wrong_vehicle_hint": "Only the Firefighting Helicopter has a flying water bucket!",
+      "action_prompt": "HOLD TO POUR SHOWER!",
+      "celebration_line": "Toot-toot! That elephant is sparkling clean!",
+      "sound_cue": "elephant_trumpet",
+      "target_zone": [
+        -14,
+        0,
+        20
+      ],
+      "pic": "🐘"
+    },
+    {
+      "id": 54,
+      "mode": "emergency",
+      "vehicle_type": "police_helicopter",
+      "title": "Spot the Lost Puppy",
+      "dispatch_script": "Police Chopper needed! A golden puppy is playing hide-and-seek in the big park! Shine your spotlight!",
+      "wrong_vehicle_hint": "We need the Police Helicopter's bright spotlight to spot that puppy from the sky!",
+      "action_prompt": "TAP TO SHINE SPOTLIGHT!",
+      "celebration_line": "Woof! You spotted the puppy right away!",
+      "sound_cue": "puppy_bark",
+      "target_zone": [
+        16,
+        0,
+        18
+      ],
+      "pic": "🐶"
+    },
+    {
+      "id": 55,
+      "mode": "emergency",
+      "vehicle_type": "police_helicopter",
+      "title": "Parade Sky Escort",
+      "dispatch_script": "The town marching band is starting! Fly the Police Helicopter overhead to guide the parade!",
+      "wrong_vehicle_hint": "Let's send the Police Helicopter to watch over the parade from above!",
+      "action_prompt": "TAP TO FLASH LIGHTS!",
+      "celebration_line": "Boom-boom! Best sky escort in town!",
+      "sound_cue": "parade_drum",
+      "target_zone": [
+        0,
+        0,
+        -22
+      ],
+      "pic": "🥁"
+    },
+    {
+      "id": 56,
+      "mode": "emergency",
+      "vehicle_type": "police_helicopter",
+      "title": "Find the Wandering Sheep",
+      "dispatch_script": "Baa! Three fluffy sheep wandered into the tall grass! Use the Police Helicopter to spot them!",
+      "wrong_vehicle_hint": "The Police Helicopter can see the whole town from up high!",
+      "action_prompt": "TAP TO SPOT SHEEP!",
+      "celebration_line": "Baa! Found all three fluffy sheep!",
+      "sound_cue": "sheep_baa",
+      "target_zone": [
+        -20,
+        0,
+        10
+      ],
+      "pic": "🐑"
+    },
+    {
+      "id": 57,
+      "mode": "emergency",
+      "vehicle_type": "medevac_helicopter",
+      "title": "Hilltop Hiker Band-Aid",
+      "dispatch_script": "Calling Air Ambulance! A hiker bumped their knee up on Sunny Hill and needs a flying paramedic!",
+      "wrong_vehicle_hint": "Let's fly the Medical Helicopter right to the hilltop!",
+      "action_prompt": "TAP FOR DINO BAND-AID!",
+      "celebration_line": "All patched up! Great flying, Doctor Ezra!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        22,
+        0,
+        -6
+      ],
+      "pic": "🩹"
+    },
+    {
+      "id": 58,
+      "mode": "emergency",
+      "vehicle_type": "medevac_helicopter",
+      "title": "Island Picnic Tummy Check",
+      "dispatch_script": "Someone on Duck Pond Island ate too many cupcakes! Fly the Medical Helicopter over for a checkup!",
+      "wrong_vehicle_hint": "Roads don't reach the island—send the Medical Helicopter!",
+      "action_prompt": "TAP FOR CHECKUP!",
+      "celebration_line": "All better and smiling bright!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        -18,
+        0,
+        -18
+      ],
+      "pic": "❤"
+    },
+    {
+      "id": 59,
+      "mode": "emergency",
+      "vehicle_type": "medevac_helicopter",
+      "title": "Water Drop for Tired Runner",
+      "dispatch_script": "A marathon runner at the far park needs cool water and a cozy airlift! Send the Medical Helicopter!",
+      "wrong_vehicle_hint": "Send the Medical Helicopter to help the tired runner fast!",
+      "action_prompt": "TAP TO GIVE WATER!",
+      "celebration_line": "Woohoo! Refreshed and ready to cheer!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        8,
+        0,
+        22
+      ],
+      "pic": "💧"
+    },
+    {
+      "id": 60,
+      "mode": "emergency",
+      "vehicle_type": "sar_helicopter",
+      "title": "Sailboat Rescue on the Pond",
+      "dispatch_script": "Calling Search and Rescue! A little sailboat got stuck in the middle of the lake! Lower the rescue basket!",
+      "wrong_vehicle_hint": "Send the bright orange Rescue Helicopter with the hoist winch!",
+      "action_prompt": "HOLD TO LOWER BASKET!",
+      "celebration_line": "Hoisted safe and sound! Awesome rescue!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        -10,
+        0,
+        22
+      ],
+      "pic": "⛵"
+    },
+    {
+      "id": 61,
+      "mode": "emergency",
+      "vehicle_type": "sar_helicopter",
+      "title": "Teddy on the Water Tower",
+      "dispatch_script": "A windy gust blew a teddy bear onto the tall water tower! Send Search and Rescue to hoist him down!",
+      "wrong_vehicle_hint": "We need the Rescue Helicopter's hoist winch to reach that tower!",
+      "action_prompt": "HOLD TO HOIST TEDDY!",
+      "celebration_line": "Hooray! Teddy is back in safe hands!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        18,
+        0,
+        -14
+      ],
+      "pic": "🧸"
+    },
+    {
+      "id": 62,
+      "mode": "emergency",
+      "vehicle_type": "sar_helicopter",
+      "title": "Kitten on the Clocktower",
+      "dispatch_script": "A curious kitten climbed all the way up the clocktower! Lower the cozy rescue basket!",
+      "wrong_vehicle_hint": "Let's fly the orange Search and Rescue Helicopter!",
+      "action_prompt": "HOLD TO LIFT KITTEN!",
+      "celebration_line": "Meow! Kitty loved her sky basket ride!",
+      "sound_cue": "meow_happy",
+      "target_zone": [
+        0,
+        0,
+        -24
+      ],
+      "pic": "🐱"
+    },
+    {
+      "id": 63,
+      "mode": "construction",
+      "vehicle_type": "skycrane_helicopter",
+      "title": "Air-Lift the Treehouse Roof",
+      "dispatch_script": "Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!",
+      "wrong_vehicle_hint": "We need the giant flying Skycrane Helicopter for this heavy lift!",
+      "action_prompt": "HOLD TO LOWER ROOF!",
+      "celebration_line": "Clunk! Perfect sky-drop! Best treehouse ever!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        16,
+        0,
+        -18
+      ],
+      "pic": "🏡"
+    },
+    {
+      "id": 64,
+      "mode": "construction",
+      "vehicle_type": "skycrane_helicopter",
+      "title": "Fly In the Park Bridge",
+      "dispatch_script": "Time to fly the new wooden footbridge across the duck stream! Send the Skycrane Helicopter!",
+      "wrong_vehicle_hint": "Grab the giant Skycrane Helicopter to carry that bridge through the air!",
+      "action_prompt": "HOLD TO SET BRIDGE!",
+      "celebration_line": "Steady hands! Now the ducks and kids can cross!",
+      "sound_cue": "crane_hoist",
+      "target_zone": [
+        -18,
+        0,
+        14
+      ],
+      "pic": "🌉"
+    },
+    {
+      "id": 65,
+      "mode": "construction",
+      "vehicle_type": "skycrane_helicopter",
+      "title": "Deliver the Giant Playground Slide",
+      "dispatch_script": "A brand-new giant twisty slide arrived! Fly it straight to the playground with the Skycrane!",
+      "wrong_vehicle_hint": "Only the Skycrane Helicopter can fly a giant slide over the trees!",
+      "action_prompt": "HOLD TO PLACE SLIDE!",
+      "celebration_line": "Wheee! Everyone is lining up to slide!",
+      "sound_cue": "kids_cheer",
+      "target_zone": [
+        12,
+        0,
+        18
+      ],
+      "pic": "🛝"
+    },
+    {
+      "id": 66,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Hiker on Sunny Hill",
+      "dispatch_script": "Calling Air Rescue! A tired hiker waved from the top of Sunny Hill and wants a fun flying ride back!",
+      "wrong_vehicle_hint": "We need something with spinning blades that can fly way up to the hilltop!",
+      "action_prompt": "HOLD TO LOWER BASKET!",
+      "celebration_line": "Whoosh! Safe airlift back to town! Awesome flying!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        20,
+        0,
+        -20
+      ],
+      "pic": "🚁"
+    },
+    {
+      "id": 67,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Puppy on a Tiny Island",
+      "dispatch_script": "A playful puppy paddled out to the middle of Duck Pond Island! Fly over and give him a lift!",
+      "wrong_vehicle_hint": "Roads don't go to the island—let's fly the Rescue Helicopter!",
+      "action_prompt": "HOLD TO LIFT PUPPY!",
+      "celebration_line": "Woof-woof! The puppy loved his helicopter ride!",
+      "sound_cue": "puppy_bark",
+      "target_zone": [
+        -18,
+        0,
+        -18
+      ],
+      "pic": "🐶"
+    },
+    {
+      "id": 68,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Teddy Bear on the Water Tower",
+      "dispatch_script": "A big gust of wind carried a teddy bear all the way to the top of the tall water tower!",
+      "wrong_vehicle_hint": "That tower is super tall! Send the Rescue Helicopter!",
+      "action_prompt": "HOLD TO GRAB TEDDY!",
+      "celebration_line": "Hooray! Teddy is safe and ready for hugs!",
+      "sound_cue": "giggle_happy",
+      "target_zone": [
+        16,
+        0,
+        18
+      ],
+      "pic": "🧸"
+    },
+    {
+      "id": 69,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Silly Sheep on the Barn Roof",
+      "dispatch_script": "Baa! A bouncy sheep hopped onto the tall red barn roof! Send the chopper for a gentle airlift!",
+      "wrong_vehicle_hint": "Let's grab the Rescue Helicopter to reach the barn roof!",
+      "action_prompt": "HOLD TO AIRLIFT SHEEP!",
+      "celebration_line": "Baa-rilliant! The fluffy sheep is back in the meadow!",
+      "sound_cue": "sheep_baa",
+      "target_zone": [
+        -20,
+        0,
+        14
+      ],
+      "pic": "🐑"
+    },
+    {
+      "id": 70,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Picnic Basket Drop",
+      "dispatch_script": "The park campers forgot their yummy picnic basket! Fly it straight over to their camp!",
+      "wrong_vehicle_hint": "The fastest way over the trees is the Rescue Helicopter!",
+      "action_prompt": "HOLD TO DROP PICNIC!",
+      "celebration_line": "Yum! Special air-mail picnic delivered!",
+      "sound_cue": "cheer_yay",
+      "target_zone": [
+        0,
+        0,
+        22
+      ],
+      "pic": "🧺"
+    },
+    {
+      "id": 71,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Water Bucket for a Campfire",
+      "dispatch_script": "A smoky campfire up in the pine woods needs a giant splash from the helicopter water bucket!",
+      "wrong_vehicle_hint": "Let's fly the Rescue Helicopter with its big water bucket!",
+      "action_prompt": "HOLD TO DROP WATER!",
+      "celebration_line": "Splash! That giant water drop cooled it right down!",
+      "sound_cue": "water_splash",
+      "target_zone": [
+        -22,
+        0,
+        -6
+      ],
+      "pic": "💧"
+    },
+    {
+      "id": 72,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Giant Kite Catch",
+      "dispatch_script": "A super-duper dragon kite floated high above the clocktower! Hover up and catch its string!",
+      "wrong_vehicle_hint": "We need to fly up in the sky to catch that kite!",
+      "action_prompt": "HOLD TO CATCH KITE!",
+      "celebration_line": "Woohoo! You caught the dragon kite right out of the sky!",
+      "sound_cue": "wind_whoosh",
+      "target_zone": [
+        12,
+        0,
+        -24
+      ],
+      "pic": "🪁"
+    },
+    {
+      "id": 73,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Lost Sailboat in the Pond",
+      "dispatch_script": "A little toy sailboat drifted to the center of the lake with no wind! Fly over and guide it home!",
+      "wrong_vehicle_hint": "Only the Rescue Helicopter can fly right over the water!",
+      "action_prompt": "HOLD TO BLOW WIND!",
+      "celebration_line": "Whoosh! Your rotor breeze sailed it right to shore!",
+      "sound_cue": "wind_whoosh",
+      "target_zone": [
+        -10,
+        0,
+        20
+      ],
+      "pic": "⛵"
+    },
+    {
+      "id": 74,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Kitty on the Library Roof",
+      "dispatch_script": "A curious orange kitty climbed onto the tall library roof to watch the birds! Send Air Rescue!",
+      "wrong_vehicle_hint": "Let's send the Rescue Helicopter to scoop up that kitty!",
+      "action_prompt": "HOLD TO RESCUE KITTY!",
+      "celebration_line": "Meow! Kitty loved soaring through the clouds!",
+      "sound_cue": "meow_happy",
+      "target_zone": [
+        22,
+        0,
+        4
+      ],
+      "pic": "🐱"
+    },
+    {
+      "id": 75,
+      "mode": "emergency",
+      "vehicle_type": "helicopter",
+      "title": "Parade Confetti Flyover",
+      "dispatch_script": "It's town celebration time! Fly the Rescue Helicopter over Main Street and drop rainbow confetti!",
+      "wrong_vehicle_hint": "We need the Rescue Helicopter to fly over the parade!",
+      "action_prompt": "HOLD TO DROP CONFETTI!",
+      "celebration_line": "Pop! Rainbow confetti everywhere! Best pilot in town!",
+      "sound_cue": "party_horn",
+      "target_zone": [
+        0,
+        0,
+        -14
+      ],
+      "pic": "🎉"
+    }
+  ]
+}

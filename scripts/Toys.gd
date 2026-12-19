@@ -1,0 +1,234 @@
+extends RefCounted
+const ink="203354"
+const white="fff7db"
+const sun="ffb421"
+const red="ff3935"
+const glass="72e1ff"
+const blue="2375ee"
+const gray="99b7cc"
+var mats={}
+func part(parent,pos,size,c,roundness=0):
+	var n=MeshInstance3D.new()
+	var m
+	if roundness==1:
+		m=SphereMesh.new()
+		m.radial_segments=12
+		m.rings=6
+	elif roundness==2:
+		m=CylinderMesh.new()
+		m.radial_segments=16
+		m.height=1
+	else:
+		m=BoxMesh.new()
+	n.mesh=m
+	n.scale=size
+	if not mats.has(c):
+		var mat=StandardMaterial3D.new()
+		mat.albedo_color=Color(c)
+		mat.roughness=0.7
+		mats[c]=mat
+	n.material_override=mats[c]
+	parent.add_child(n)
+	n.position=pos
+	return n
+func rod(p,a,b,w,c):
+	var d=b-a
+	var n=part(p,(a+b)/2,Vector3(w,d.length(),w),c)
+	n.quaternion=Quaternion(Vector3.UP,d.normalized())
+	return n
+func wheel(p, x, z, r, rim_color = gray):
+	for s in [-1, 1]:
+		var n = part(p, Vector3(s * x, r, z), Vector3(r * 2, 0.35, r * 2), ink, 2)
+		n.rotation.z = PI / 2
+		part(p, Vector3(s * (x + 0.18), r, z), Vector3(r, r, r), rim_color, 1)
+
+
+func truck(p, t, skin: Dictionary = {}):
+	if t.ends_with("helicopter"):
+		_build_helicopter(p,t,skin)
+		return
+	var work = t in ["bulldozer", "excavator", "dump_truck", "crane"]
+	var defaults = {
+		"fire_truck": red, "ambulance": white, "police_car": blue,
+		"tow_truck": "04ac9e", "excavator": sun, "bulldozer": "ff7925",
+		"dump_truck": "80bc32", "crane": "ffc424"
+	}
+	var c: String = skin.get("body", defaults[t])
+	var trim: String = skin.get("trim", "") # Empty = use original accent colors
+	var rim: String = skin.get("wheels", gray)
+
+	var accent_sun: String = trim if trim != "" else sun
+	var accent_white: String = trim if trim != "" else white
+
+	var cop = t == "police_car"
+	var z = 0.26 if cop else 0.94
+	var top = 1.58 if cop else 2.02
+
+	part(p, Vector3(0, 0.66, 0), Vector3(1.85, 0.64, 3.8), c)
+	part(p, Vector3(0, 0.46, 1.95), Vector3(1.92, 0.23, 0.18), gray)
+	part(p, Vector3(0, 0.75, 1.93), Vector3(0.83, 0.25, 0.06), ink)
+	part(p, Vector3(0, (top + 0.9) / 2, z), Vector3(1.68, top - 0.9, 1.68), ink)
+	part(p, Vector3(0, top - 0.4, z + 0.85), Vector3(1.48, 0.54, 0.05), glass)
+	part(p, Vector3(0, top, z), Vector3(1.86, 0.14, 1.85), accent_white if cop else c)
+
+	for s in [-1, 1]:
+		part(p, Vector3(s * 0.67, 0.78, 1.93), Vector3(0.36, 0.23, 0.09), "fff59a")
+		part(p, Vector3(s * 0.85, top - 0.4, z), Vector3(0.05, 0.52, 1.45), glass)
+		part(p, Vector3(s * 0.95, 0.75, -1.24), Vector3(0.12, 0.2, 1.14), accent_white)
+		if cop:
+			part(p, Vector3(s * 0.93, 0.86, 0.15), Vector3(0.08, 0.56, 1.38), accent_white)
+			part(p, Vector3(s, 0.89, 0.15), Vector3(0.06, 0.41, 0.41), accent_sun).rotation.x = 0.785
+		if work:
+			part(p, Vector3(s * 0.59, top + 0.2, z), Vector3(0.28, 0.32, 0.28), accent_sun, 2)
+		else:
+			part(p, Vector3(s * 0.39, top + 0.18, z), Vector3(0.74, 0.25, 0.35), red if s == 1 else blue)
+
+	for a in [-1.21, 1.21]:
+		wheel(p, 0.92, a, 0.48, rim)
+	if t in ["excavator", "bulldozer"]:
+		for s in [-1, 1]:
+			part(p, Vector3(s * 0.92, 0.44, 0), Vector3(0.35, 0.85, 2.48), ink)
+		wheel(p, 0.92, 0, 0.44, rim)
+
+	match t:
+		"ambulance", "fire_truck":
+			part(p, Vector3(0, 1.48, -1), Vector3(1.95, 1.31, 1.98), c)
+			for s in [-1, 1]:
+				if t == "ambulance":
+					for size in [Vector3(0.08, 0.88, 0.29), Vector3(0.09, 0.29, 0.88)]:
+						part(p, Vector3(s, 1.58, -1), size, trim if trim != "" else red)
+				else:
+					for i in 4:
+						part(p, Vector3(s, 1.15 + i * 0.2, -1), Vector3(0.04, 0.15, 1.48), gray)
+			if t == "fire_truck":
+				for s in [-1, 1]:
+					part(p, Vector3(s * 0.52, 2.42, 0), Vector3(0.13, 0.16, 4.55), accent_white)
+				for i in 10:
+					part(p, Vector3(0, 2.43, -2 + i * 0.45), Vector3(1, 0.1, 0.1), accent_white)
+		"tow_truck", "crane":
+			var a = Vector3(0, 1, -0.36)
+			var b = Vector3(0, 3.25, -2.7) if work else Vector3(0, 2.36, -2.34)
+			rod(p, a, b, 0.33, accent_sun)
+			rod(p, Vector3(0, 1, -1.7), a.lerp(b, 0.6), 0.15, ink)
+			rod(p, b, Vector3(0, 1.34, b.z), 0.08, ink)
+			part(p, Vector3(0, 1.25, b.z), Vector3(0.42, 0.42, 0.42), red, 1)
+			if work:
+				part(p, Vector3(0, 1.31, -0.79), Vector3(1.85, 0.68, 1.63), ink)
+				for i in 4:
+					part(p, Vector3(0, 1.32, -0.22 - i * 0.38), Vector3(1.89, 0.53, 0.18), accent_sun).rotation.x = 0.4
+		"excavator":
+			part(p, Vector3(0, 1.34, -1), Vector3(1.8, 0.76, 1.72), c)
+			rod(p, Vector3(0.8, 1, 1), Vector3(0.8, 3.05, 2.28), 0.32, accent_sun)
+			rod(p, Vector3(0.8, 3.05, 2.28), Vector3(0.8, 1.18, 3.1), 0.31, accent_sun)
+			part(p, Vector3(0.8, 1, 3.05), Vector3(1.28, 0.8, 0.84), ink).rotation.x = 0.45
+		"dump_truck":
+			for s in [-1, 1]:
+				part(p, Vector3(s * 0.96, 1.62, -1.18), Vector3(0.18, 1.24, 2.36), accent_sun)
+				for i in 4:
+					part(p, Vector3(s * 1.07, 1.62, -0.3 - i * 0.54), Vector3(0.1, 1, 0.11), "e17b15")
+			part(p, Vector3(0, 1.56, -2.28), Vector3(2, 1.23, 0.17), accent_sun)
+			part(p, Vector3(0, 1.7, -1.1), Vector3(1.95, 1.55, 2.26), "ab663d", 1)
+		"bulldozer":
+			part(p, Vector3(0, 1.25, -1), Vector3(1.81, 0.72, 1.7), c)
+			part(p, Vector3(0, 0.71, 2.38), Vector3(2.94, 1.26, 0.36), accent_sun).rotation.x = -0.18
+			part(p, Vector3(0, 0.19, 2.56), Vector3(2.95, 0.23, 0.23), gray)
+
+func _build_helicopter(p, t: String, skin: Dictionary = {}) -> void:
+	var defaults := {
+		"helicopter": ["00b6ab",white],
+		"fire_helicopter":     [red, sun],
+		"police_helicopter":   [blue, white],
+		"medevac_helicopter":  [white, red],
+		"sar_helicopter":      ["ff6a1a", white],
+		"skycrane_helicopter": [sun, ink],
+	}
+	var body_c: String = skin.get("body", defaults[t][0])
+	var trim_c: String = skin.get("trim", defaults[t][1])
+	var skid_c: String = skin.get("wheels", gray)
+	var is_skycrane := (t == "skycrane_helicopter")
+
+	# Fuselage (Skycrane has a slim open-frame spine; others have a chunky rescue cabin)
+	if is_skycrane:
+		part(p, Vector3(0, 1.55, 1.05), Vector3(1.5, 1.15, 1.45), body_c) # Front cockpit
+		part(p, Vector3(0, 1.65, 1.75), Vector3(1.35, 0.75, 0.2), glass)
+		part(p, Vector3(0, 1.95, -0.55), Vector3(0.65, 0.45, 3.6), trim_c) # Open heavy spine
+	else:
+		part(p, Vector3(0, 1.35, 0.1), Vector3(1.75, 1.35, 2.75), body_c, 1)
+		part(p, Vector3(0, 1.48, 0.95), Vector3(1.52, 0.92, 1.25), glass, 1)
+		part(p, Vector3(0, 1.25, 0.05), Vector3(1.82, 0.24, 2.15), trim_c)
+
+	# Tail boom & vertical fin
+	part(p, Vector3(0, 1.55, -2.05), Vector3(0.42, 0.42, 2.2), body_c)
+	part(p, Vector3(0, 1.95, -2.95), Vector3(0.18, 0.95, 0.65), trim_c)
+
+	# Landing skids (extra tall on Skycrane for carrying big loads)
+	var skid_x := 1.05 if is_skycrane else 0.82
+	for s in [-1, 1]:
+		part(p, Vector3(s * skid_x, 0.25, 0.1), Vector3(0.16, 0.14, 2.95), skid_c)
+		rod(p, Vector3(s * 0.55, 1.05, 0.8), Vector3(s * skid_x, 0.28, 0.8), 0.11, ink)
+		rod(p, Vector3(s * 0.55, 1.05, -0.6), Vector3(s * skid_x, 0.28, -0.6), 0.11, ink)
+
+	# Unique realistic attachment per helicopter
+	match t:
+		"fire_helicopter":
+			# Hanging orange Bambi water bucket under belly
+			rod(p, Vector3(0, 0.75, 0.1), Vector3(0, -0.45, 0.1), 0.07, ink)
+			part(p, Vector3(0, -0.65, 0.1), Vector3(0.95, 0.75, 0.95), "ff6a1a", 2)
+			part(p, Vector3(0, -0.32, 0.1), Vector3(0.85, 0.12, 0.85), glass, 2)
+		"police_helicopter":
+			# Bright nose searchlight + red/blue side flashers
+			part(p, Vector3(0, 0.88, 1.48), Vector3(0.42, 0.42, 0.42), ink, 1)
+			part(p, Vector3(0, 0.88, 1.66), Vector3(0.32, 0.32, 0.12), "fff59a", 2)
+			part(p, Vector3(-0.78, 1.82, 0.2), Vector3(0.28, 0.22, 0.38), blue)
+			part(p, Vector3(0.78, 1.82, 0.2), Vector3(0.28, 0.22, 0.38), red)
+		"medevac_helicopter":
+			# Red medical cross on both cabin sides
+			for s in [-1, 1]:
+				part(p, Vector3(s * 0.90, 1.38, -0.15), Vector3(0.08, 0.68, 0.22), red)
+				part(p, Vector3(s * 0.90, 1.38, -0.15), Vector3(0.08, 0.22, 0.68), red)
+		"sar_helicopter","helicopter":
+			# Side rescue hoist boom + dangling rescue basket
+			rod(p, Vector3(0.82, 1.68, 0.2), Vector3(1.25, 1.68, 0.2), 0.12, gray)
+			rod(p, Vector3(1.25, 1.68, 0.2), Vector3(1.25, 0.55, 0.2), 0.06, ink)
+			part(p, Vector3(1.25, 0.42, 0.2), Vector3(0.65, 0.32, 0.85), sun)
+		"skycrane_helicopter":
+			# Heavy-lift belly cable & red crane hook
+			rod(p, Vector3(0, 1.75, -0.25), Vector3(0, 0.35, -0.25), 0.10, ink)
+			part(p, Vector3(0, 0.25, -0.25), Vector3(0.48, 0.48, 0.48), red, 1)
+
+	# Spinning Main Rotor & Tail Rotor
+	var rotor_span := 5.4 if is_skycrane else 4.6
+	part(p, Vector3(0, 2.28, 0.1), Vector3(0.24, 0.55, 0.24), ink, 2)
+	var main_rotor := Node3D.new()
+	main_rotor.name = "MainRotor"
+	main_rotor.position = Vector3(0, 2.55, 0.1)
+	p.add_child(main_rotor)
+	part(main_rotor, Vector3.ZERO, Vector3(rotor_span, 0.08, 0.32), ink)
+	part(main_rotor, Vector3.ZERO, Vector3(0.32, 0.08, rotor_span), ink)
+	part(main_rotor, Vector3.ZERO, Vector3(0.48, 0.18, 0.48), trim_c, 2)
+
+	var tail_rotor := Node3D.new()
+	tail_rotor.name = "TailRotor"
+	tail_rotor.position = Vector3(0.22, 1.95, -3.0)
+	p.add_child(tail_rotor)
+	part(tail_rotor, Vector3.ZERO, Vector3(0.08, 1.05, 0.18), trim_c)
+
+func decorate(p,t):
+	var i=int(GameManager.item(t).topper)
+	if i<=0 or not GameManager.unlocked(GameManager.toppers[i]):return
+	var icon=GameManager.toppers[i].icon
+	var n=Sprite3D.new()
+	n.name="Topper"
+	n.texture=load("res://art/"+str(icon.unicode_at(0))+".svg")
+	n.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	n.pixel_size=0.0067
+	n.no_depth_test=true
+	n.render_priority=5
+	p.add_child(n)
+	n.position=Vector3(0,3.18,0.5) if t.ends_with("helicopter") else Vector3(0,2.84 if t!="police_car" else 2.38,0.72)
+func animate(p,dt):
+	if p.has_node("MainRotor"):
+		p.get_node("MainRotor").rotation.y+=dt*17
+		p.get_node("TailRotor").rotation.x+=dt*22
+	if p.has_node("Topper"):
+		p.get_node("Topper").offset.y=sin(Time.get_ticks_msec()*0.004)*10

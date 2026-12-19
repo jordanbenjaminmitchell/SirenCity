@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "name": "None (Classic)",
+    "icon": "🚫",
+    "stars": 0
+  },
+  {
+    "id": 2,
+    "name": "Firefighter Helmet",
+    "icon": "⛑",
+    "stars": 0
+  },
+  {
+    "id": 3,
+    "name": "Safety Cone",
+    "icon": "🚧",
+    "stars": 1
+  },
+  {
+    "id": 4,
+    "name": "Giant Gold Star",
+    "icon": "⭐",
+    "stars": 2
+  },
+  {
+    "id": 5,
+    "name": "Hard Hat",
+    "icon": "🪖",
+    "stars": 3
+  },
+  {
+    "id": 6,
+    "name": "Police Hat",
+    "icon": "👮",
+    "stars": 4
+  },
+  {
+    "id": 7,
+    "name": "Mini Lighthouse",
+    "icon": "🚨",
+    "stars": 5
+  },
+  {
+    "id": 8,
+    "name": "Traffic Light",
+    "icon": "🚦",
+    "stars": 6
+  },
+  {
+    "id": 9,
+    "name": "Megaphone",
+    "icon": "📢",
+    "stars": 7
+  },
+  {
+    "id": 10,
+    "name": "Rescue Trophy",
+    "icon": "🏆",
+    "stars": 8
+  },
+  {
+    "id": 11,
+    "name": "Rubber Duck",
+    "icon": "🦆",
+    "stars": 9
+  },
+  {
+    "id": 12,
+    "name": "Friendly T-Rex",
+    "icon": "🦖",
+    "stars": 10
+  },
+  {
+    "id": 13,
+    "name": "Tabby Kitty",
+    "icon": "🐱",
+    "stars": 11
+  },
+  {
+    "id": 14,
+    "name": "Golden Puppy",
+    "icon": "🐶",
+    "stars": 12
+  },
+  {
+    "id": 15,
+    "name": "Fluffy Sheep",
+    "icon": "🐑",
+    "stars": 13
+  },
+  {
+    "id": 16,
+    "name": "Box Turtle",
+    "icon": "🐢",
+    "stars": 14
+  },
+  {
+    "id": 17,
+    "name": "Zoo Elephant",
+    "icon": "🐘",
+    "stars": 15
+  },
+  {
+    "id": 18,
+    "name": "Green Parrot",
+    "icon": "🦜",
+    "stars": 16
+  },
+  {
+    "id": 19,
+    "name": "Teddy Bear",
+    "icon": "🧸",
+    "stars": 17
+  },
+  {
+    "id": 20,
+    "name": "Bumblebee",
+    "icon": "🐝",
+    "stars": 18
+  },
+  {
+    "id": 21,
+    "name": "Giant Pizza Slice",
+    "icon": "🍕",
+    "stars": 19
+  },
+  {
+    "id": 22,
+    "name": "Ice Cream Cone",
+    "icon": "🍦",
+    "stars": 20
+  },
+  {
+    "id": 23,
+    "name": "Birthday Cake",
+    "icon": "🎂",
+    "stars": 21
+  },
+  {
+    "id": 24,
+    "name": "Pink Donut",
+    "icon": "🍩",
+    "stars": 22
+  },
+  {
+    "id": 25,
+    "name": "Popcorn Bucket",
+    "icon": "🍿",
+    "stars": 23
+  },
+  {
+    "id": 26,
+    "name": "Blue Snow Cone",
+    "icon": "🍧",
+    "stars": 24
+  },
+  {
+    "id": 27,
+    "name": "Giant Hamburger",
+    "icon": "🍔",
+    "stars": 25
+  },
+  {
+    "id": 28,
+    "name": "Watermelon Slice",
+    "icon": "🍉",
+    "stars": 26
+  },
+  {
+    "id": 29,
+    "name": "Swirl Lollipop",
+    "icon": "🍭",
+    "stars": 27
+  },
+  {
+    "id": 30,
+    "name": "Golden Pretzel",
+    "icon": "🥨",
+    "stars": 28
+  },
+  {
+    "id": 31,
+    "name": "Rocket Ship",
+    "icon": "🚀",
+    "stars": 29
+  },
+  {
+    "id": 32,
+    "name": "Rainbow Arch",
+    "icon": "🌈",
+    "stars": 30
+  },
+  {
+    "id": 33,
+    "name": "Smiling Sun",
+    "icon": "☀",
+    "stars": 31
+  },
+  {
+    "id": 34,
+    "name": "Crescent Moon",
+    "icon": "🌙",
+    "stars": 32
+  },
+  {
+    "id": 35,
+    "name": "Ringed Planet",
+    "icon": "🪐",
+    "stars": 33
+  },
+  {
+    "id": 36,
+    "name": "Mini UFO",
+    "icon": "🛸",
+    "stars": 34
+  },
+  {
+    "id": 37,
+    "name": "Fluffy Cloud",
+    "icon": "☁",
+    "stars": 35
+  },
+  {
+    "id": 38,
+    "name": "Wizard Hat",
+    "icon": "🧙",
+    "stars": 36
+  },
+  {
+    "id": 39,
+    "name": "Royal Crown",
+    "icon": "👑",
+    "stars": 37
+  },
+  {
+    "id": 40,
+    "name": "Snowflake",
+    "icon": "❄",
+    "stars": 38
+  },
+  {
+    "id": 41,
+    "name": "Propeller Beanie",
+    "icon": "🧢",
+    "stars": 39
+  },
+  {
+    "id": 42,
+    "name": "Party Hat",
+    "icon": "🎉",
+    "stars": 40
+  },
+  {
+    "id": 43,
+    "name": "Dino Balloon",
+    "icon": "🎈",
+    "stars": 41
+  },
+  {
+    "id": 44,
+    "name": "Pinwheel",
+    "icon": "🌀",
+    "stars": 42
+  },
+  {
+    "id": 45,
+    "name": "Giant Bow",
+    "icon": "🎀",
+    "stars": 43
+  },
+  {
+    "id": 46,
+    "name": "Soccer Ball",
+    "icon": "⚽",
+    "stars": 44
+  },
+  {
+    "id": 47,
+    "name": "Toy Sailboat",
+    "icon": "⛵",
+    "stars": 45
+  },
+  {
+    "id": 48,
+    "name": "Mini Treehouse",
+    "icon": "🌳",
+    "stars": 46
+  },
+  {
+    "id": 49,
+    "name": "Pirate Flag",
+    "icon": "🏴",
+    "stars": 47
+  },
+  {
+    "id": 50,
+    "name": "Golden Castle",
+    "icon": "🏰",
+    "stars": 50
+  }
+]

@@ -1,0 +1,144 @@
+{
+  "horns": [
+    {
+      "id": 1,
+      "file": "01_classic_honk.wav",
+      "name": "Classic Honk",
+      "icon": "📣",
+      "stars": 0
+    },
+    {
+      "id": 2,
+      "file": "02_big_air_horn.wav",
+      "name": "Big Air Horn",
+      "icon": "🚒",
+      "stars": 0
+    },
+    {
+      "id": 3,
+      "file": "03_awooga.wav",
+      "name": "Awooga Klaxon",
+      "icon": "📯",
+      "stars": 1
+    },
+    {
+      "id": 4,
+      "file": "04_la_cucaracha.wav",
+      "name": "Musical Horn",
+      "icon": "🎶",
+      "stars": 2
+    },
+    {
+      "id": 5,
+      "file": "05_duck_quack.wav",
+      "name": "Duck Quack",
+      "icon": "🦆",
+      "stars": 3
+    },
+    {
+      "id": 6,
+      "file": "06_train_whistle.wav",
+      "name": "Train Whistle",
+      "icon": "🚂",
+      "stars": 4
+    },
+    {
+      "id": 7,
+      "file": "07_party_kazoo.wav",
+      "name": "Party Kazoo",
+      "icon": "🥳",
+      "stars": 5
+    },
+    {
+      "id": 8,
+      "file": "08_boing_spring.wav",
+      "name": "Bouncy Boing",
+      "icon": "🦘",
+      "stars": 6
+    },
+    {
+      "id": 9,
+      "file": "09_bike_bell.wav",
+      "name": "Bike Bell",
+      "icon": "🔔",
+      "stars": 7
+    },
+    {
+      "id": 10,
+      "file": "10_foghorn.wav",
+      "name": "Boat Foghorn",
+      "icon": "🚢",
+      "stars": 8
+    },
+    {
+      "id": 11,
+      "file": "11_ice_cream_jingle.wav",
+      "name": "Ice Cream Chime",
+      "icon": "🍦",
+      "stars": 9
+    },
+    {
+      "id": 12,
+      "file": "12_cow_moo.wav",
+      "name": "Farm Cow Moo",
+      "icon": "🐮",
+      "stars": 10
+    },
+    {
+      "id": 13,
+      "file": "13_dino_roar.wav",
+      "name": "Toy Dino Roar",
+      "icon": "🦖",
+      "stars": 12
+    },
+    {
+      "id": 14,
+      "file": "14_laser_zap.wav",
+      "name": "Space Laser",
+      "icon": "🚀",
+      "stars": 14
+    },
+    {
+      "id": 15,
+      "file": "15_slide_whistle_up.wav",
+      "name": "Slide Whistle",
+      "icon": "🎢",
+      "stars": 16
+    },
+    {
+      "id": 16,
+      "file": "16_tuba_oompah.wav",
+      "name": "Silly Tuba",
+      "icon": "🎺",
+      "stars": 18
+    },
+    {
+      "id": 17,
+      "file": "17_cat_meow.wav",
+      "name": "Happy Kitty",
+      "icon": "🐱",
+      "stars": 20
+    },
+    {
+      "id": 18,
+      "file": "18_magic_sparkle.wav",
+      "name": "Magic Sparkle",
+      "icon": "✨",
+      "stars": 22
+    },
+    {
+      "id": 19,
+      "file": "19_robot_beep.wav",
+      "name": "Robot Beep-Boop",
+      "icon": "🤖",
+      "stars": 25
+    },
+    {
+      "id": 20,
+      "file": "20_trumpet_charge.wav",
+      "name": "Hero Fanfare",
+      "icon": "🏆",
+      "stars": 30
+    }
+  ]
+}

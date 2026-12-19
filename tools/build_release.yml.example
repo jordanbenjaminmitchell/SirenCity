@@ -1,0 +1,42 @@
+name: Build Windows EXE & Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Export Godot 4 Windows EXE & Android APK
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          include-templates: true
+
+      - name: Pre-heat Godot Import Cache
+        run: godot --headless --editor --quit || true
+
+      - name: Export Windows EXE
+        run: |
+          mkdir -p builds/windows
+          godot --headless --export-release "Windows Desktop" builds/windows/RescueCity.exe
+
+      - name: Export Android APK (Debug/Sideload)
+        run: |
+          mkdir -p builds/android
+          godot --headless --export-debug "Android" builds/android/RescueCity.apk
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RescueCity-Builds
+          path: builds/
