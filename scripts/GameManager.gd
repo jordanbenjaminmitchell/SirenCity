@@ -87,7 +87,7 @@ func load_profile():
 func read_save():
 	kid=custom_name if slot=="Custom" else slot
 	var path="user://save_"+slot.to_lower()+".json"
-	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"system":slot=="Custom"}
+	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"system":slot=="Custom","haptics":true,"minimap":true,"coop":false}
 	if FileAccess.file_exists(path):
 		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary:profile.merge(data,true)
@@ -123,7 +123,8 @@ func set_custom(value:String):
 	choose("Custom")
 	return true
 func item(t):
-	if not profile.items.has(t):profile.items[t]={"looks":[],"active":-1,"horn":-1,"topper":0}
+	if not profile.items.has(t):profile.items[t]={"looks":[],"active":-1,"horn":-1,"topper":0,"decal":0}
+	if not profile.items[t].has("decal"):profile.items[t]["decal"]=0
 	return profile.items[t]
 func skin(t):
 	var x=item(t)
@@ -137,3 +138,37 @@ func save_look(t,look):
 		if x.looks.size()>6:x.looks.pop_front()
 	x.active=x.looks.find(look)
 	save_profile()
+
+const DECALS := [
+	{"id": 0, "name": "No Sticker", "icon": "❌", "stars": 0},
+	{"id": 1, "name": "Gold Star", "icon": "⭐", "stars": 0},
+	{"id": 2, "name": "Lightning", "icon": "⚡", "stars": 0},
+	{"id": 3, "name": "Red Heart", "icon": "❤", "stars": 0},
+	{"id": 4, "name": "Flame", "icon": "🔥", "stars": 1},
+	{"id": 5, "name": "Rainbow", "icon": "🌈", "stars": 2},
+	{"id": 6, "name": "Dino", "icon": "🦖", "stars": 3},
+	{"id": 7, "name": "Rocket", "icon": "🚀", "stars": 4},
+	{"id": 8, "name": "Puppy", "icon": "🐶", "stars": 5},
+	{"id": 9, "name": "Kitty", "icon": "🐱", "stars": 6},
+	{"id": 10, "name": "Trophy", "icon": "🏆", "stars": 8},
+	{"id": 11, "name": "Sparkle", "icon": "✨", "stars": 10},
+]
+
+func pick_scenario_by_id(sid: int) -> Dictionary:
+	for s in all_scenarios:
+		if int(s.get("id", -1)) == sid:
+			current_scenario = s
+			scenario_loaded.emit(current_scenario)
+			return current_scenario
+	return pick_next_scenario()
+
+func get_mode_scenarios(m_name: String) -> Array:
+	var list: Array = []
+	for s in all_scenarios:
+		if s.get("mode", "emergency") == m_name:
+			list.append(s)
+	return list
+
+func haptic(ms: int = 25) -> void:
+	if profile.get("haptics", true) and (OS.has_feature("mobile") or OS.get_name() in ["Android", "iOS"]):
+		Input.vibrate_handheld(ms)

@@ -60,7 +60,16 @@ func next_signal():
 	signal_mode=(signal_mode+1)%3
 	if siren_active:start_signal()
 	else:toggle_siren()
+var bank_rate=0.0
+var bank=0.0
+var pitch_rate=0.0
+var pitch=0.0
+var lift=0.0
+var spring=0.0
+var distance=0.0
+var wheel_marks=[]
 var bump=0.0
+var engine_base_pitch=1.0
 var kick=Vector3.ZERO
 var jumping=0.0
 var flight=false
@@ -93,6 +102,17 @@ func configure_vehicle(v_type: String) -> void:
 	add_child(model)
 	toys.truck(model,v_type,GameManager.skin(v_type))
 	toys.decorate(model,v_type)
+	bank=0
+	bank_rate=0
+	pitch=0
+	pitch_rate=0
+	spring=0
+	lift=0
+	wheel_marks.clear()
+	for node in model.get_children():
+		if node.has_meta("hub"):
+			var cap=toys.part(node,Vector3(.455*signf(node.position.x),.14,0),Vector3(.13,.15,.51),"344561")
+			wheel_marks.append(node)
 	jumping=0
 	flight=v_type.ends_with("helicopter")
 	collision_mask=0 if flight else 1
@@ -108,6 +128,10 @@ func configure_vehicle(v_type: String) -> void:
 		stream.loop_end=stream.get_length()*stream.mix_rate
 		rotor.stream=stream
 	max_speed=13.0 if GameManager.slot=="Liam" else 10.5
+	if flight:engine_base_pitch=0.72
+	elif v_type in ["bulldozer","excavator","dump_truck","crane"]:engine_base_pitch=0.78
+	elif v_type in ["police_car","ambulance"]:engine_base_pitch=1.08
+	else:engine_base_pitch=0.92
 
 func _build_toy_vehicle_mesh() -> void:
 	var col := CollisionShape3D.new()
@@ -164,6 +188,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func toggle_siren() -> void:
 	siren_active = not siren_active
+	MusicManager.set_duck("siren", siren_active)
+	GameManager.haptic(18)
 	if siren_active:
 		if flight:rotor.play()
 		else:start_signal()
@@ -175,6 +201,7 @@ func toggle_siren() -> void:
 		light_right.visible = false
 
 func play_horn() -> void:
+	GameManager.haptic(22)
 	var i=int(GameManager.item(vehicle_type).horn)
 	if i>=0 and i<GameManager.horns.size() and GameManager.unlocked(GameManager.horns[i]):
 		sound(GameManager.horns[i].file)
@@ -187,6 +214,8 @@ func sound(file):
 
 func _physics_process(delta: float) -> void:
 	var move_dir := Vector3.ZERO
+	var old_speed=velocity.length()
+	var power=1.0
 	var key_input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		steering=false
@@ -200,17 +229,19 @@ func _physics_process(delta: float) -> void:
 		var target_pos := _get_mouse_ground_position()
 		var to_target := target_pos - global_position
 		to_target.y = 0.0
-		if to_target.length() > 1.4:
-			move_dir = to_target.normalized()
+		if to_target.length()>.8:
+			power=smoothstep(.8,4.8,to_target.length())
+			move_dir=to_target.normalized()
 
 	if move_dir != Vector3.ZERO:
-		velocity.x = move_toward(velocity.x, move_dir.x * max_speed, acceleration * delta)
-		velocity.z = move_toward(velocity.z, move_dir.z * max_speed, acceleration * delta)
-		var target_angle := atan2(move_dir.x, move_dir.z)
-		rotation.y = lerp_angle(rotation.y, target_angle, turn_speed * delta)
+		var desired=move_dir*max_speed*power
+		var response=4.4 if flight else 7.6
+		velocity=velocity.lerp(desired,1-exp(-response*delta))
+		var target_angle=atan2(move_dir.x,move_dir.z)
+		rotation.y=lerp_angle(rotation.y,target_angle,1-exp(-turn_speed*delta))
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
-		velocity.z = move_toward(velocity.z, 0.0, friction * delta)
+		velocity=velocity.lerp(Vector3.ZERO,1-exp(-delta*(5.0 if flight else 10.8)))
+		if velocity.length()<.08:velocity=Vector3.ZERO
 
 	var incoming=velocity
 	bump=maxf(0,bump-delta)
@@ -222,9 +253,12 @@ func _physics_process(delta: float) -> void:
 			normal.y=0
 			normal=normal.normalized()
 			var strength=-incoming.dot(normal)
-			if strength>2.1 and bump<=0.04:
+			if strength>3.15 and bump<=0.01:
 				kick=normal*minf(7.5,0.61*strength+1.6)
 				bump=.34
+				spring=minf(6.0,strength*.56)
+				pitch_rate=-1.45
+				GameManager.haptic(30)
 				if not horn.playing:
 					horn.stream=load("res://audio/pop.wav")
 					horn.play()
@@ -232,16 +266,29 @@ func _physics_process(delta: float) -> void:
 	if kick.length()>0:velocity=velocity.slide(kick.normalized())
 	position=position.clamp(Vector3(-41,0,-41),Vector3(41,0,41))
 	toys.animate(model,delta)
+	var spd=velocity.length()
+	distance+=spd*delta
+	for hub in wheel_marks:hub.rotation.x=distance/.48
+	var target_bank=clampf(-transform.basis.x.dot(velocity)*(.033 if flight else .021),-.22,.22)
+	bank_rate+=((target_bank-bank)*128-16*bank_rate)*delta
+	bank+=bank_rate*delta
+	model.rotation.z=bank
+	var wanted_pitch=spd/max_speed*.21 if flight else clampf((spd-old_speed)*.14,-.11,.09)
+	pitch_rate+=((wanted_pitch-pitch)*145-17*pitch_rate)*delta
+	pitch+=pitch_rate*delta
 	if flight:
-		model.position.y=5.8+0.16*sin(Time.get_ticks_msec()*0.004)
-		model.rotation.x=velocity.length()/max_speed*0.18
-		model.rotation.z=lerpf(model.rotation.z,clampf(-transform.basis.x.dot(velocity)*0.04,-0.25,0.25),minf(1,delta*6))
+		model.position.y=5.8+.19*sin(Time.get_ticks_msec()*.0032)
+		model.rotation.x=pitch
 	else:
+		var before=jumping
 		jumping=maxf(0,jumping-delta)
-		model.position.y=sin(jumping*PI)*3.2+sin(bump/.34*PI)*.48
-		model.rotation.x=-sin(jumping*TAU)*0.27+sin(bump/.34*TAU)*.13
+		if before>0 and jumping==0:spring=-2.1
+		spring+=(-132*lift-11*spring)*delta
+		lift+=spring*delta
+		model.position.y=12*jumping*(1-jumping)+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)
+		model.rotation.x=pitch-sin(jumping*TAU)*.19
 	_animate_siren_lights(delta)
-	audio_player.pitch_scale=1.0+velocity.length()*.067
+	audio_player.pitch_scale=lerpf(audio_player.pitch_scale,engine_base_pitch+velocity.length()*.062,1-exp(-delta*7))
 
 func _get_mouse_ground_position() -> Vector3:
 	var cam := get_viewport().get_camera_3d()

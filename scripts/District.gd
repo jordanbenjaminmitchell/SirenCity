@@ -3,6 +3,8 @@ var toys=preload("res://scripts/Toys.gd").new()
 var blocks=[]
 var batches={}
 var geometry={}
+var window_batches=[]
+var night_window_mat:StandardMaterial3D
 var traffic=[]
 var citizens=[]
 var train_body
@@ -63,6 +65,18 @@ func house(x,z,i):
 			piece(p+Vector3((j-3)*.44,2.87,side*3.52),Vector3(.44,.29,.92),cream if j%2==0 else "ff5652")
 		if i==9:
 			for j in 5:piece(p+Vector3((j-2)*.45,1.32,side*3.38),Vector3(.1,2.4,.1),"b0c7d8")
+	for side in [-1,1]:
+		for dx in [-2.55,2.55]:
+			window_batches.append(Transform3D(Basis.from_scale(Vector3(1.36,1.46,0.12)),p+Vector3(dx,2.1,side*3.36)))
+	if i==0:
+		piece(p+Vector3(2.2,h+1.35,-1.2),Vector3(1.4,2.1,1.4),"ef4444")
+		piece(p+Vector3(2.2,h+2.55,-1.2),Vector3(0.75,0.55,0.75),"ffd440",2)
+	elif i==2:
+		piece(p+Vector3(0,h+0.55,0),Vector3(4.6,0.14,4.6),"ffffff",2)
+		piece(p+Vector3(0,h+0.64,0),Vector3(3.9,0.12,3.9),"3b5377",2)
+		piece(p+Vector3(-0.7,h+0.72,0),Vector3(0.32,0.08,1.8),"ffffff")
+		piece(p+Vector3(0.7,h+0.72,0),Vector3(0.32,0.08,1.8),"ffffff")
+		piece(p+Vector3(0,h+0.72,0),Vector3(1.4,0.08,0.32),"ffffff")
 	var sign=Label3D.new()
 	add_child(sign)
 	sign.text=["FIRE","CAFÉ","CLINIC","BANK","SHOP","BAKERY","SCHOOL","GARAGE","CITY","JAIL"][i%10]
@@ -144,6 +158,29 @@ func build(g):
 		node.multimesh=mm
 		add_child(node)
 	batches.clear()
+	if not window_batches.is_empty():
+		var w_node=MultiMeshInstance3D.new()
+		var w_mm=MultiMesh.new()
+		w_mm.transform_format=MultiMesh.TRANSFORM_3D
+		var w_mesh=BoxMesh.new()
+		night_window_mat=StandardMaterial3D.new()
+		night_window_mat.albedo_color=Color("ffe894")
+		night_window_mat.emission_enabled=true
+		night_window_mat.emission=Color("ffd866")
+		night_window_mat.emission_energy_multiplier=1.6
+		w_mesh.material=night_window_mat
+		w_mm.mesh=w_mesh
+		w_mm.instance_count=window_batches.size()
+		for j in w_mm.instance_count:
+			w_mm.set_instance_transform(j,window_batches[j])
+		w_node.multimesh=w_mm
+		w_node.name="NightWindows"
+		w_node.visible=false
+		add_child(w_node)
+		window_batches.clear()
+func set_night(on:bool):
+	if has_node("NightWindows"):
+		get_node("NightWindows").visible=on
 
 var grid=AStarGrid2D.new()
 var old_from=Vector2i(99,99)
@@ -190,14 +227,20 @@ func traffic_init():
 		var dir=1 if i==0 else -1
 		body.position=Vector3(-dir*30,0,dir*1.95)
 		body.rotation.y=dir*PI/2
-		traffic.append([body,dir])
+		traffic.append([body,dir,4.0])
 func traffic_tick(dt,player):
 	for a in traffic:
 		var car=a[0]
 		var dir=a[1]
+		var base_z=dir*1.95
+		var yielding=player.siren_active and not player.flight and player.position.distance_to(car.position)<14.0
+		var target_z=base_z+(dir*1.15 if yielding else 0.0)
+		car.move_and_collide(Vector3(0,0,(target_z-car.position.z)*minf(1.0,dt*4.5)))
+		a[2]=move_toward(a[2],0.0 if yielding else 4.0,dt*(10 if yielding else 3))
 		var advance=(player.position.x-car.position.x)*dir
 		if not player.flight and abs(player.position.z-car.position.z)<3.35 and advance>=-1 and advance<6:continue
 		if car.position.x*dir>39:
 			if player.position.distance_to(Vector3(-dir*39,0,car.position.z))<7:continue
 			car.position.x=-dir*39
-		car.move_and_collide(Vector3(dir*dt*4,0,0))
+			car.reset_physics_interpolation()
+		car.move_and_collide(Vector3(dir*dt*a[2],0,0))

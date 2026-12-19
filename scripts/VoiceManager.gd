@@ -25,6 +25,7 @@ func _ready():
 	add_child(player)
 	add_child(beep)
 	player.bus="Voice"
+	player.finished.connect(func(): MusicManager.set_duck("voice", false))
 	var chirp=AudioStreamWAV.new()
 	chirp.mix_rate=22050
 	chirp.format=AudioStreamWAV.FORMAT_16_BITS
@@ -42,6 +43,7 @@ func stop():
 	beep.stop()
 	pending=""
 	set_process(false)
+	MusicManager.set_duck("voice", false)
 	if voice!="":DisplayServer.tts_stop()
 func named(template:String):
 	speak(template.replace("{kid}",GameManager.kid),template.replace("{kid}","Captain" if GameManager.slot=="Custom" else GameManager.kid))
@@ -49,6 +51,7 @@ func speak(words:String,fallback:String=""):
 	stop()
 	if muted:return
 	var current=serial
+	MusicManager.set_duck("voice", true)
 	if words.begins_with("Calling ") or words.begins_with("Roll out"):
 		beep.play()
 		await get_tree().create_timer(0.19).timeout
@@ -67,11 +70,17 @@ func _process(dt):
 			elif wait_time<1.2:return
 		if voice!="":
 			DisplayServer.tts_speak(pending,voice,100,1.0,0.96)
+			var cur=serial
+			get_tree().create_timer(clampf(pending.length()*0.065,1.5,6.0)).timeout.connect(func():
+				if serial==cur:MusicManager.set_duck("voice", false)
+			)
 			set_process(false)
 			return
 	var path="res://voice/"+offline.md5_text()+".mp3"
 	if ResourceLoader.exists(path):
 		player.stream=load(path)
 		player.play()
-	else:push_warning("Missing voice: "+pending)
+	else:
+		MusicManager.set_duck("voice", false)
+		push_warning("Missing voice: "+pending)
 	set_process(false)

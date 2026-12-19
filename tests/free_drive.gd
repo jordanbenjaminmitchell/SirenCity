@@ -1,0 +1,55 @@
+extends SceneTree
+func _initialize():go.call_deferred()
+func go():
+	change_scene_to_file("res://scenes/Main.tscn")
+	await scene_changed
+	var g=current_scene
+	var m=root.get_node("MusicManager")
+	var v=root.get_node("VoiceManager")
+	g.gm.profile.coop=true
+	g.garage(2)
+	g.pick("fire_truck")
+	for i in 8:
+		m.play_track(i)
+		assert(m.player.playing and m.player.stream.loop_end>0)
+	g.car.toggle_siren()
+	assert(m.duck_sources.has("siren"))
+	g.car.toggle_siren()
+	assert(not m.duck_sources.has("siren"))
+	g.mute_voice()
+	assert(v.muted)
+	g.toggle_music()
+	assert(not m.player.playing and not m.enabled)
+	g.toggle_music()
+	g.car.steering=true
+	var touch=InputEventScreenTouch.new()
+	touch.index=1
+	touch.position=Vector2(93,605)
+	touch.pressed=true
+	g._input(touch)
+	assert(g.car.siren_active and g.car.steering)
+	g.car.position=g.ball_pos-Vector3.UP*1.1
+	g.drive_tick(.05)
+	assert(g.ball_vel.length()>0)
+	for t in g.gm.VEHICLE_CATALOG:
+		if t=="police_car":continue
+		g.open_swap()
+		g.swap_to(t)
+		g.drive_tick(1.6)
+		g.car.position=g.target
+		g.drive_tick(.1)
+		assert(g.event_button.visible)
+		g.do_event()
+		g.drive_tick(.4)
+		assert(not g.active)
+		g.drive_tick(9.7)
+		assert(g.active)
+		await process_frame
+	g.settings()
+	g.toggle_setting("eco")
+	assert(Engine.max_fps==30)
+	print("All tracks, ducking, mute, co-op, ball, 13 jobs, swap, power passed")
+	g.clear()
+	m.player.stop()
+	await create_timer(.6).timeout
+	quit()

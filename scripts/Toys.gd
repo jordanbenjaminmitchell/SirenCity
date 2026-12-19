@@ -40,7 +40,7 @@ func wheel(p, x, z, r, rim_color = gray):
 	for s in [-1, 1]:
 		var n = part(p, Vector3(s * x, r, z), Vector3(r * 2, 0.35, r * 2), ink, 2)
 		n.rotation.z = PI / 2
-		part(p, Vector3(s * (x + 0.18), r, z), Vector3(r, r, r), rim_color, 1)
+		part(p, Vector3(s * (x + 0.18), r, z), Vector3(r, r, r), rim_color, 1).set_meta("hub",true)
 
 
 func truck(p,t,skin: Dictionary = {}):
@@ -248,6 +248,36 @@ func _build_helicopter(p, t: String, skin: Dictionary = {}) -> void:
 	part(tail_rotor, Vector3.ZERO, Vector3(0.08, 1.05, 0.18), trim_c)
 
 func decorate(p,t):
+	var drv=Sprite3D.new()
+	drv.name="Driver"
+	var drv_emoji="👦" if GameManager.slot=="Ezra" else ("🧒" if GameManager.slot=="Liam" else "⭐")
+	drv.texture=load("res://art/"+str(drv_emoji.unicode_at(0))+".svg")
+	drv.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	drv.pixel_size=0.0036
+	drv.render_priority=3
+	p.add_child(drv)
+	if t.ends_with("helicopter"):
+		drv.position=Vector3(0,1.52,1.59)
+	else:
+		var cop=t=="police_car"
+		drv.position=Vector3(0,1.32 if cop else 1.68,1.17 if cop else 1.84)
+
+	var d_idx=int(GameManager.item(t).get("decal",0))
+	if d_idx>0 and d_idx<GameManager.DECALS.size() and GameManager.unlocked(GameManager.DECALS[d_idx]):
+		var d_icon=GameManager.DECALS[d_idx].icon
+		var d_tex=load("res://art/"+str(d_icon.unicode_at(0))+".svg")
+		for side in [-1,1]:
+			var dec=Sprite3D.new()
+			dec.name="Decal_"+str(side)
+			dec.texture=d_tex
+			dec.pixel_size=0.0044
+			dec.rotation.y=side*PI/2
+			p.add_child(dec)
+			if t.ends_with("helicopter"):
+				dec.position=Vector3(side*0.95,1.25,-0.25)
+			else:
+				dec.position=Vector3(side*1.15,1.02 if t=="police_car" else 1.48,-0.85)
+
 	var i=int(GameManager.item(t).topper)
 	if i<=0 or not GameManager.unlocked(GameManager.toppers[i]):return
 	var icon=GameManager.toppers[i].icon
