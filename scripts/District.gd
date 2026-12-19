@@ -77,6 +77,7 @@ func house(x,z,i):
 		piece(p+Vector3(-0.7,h+0.72,0),Vector3(0.32,0.08,1.8),"ffffff")
 		piece(p+Vector3(0.7,h+0.72,0),Vector3(0.32,0.08,1.8),"ffffff")
 		piece(p+Vector3(0,h+0.72,0),Vector3(1.4,0.08,0.32),"ffffff")
+	_build_specialty_trim(p, h, i)
 	var sign=Label3D.new()
 	add_child(sign)
 	sign.text=["FIRE","CAFÉ","CLINIC","BANK","SHOP","BAKERY","SCHOOL","GARAGE","CITY","JAIL"][i%10]
@@ -244,3 +245,26 @@ func traffic_tick(dt,player):
 			car.position.x=-dir*39
 			car.reset_physics_interpolation()
 		car.move_and_collide(Vector3(dir*dt*a[2],0,0))
+
+func _build_specialty_trim(p:Vector3, h:float, i:int)->void:
+	match i%10:
+		0:
+			piece(p+Vector3(-2.4,h+1.2,-1.6),Vector3(1.2,2.4,1.2),"dc2626")
+			piece(p+Vector3(0,h+0.55,0),Vector3(4.2,0.55,3.2),"fff7db")
+		1:
+			piece(p+Vector3(0,2.55,3.75),Vector3(5.6,0.35,1.3),"f59e0b")
+		2:
+			piece(p+Vector3(0,h+0.45,0),Vector3(5.0,0.22,5.0),"ffffff",2)
+			piece(p+Vector3(0,h+0.62,0),Vector3(2.2,0.16,0.7),"ef4444")
+			piece(p+Vector3(0,h+0.62,0),Vector3(0.7,0.16,2.2),"ef4444")
+		3:
+			for k in [-2.2,-0.75,0.75,2.2]:
+				piece(p+Vector3(k,1.9,3.45),Vector3(0.55,3.8,0.55),"e2e8f0",2)
+		5:
+			piece(p+Vector3(2.5,h+1.1,1.4),Vector3(1.1,2.2,1.1),"d97706")
+		6:
+			piece(p+Vector3(0,h+1.4,0),Vector3(2.8,2.8,2.8),"facc15")
+		8:
+			piece(p+Vector3(0,h+1.2,0),Vector3(3.6,2.2,3.6),"38bdf8",1)
+		9:
+			piece(p+Vector3(2.8,h+1.5,-2.0),Vector3(1.6,3.0,1.6),"334155")

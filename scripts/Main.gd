@@ -464,6 +464,11 @@ func cycle_siren():
 	ui.remove_child(b)
 	b.queue_free()
 	pattern_button=btn(182,592,166,86,"",car.pattern_name(),cycle_siren,mint)
+func get_heli_hq_target(v_type:String)->Vector3:
+	if v_type=="police_helicopter":return JAIL
+	if v_type=="medevac_helicopter":return HOSPITAL
+	return Vector3(-11,0.14,-16.8)
+
 func is_job_ready()->bool:
 	if car.vehicle_type in ["police_car","ambulance"]:
 		return nearby>=0 and jail_time<=0 and hospital_time<=0
@@ -1715,7 +1720,7 @@ func panel():
 func paint():
 	if stage=="garage":
 		panel()
-		label("RESCUE CITY",342,72,391,44)
+		label("SIREN CITY",342,72,391,44)
 		label("★ "+str(gm.total_stars),684,68,145,26,yellow)
 		if mode<2:
 			pic(s.pic,184,253,76)

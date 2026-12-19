@@ -37,6 +37,24 @@ func go():
 		Input.action_release(key)
 		print("collision ",pos," -> ",c.position," bounce ",bounced)
 		assert(bounced and (c.position.z<9 if pos.x==11 else c.position.z>15))
+	# A long isolated wall checks sliding and sustained contact.
+	g.district.solid(Vector3(5,1,0),Vector3(1,3,24))
+	c.position=Vector3(0,0,-5)
+	c.velocity=Vector3.ZERO
+	c.rotation.y=PI/4
+	c.bump=0
+	c.kick=Vector3.ZERO
+	Input.action_press("ui_down")
+	Input.action_press("ui_right")
+	var hits=0
+	for tick in 78:
+		await physics_frame
+		if c.kick.length()>0:hits+=1
+		assert(c.position.x<3.0)
+	Input.action_release("ui_down")
+	Input.action_release("ui_right")
+	print("Wall slide ",c.position," impacts ",hits)
+	assert(c.position.z>2 and hits==1)
 	g.clear()
 	await create_timer(.4).timeout
 	quit()

@@ -87,7 +87,7 @@ func _build_all_neighborhoods() -> void:
 		if z.id == "downtown":
 			continue
 		# Ground slab for each outer neighborhood (90x90)
-		toys.part(self, Vector3(z.cx, -0.22, z.cz), Vector3(90, 0.36, 90), z.ground)
+		toys.part(self, Vector3(z.cx, -0.34, z.cz), Vector3(90, 0.24, 90), z.ground)
 
 	_build_airport(Vector3(-90, 0, -90))
 	_build_forest(Vector3(0, 0, -90))

@@ -55,7 +55,7 @@ func start_signal():
 	node.volume_db=-50
 	node.play()
 	fades[channel]=create_tween()
-	fades[channel].tween_property(node,"volume_db",-13.0,0.085)
+	fades[channel].tween_property(node,"volume_db",-23.0,0.085)
 func next_signal():
 	signal_mode=(signal_mode+1)%3
 	if siren_active:start_signal()
@@ -75,11 +75,13 @@ var jumping=0.0
 var flight=false
 var headlights=SpotLight3D.new()
 func _ready():
+	safe_margin=0.015
+	wall_min_slide_angle=0.0
 	for node in tones:add_child(node)
 	add_child(horn)
 	add_child(rotor)
 	horn.volume_db=-7
-	rotor.volume_db=-14
+	rotor.volume_db=-24
 	add_child(headlights)
 	headlights.position=Vector3(0,1.75,1)
 	headlights.rotation_degrees=Vector3(19,180,0)
@@ -135,10 +137,13 @@ func configure_vehicle(v_type: String) -> void:
 
 func _build_toy_vehicle_mesh() -> void:
 	var col := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.07, 1.5, 3.95)
-	col.shape = box
-	col.position.y = 0.8
+	# Rounded ends let the bumpers skim corners while retaining body length.
+	var body := CapsuleShape3D.new()
+	body.radius = 0.98
+	body.height = 3.9
+	col.shape = body
+	col.rotation.x = PI / 2
+	col.position.y = 0.98
 	add_child(col)
 
 	# Roof Siren Lights
@@ -245,25 +250,34 @@ func _physics_process(delta: float) -> void:
 
 	var incoming=velocity
 	bump=maxf(0,bump-delta)
+	# Apply the rebound once. Steering and drag take over on subsequent ticks.
 	velocity+=kick
-	kick=kick.move_toward(Vector3.ZERO,32*delta)
+	velocity.y=0
+	kick=Vector3.ZERO
 	if move_and_slide() and not flight:
+		var best_normal:=Vector3.ZERO
+		var max_strength:=0.0
 		for i in get_slide_collision_count():
 			var normal=get_slide_collision(i).get_normal()
 			normal.y=0
+			if normal.length_squared()<0.0001:continue
 			normal=normal.normalized()
 			var strength=-incoming.dot(normal)
-			if strength>3.15 and bump<=0.01:
-				kick=normal*minf(7.5,0.61*strength+1.6)
-				bump=.34
-				spring=minf(6.0,strength*.56)
-				pitch_rate=-1.45
-				GameManager.haptic(30)
-				if not horn.playing:
-					horn.stream=load("res://audio/pop.wav")
-					horn.play()
+			if strength>max_strength:
+				max_strength=strength
+				best_normal=normal
+			if velocity.dot(normal)<0.0:
+				velocity=velocity.slide(normal)
+		if max_strength>3.6 and bump<=0.04 and best_normal!=Vector3.ZERO:
+			kick=best_normal*minf(2.6,0.2*max_strength)
+			bump=.26
+			spring=minf(4.5,max_strength*.42)
+			pitch_rate=-1.15
+			GameManager.haptic(24)
+			if not horn.playing:
+				horn.stream=load("res://audio/pop.wav")
+				horn.play()
 	velocity.y=0
-	if kick.length()>0:velocity=velocity.slide(kick.normalized())
 	position=position.clamp(Vector3(-132,0,-132),Vector3(132,0,132))
 	toys.animate(model,delta)
 	var spd=velocity.length()

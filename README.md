@@ -1,6 +1,8 @@
-# Rescue City
+# Siren City
 
-**[Download Rescue City 1.9 for Android](https://github.com/jordanbenjaminmitchell/RescueCity/releases/download/v1.9/Rescue-City-1.9.apk)** · [Latest release](https://github.com/jordanbenjaminmitchell/RescueCity/releases/latest)
+Siren City (formerly Rescue City)
+
+**[Latest Android release](https://github.com/jordanbenjaminmitchell/SirenCity/releases/latest)** · Source v1.9.5 adds rounded bumpers, smoother wall slides and a single softer rebound.
 
 Install the ARM64 APK over 1.7 to keep saved games. In Free Drive, choose the ambulance and collect a patient with a green face. Follow the hospital marker to finish the trip. Turn on your siren to watch people wave and move aside.
 
@@ -84,9 +86,9 @@ Tap **Voice ON** in the garage or Settings to silence speech and dispatch chirps
 
 Interactive missions are the new default on the first launch of 1.6. Tap the corner hand button for hold-to-help. The game remembers subsequent choices by player. There are 13 interaction types, including tracing, towing, matching supplies, copying patterns, and searching with a spotlight.
 
-Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Rescue City is a touch-friendly Godot game with 14 vehicles, 99 missions and a free-drive town. There are no time limits or failed missions.
+Fly a helicopter, put out fires, or take a freshly painted truck through the wash. Siren City is a touch-friendly Godot game with 14 vehicles, 99 missions and a free-drive town. There are no time limits or failed missions.
 
-![Rescue City garage](docs/garage.png)
+![Siren City garage](docs/garage.png)
 
 ## Add a player
 
@@ -114,7 +116,7 @@ Open project.godot with Godot 4.8. For Android, install matching export template
 ```sh
 godot --headless --import
 mkdir -p builds
-godot --headless --export-debug Android builds/RescueCity-debug.apk
+godot --headless --export-debug Android builds/SirenCity-debug.apk
 ```
 
 The included audio is ready to use. To rebuild the 24 ground-vehicle loops, install NumPy and SciPy and run `python3 tools/sirens.py` from the root. For offline speech, see [the recording checklist](tools/family_voice_checklist.csv). See [offline voice credits and rebuild instructions](tools/Lessac.md).
