@@ -37,6 +37,7 @@ func _ready():
 	cam.size=20
 	cam.rotation_degrees.x=-50
 	add_child(car)
+	car.horn_honked.connect(_on_vehicle_horn)
 	world()
 	add_child(ui)
 	ui.size=Vector2(1280,720)
@@ -45,6 +46,7 @@ func _ready():
 	setup_town()
 	town.add_child(district)
 	district.build(self)
+	_build_ring_colliders()
 	district.traffic_init()
 	town.add_child(toybox)
 	toybox.setup(self,car)
@@ -53,8 +55,17 @@ func _ready():
 	town.add_child(zones)
 	zones.setup(self,car)
 	district.roads()
-	district.solid(Vector3(6.3,1,0),Vector3(16.3,2,2.1),train)
+	train.sync_to_physics=true
+	train.collision_layer=4
+	train.collision_mask=0
+	var train_col=CollisionShape3D.new()
+	var train_box=BoxShape3D.new()
+	train_box.size=Vector3(16.3,2,2.1)
+	train_col.shape=train_box
+	train_col.position=Vector3(6.3,1,0)
+	train.add_child(train_col)
 	train.position=Vector3(train_x,0,31)
+	train.reset_physics_interpolation()
 	town.add_child(props)
 	props.hide()
 	town.add_child(crossings)
@@ -93,8 +104,19 @@ func combine_static():
 			mm.set_instance_color(k,group[k][1])
 		node.multimesh=mm
 		add_child(node)
+func _build_ring_colliders():
+	for j in 4:
+		var ang=j*PI/2
+		var rot=Basis(Vector3.UP,ang)
+		var swap=(j%2==1)
+		var b_size=Vector3(5,4,8) if swap else Vector3(8,4,5)
+		for i in range(-30,31,10):
+			if i==0:continue
+			district.solid(rot*Vector3(i,2,46),b_size)
+		for x in [-27,-16,-7,7,16,27]:
+			district.solid(rot*Vector3(x,1,42.9),Vector3(0.7,2,0.7))
 func world():
-	toys.part(self,Vector3(0,-0.22,0),Vector3(140,0.36,140),"79cf82")
+	toys.part(self,Vector3(0,-0.22,0),Vector3(90,0.36,90),"79cf82")
 	for i in [-22,0,22]:
 		for axis in [0,1]:
 			var root=Node3D.new()
@@ -112,14 +134,15 @@ func world():
 		add_child(row)
 		row.rotation.y=j*PI/2
 		for i in range(-30,31,10):
+			if i==0:continue
 			toys.part(row,Vector3(i,2,46),Vector3(8,4,5),["ff866b","6cc0ef","ffc347","b697ed"][(i/10+j+4)%4])
 			toys.part(row,Vector3(i,4.2,46),Vector3(8.6,0.55,5.6),cream)
 			toys.part(row,Vector3(i,1,43.48),Vector3(1.45,2,0.1),ink)
 			for dx in [-2.4,2.4]:
 				toys.part(row,Vector3(i+dx,2,43.47),Vector3(1.75,1.8,0.1),"c2f2ff")
 		for x in [-27,-16,-7,7,16,27]:
-			toys.part(row,Vector3(x,0.95,43.2),Vector3(0.6,2,0.6),"915839")
-			toys.part(row,Vector3(x,2.7,43.2),Vector3(3.2,3.9,3.2),"26a263",1)
+			toys.part(row,Vector3(x,0.95,42.9),Vector3(0.6,2,0.6),"915839")
+			toys.part(row,Vector3(x,2.7,42.9),Vector3(3.2,3.9,3.2),"26a263",1)
 		for k in 16:
 			toys.part(row,Vector3(6+(k*7)%12,0.04,6+(k*3+k/4)%12),Vector3(0.54,0.04,0.42),["acf385","52be71","fff2a1"][k%3],2)
 	beacon=toys.part(self,Vector3.ZERO,Vector3(6,0.08,6),yellow,2)
@@ -193,12 +216,20 @@ var crossings=preload("res://scripts/Crossings.gd").new()
 const Walker=preload("res://scripts/Sidewalk.gd")
 var trail=[]
 var ball_node
-var ball_pos=Vector3(11,1.1,11)
+var ball_pos=Vector3(5.0,1.1,5.0)
 var ball_vel=Vector3.ZERO
 var cone_nodes=[]
 var mission_page=0
 var album_photos=[]
 var album_idx=0
+var hud_retract=0.0
+var steer_hold_t=0.0
+var steer_release_t=0.0
+var retract_nodes=[]
+var shop_bounce=0.0
+var mud_splash_cd=0.0
+var wash_splash_cd=0.0
+var turntable_spin=true
 
 var voice_btn
 var music_btn
@@ -267,6 +298,12 @@ func wipe():
 	holding=false
 func clear():
 	crossings.whistle.stop()
+	crossings.bell.stop()
+	zones.stop_ambience()
+	hud_retract=0.0
+	steer_hold_t=0.0
+	steer_release_t=0.0
+	retract_nodes.clear()
 	stage="idle"
 	VoiceManager.stop()
 	wipe()
@@ -274,6 +311,8 @@ func clear():
 	if is_instance_valid(buddy):buddy.queue_free()
 	buddy=null
 	clear_event()
+	toybox.reset_vehicle_state()
+	toybox.clear_ephemeral()
 	car.enabled=false
 	car.steering=false
 	car.velocity=Vector3.ZERO
@@ -320,6 +359,15 @@ func grid(fleet,callback,y,h):
 		var x=640-cnt*width/2+i%cols*width
 		var color=["ffe2db","d4ecff","cffae7","fff2b9","efe6ff"][i%5]
 		var b=btn(x+5,y+height*(i/cols),width-11,height-15,t,gm.VEHICLE_CATALOG[t].name,callback.bind(t),mint if stage=="swap" and t==car.vehicle_type else color)
+		b.pivot_offset=b.size/2
+		b.mouse_entered.connect(func():
+			var tw=b.create_tween()
+			tw.tween_property(b,"scale",Vector2.ONE*1.045,0.1)
+		)
+		b.mouse_exited.connect(func():
+			var tw=b.create_tween()
+			tw.tween_property(b,"scale",Vector2.ONE,0.1)
+		)
 		cards[t]=b
 		if stage=="swap":swaps.append(b)
 func repeat_call():
@@ -398,6 +446,7 @@ func pick(t):
 		selected=t
 		draft=gm.skin(t)
 		turn=0.93
+		turntable_spin=true
 		tab=0
 		page=0
 		shop()
@@ -436,26 +485,38 @@ func start_drive(t):
 	car.audio_player.volume_db=-14
 	stage="drive"
 	follow()
-	btn(22,20,88,82,"🏡","",garage.bind(mode))
+	hud_retract=0.0
+	steer_hold_t=0.0
+	steer_release_t=0.0
+	retract_nodes.clear()
+	_register_retract(btn(22,20,88,82,"🏡","",garage.bind(mode)),Vector2(-150,-110))
 	btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf")
-	btn(1116,580,136,106,"📣","",func():car.play_horn();if mode==2:toybox.on_horn_honked(),yellow)
+	btn(1116,580,136,106,"📣","",car.play_horn,yellow)
 	weather_button()
 	set_weather(weather)
 	if not car.flight:
 		pattern_button=btn(182,592,166,86,"",car.pattern_name(),cycle_siren,mint)
 	if gm.profile.get("coop",false):
-		btn(326,20,60,82,"🎶","",func():MusicManager.next_track();gm.haptic(15),mint)
+		_register_retract(btn(326,20,60,82,"🎶","",func():MusicManager.next_track();gm.haptic(15),mint),Vector2(0,-120))
 	if mode==2:
 		toybox.reset_vehicle_state()
 		hospital_time=0.0
 		action_btn_mode=""
-		btn(126,20,94,82,"🔁","",open_swap,yellow)
-		btn(230,20,90,82,"✨","",toybox.reset_all_toys,cream)
-		btn(1150,20,104,82,"🚓","",convoy,mint)
+		_register_retract(btn(126,20,94,82,"🔁","",open_swap,yellow),Vector2(-150,-110))
+		_register_retract(btn(230,20,90,82,"✨","",toybox.reset_all_toys,cream),Vector2(-150,-110))
+		_register_retract(btn(1150,20,104,82,"🚓","",convoy,mint),Vector2(240,-60))
 		if t in ["police_car","ambulance"]:
 			for i in 8:spawn_person(i==0)
 		update_unified_action_button(true)
 		set_weather(weather)
+func _register_retract(b:Button,offset:Vector2)->Button:
+	retract_nodes.append([b,b.position,offset])
+	return b
+func _on_vehicle_horn():
+	if stage!="drive":return
+	zones.on_horn_honked(car.position)
+	if mode==2:
+		toybox.on_horn_honked()
 var pattern_button
 func cycle_siren():
 	car.next_signal()
@@ -526,6 +587,9 @@ func follow(dt=0.0):
 	cam.position=camera_focus+Vector3(0,23.835+(1.3 if car.flight else 0.0),20)
 func open_swap():
 	if stage!="drive" or jail_time>0 or hospital_time>0:return
+	hud_retract=0.0
+	steer_hold_t=0.0
+	_update_hud_retract(1.0)
 	stage="swap"
 	car.enabled=false
 	car.steering=false
@@ -539,9 +603,9 @@ func swap_to(t):
 		for b in swaps:b.hide();b.queue_free()
 		for b in ui.get_children():
 			if not swaps.has(b):b.show()
-		event_button.hide()
 		car.enabled=true
 		stage="drive"
+		update_unified_action_button(true)
 	else:
 		start_drive(t)
 		car.play_horn()
@@ -563,6 +627,7 @@ func shop():
 	cam.position=Vector3(0,14.35,28)
 	cam.rotation_degrees.x=-22
 	btn(26,20,95,84,"🏡","",leave_shop)
+	btn(395,20,96,84,"📣","",test_shop_vehicle,yellow)
 	for i in 4:
 		btn(522+i*184,25,174,78,["🎨","📣","👑","✨"][i],["Paint","Horn","Top","Decal"][i],set_tab.bind(i),yellow if i==tab else cream)
 	var item=gm.item(selected)
@@ -576,6 +641,8 @@ func shop():
 					if radius<=1:img.set_pixel(x,y,Color.from_hsv(fposmod(d.angle()/TAU,1),radius,1.0))
 			wheel_texture=ImageTexture.create_from_image(img)
 		btn(35,424,96,68,"⬅","",rotate_preview.bind(-1))
+		var gold_ready:bool=(zones.secrets_found>=9 or gm.profile.all)
+		btn(141,424,248,68,"👑" if gold_ready else "🔒","Gold Paint!" if gold_ready else ("Gold %d/9"%zones.secrets_found),apply_gold_fill,yellow if gold_ready else "98aabc")
 		btn(399,424,96,68,"➡","",rotate_preview.bind(1))
 		for i in paint_colors.size():
 			var color=paint_colors[i]
@@ -641,9 +708,23 @@ func change_page(d):
 func repaint(color):
 	brush_color(color)
 func rotate_preview(dir):
+	turntable_spin=false
 	turn+=dir*PI/2
 	preview.rotation.y=turn
 	paint_target=null
+func test_shop_vehicle():
+	shop_bounce=1.0
+	car.configure_vehicle(selected)
+	car.play_horn()
+	gm.haptic(22)
+func apply_gold_fill():
+	if zones.secrets_found<9 and not gm.profile.all:
+		car.sound("08_boing_spring.wav")
+		gm.haptic(15)
+		return
+	brush_pattern="gold"
+	fill_all_vehicle()
+	shop()
 func brush_color(color):
 	brush_pattern=""
 	brush=Color(color)
@@ -718,7 +799,9 @@ func paint_input(e):
 		var pos=e.position
 		if pos.distance_to(WHEEL_CENTER)<=WHEEL_RADIUS+10:paint_drag=1
 		elif BRIGHT_RECT.grow(12).has_point(pos):paint_drag=2
-		elif Rect2(20,110,485,369).has_point(pos):paint_drag=3
+		elif Rect2(20,110,485,310).has_point(pos):
+			turntable_spin=false
+			paint_drag=3
 		else:paint_drag=0
 		if paint_drag:wheel_at(pos)
 	elif e is InputEventMouseMotion and paint_drag:
@@ -726,8 +809,6 @@ func paint_input(e):
 func paint_wheel():
 	box(22,117,461,47,ink,17)
 	label("Tap any piece to paint it",22,149,461,27)
-	box(135,428,259,58,ink,17)
-	label("Tap piece or Fill All",135,464,259,19,cream)
 	label("Choose your color",540,151,418,27)
 	ui.draw_texture_rect(wheel_texture,Rect2(WHEEL_CENTER-Vector2.ONE*WHEEL_RADIUS,Vector2.ONE*2*WHEEL_RADIUS),false,Color(brightness,brightness,brightness))
 	for i in 100:
@@ -783,7 +864,7 @@ const EVENTS={
 }
 var town=Node3D.new()
 var buddy
-var train=Node3D.new()
+var train=AnimatableBody3D.new()
 var rollers=[]
 var weather=0
 var wash=Vector3(-22,0,12)
@@ -801,7 +882,7 @@ var jail_time=0.0
 var respawn=0.0
 var nearby=-1
 const JAIL=Vector3(22,0.14,-29)
-const HOSPITAL=Vector3(-11,0.14,16)
+const HOSPITAL=Vector3(-11,0.14,17.2)
 var hospital_time=0.0
 var action_btn_mode=""
 func setup_town():
@@ -815,11 +896,11 @@ func setup_town():
 	toys.part(train,Vector3(-1,2,0),Vector3(0.65,1.5,0.65),ink,2)
 	for k in [-1,1]:
 		toys.part(town,Vector3(0,0.05,31+k),Vector3(90,0.08,0.11),ink)
-		var n=toys.part(town,wash+Vector3(k*2,2,0),Vector3(1.56,4,1.56),"12b6ed",2)
+		var n=toys.part(town,wash+Vector3(k*2.65,2,0),Vector3(1.56,4,1.56),"12b6ed",2)
 		rollers.append(n)
 		for i in 5:toys.part(n,Vector3(0,-0.4+i*0.2,0),Vector3(1.04,0.08,1.04),cream,2)
 		toys.part(n,Vector3(0.5,0,0),Vector3(0.16,1,0.19),mint)
-	toys.part(town,wash+Vector3(0,4.1,0),Vector3(6,0.9,2),yellow)
+	toys.part(town,wash+Vector3(0,4.1,0),Vector3(7.4,0.9,2),yellow)
 	for pos in mud:
 		toys.part(town,pos+Vector3.UP*0.1,Vector3(5.2,0.08,4.2),"915334",2)
 	for pos in ramps:
@@ -859,7 +940,7 @@ var sky_button
 func weather_button():
 	var glyph="🔁" if zones.auto_cycle else "🌞🌧❄🌙🌈"[weather]
 	var col=yellow if zones.auto_cycle else ("ffdfef" if weather==4 else cream)
-	sky_button=btn(1044,20,92,82,glyph,"",cycle_weather,col)
+	sky_button=_register_retract(btn(1044,20,92,82,glyph,"",cycle_weather,col),Vector2(240,-60))
 func cycle_weather():
 	if zones.auto_cycle:
 		zones.auto_cycle=false
@@ -880,13 +961,19 @@ func convoy():
 		buddy=null
 	else:
 		buddy=CharacterBody3D.new()
+		buddy.collision_layer=0
+		buddy.collision_mask=1|8|16
+		buddy.safe_margin=0.04
 		town.add_child(buddy)
 		toys.truck(buddy,"fire_truck" if car.vehicle_type=="police_car" else "police_car")
 		buddy.position=district.safe(car.position-car.transform.basis.z*5)
+		buddy.reset_physics_interpolation()
 		var obstacle=CollisionShape3D.new()
-		obstacle.shape=BoxShape3D.new()
-		obstacle.shape.size=Vector3(2,1.5,3.95)
-		obstacle.position.y=.8
+		var cyl=CylinderShape3D.new()
+		cyl.radius=1.05
+		cyl.height=1.8
+		obstacle.shape=cyl
+		obstacle.position.y=.9
 		buddy.add_child(obstacle)
 		buddy.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
 		for i in [-1,1]:
@@ -1030,14 +1117,33 @@ func _physics_process(dt):
 		train_x-=dt*6
 		if train_x< -65:
 			train_x=53
-			train.position.x=train_x
+			train.position=Vector3(train_x,0,31)
 			train.reset_physics_interpolation()
-	train.position=Vector3(train_x,0,31)
+		else:
+			train.position=Vector3(train_x,0,31)
 	crossings.tick(dt,train_x,clock,car)
+	car.crossing_slow=crossings.is_caution_zone(car.position)
+	if mode==2:
+		stations.physics_tick(dt)
+		if is_instance_valid(buddy):
+			if trail.is_empty() or car.position.distance_to(trail.back())>1:trail.append(car.position)
+			while trail.size()>1 and (buddy.position.distance_to(trail.front())<1.25 or trail.size()>40):trail.pop_front()
+			var d=trail.front()-buddy.position
+			d.y=0
+			if car.position.distance_to(buddy.position)>5 and d.length()>0.1:
+				buddy.velocity=d.normalized()*minf(14.0,d.length()*4.5)
+				buddy.move_and_slide()
+				buddy.position.y=0.0
+				buddy.rotation.y=lerp_angle(buddy.rotation.y,atan2(d.x,d.z),minf(1.0,dt*10.0))
+			else:
+				buddy.velocity=Vector3.ZERO
 var ball_delay=0.0
 func drive_tick(dt):
 	ball_delay=maxf(0,ball_delay-dt)
+	mud_splash_cd=maxf(0,mud_splash_cd-dt)
+	wash_splash_cd=maxf(0,wash_splash_cd-dt)
 	zones.tick(dt,clock)
+	toybox.tick_fx(dt)
 	walk_tick(dt)
 	for roll in rollers:roll.rotation.y+=dt*5
 	if is_instance_valid(ball_node):
@@ -1047,12 +1153,16 @@ func drive_tick(dt):
 			push.y=0
 			if push.length()<0.1:push=Vector3.RIGHT
 			ball_vel=push.normalized()*maxf(12.0,car.velocity.length()*1.7)
+			toybox.spawn_splash(ball_pos,"ffcf44",5)
 			car.sound("08_boing_spring.wav")
 			gm.haptic(20)
 		ball_pos+=ball_vel*dt
 		ball_vel=ball_vel.move_toward(Vector3.ZERO,dt*10.0)
-		ball_pos.x=clampf(ball_pos.x,-38.0,38.0)
-		ball_pos.z=clampf(ball_pos.z,-38.0,38.0)
+		var ball_res=district.resolve_circle(ball_pos,ball_vel,1.1)
+		ball_pos=ball_res[0]
+		ball_vel=ball_res[1]
+		ball_pos.x=clampf(ball_pos.x,-130.0,130.0)
+		ball_pos.z=clampf(ball_pos.z,-130.0,130.0)
 		ball_pos.y=1.1+absf(sin(clock*5.0))*minf(0.9,ball_vel.length()*0.08)
 		ball_node.position=ball_pos
 		ball_node.rotation.x+=ball_vel.z*dt*0.6
@@ -1075,22 +1185,24 @@ func drive_tick(dt):
 	toybox.tick(dt,clock)
 	stations.tick(dt,clock)
 	if is_instance_valid(buddy):
-		if trail.is_empty() or car.position.distance_to(trail.back())>1:trail.append(car.position)
-		while trail.size()>1 and (buddy.position.distance_to(trail.front())<1.25 or trail.size()>40):trail.pop_front()
-		var d=trail.front()-buddy.position
-		if car.position.distance_to(buddy.position)>5:
-			buddy.move_and_collide(d.limit_length(dt*14))
-			buddy.rotation.y=atan2(d.x,d.z)
 		for lamp in buddy.get_children():
 			if lamp is OmniLight3D:lamp.light_energy=4.0 if sin(clock*11)*lamp.position.x>0 else 0.0
 	foam=maxf(0,foam-dt)
 	if not car.flight:
 		for pos in mud:
-			if car.position.distance_to(pos)<2.7:dirty=true;toybox.trigger_mud_tracks()
+			if car.position.distance_to(pos)<2.7:
+				dirty=true
+				toybox.trigger_mud_tracks()
+				if mud_splash_cd<=0.0:
+					mud_splash_cd=0.65
+					toybox.spawn_splash(car.position,"8d5b34",5)
 		if car.position.distance_to(wash)<3:
 			dirty=false
 			foam=1.3
 			if toybox.rainbow_timer<=0.0:toybox.trigger_rainbow_wash()
+			if wash_splash_cd<=0.0:
+				wash_splash_cd=0.65
+				toybox.spawn_splash(car.position,"b2e6ff",7)
 		for pos in ramps:
 			if car.position.distance_to(pos)<2.3 and car.jumping<=0 and car.velocity.length()>3:
 				car.jumping=1
@@ -1196,7 +1308,7 @@ func paint_free():
 				if heal_p>=0.4:pic("❤",px,295-heal_p*35,34)
 	else:
 		var cur_z=zones.get_zone_at(car.position)
-		label("%s   •   ★ %d"%[cur_z.name,gm.total_stars],390,74,500,24)
+		label("%s  •  ★ %d  •  🏆 %d/9"%[cur_z.name,gm.total_stars,zones.secrets_found],390,74,500,22)
 	if fx>0:
 		var p=1-fx/1.65
 		var a=cam.unproject_position(target)
@@ -1223,23 +1335,25 @@ func paint_free():
 			if f>0 and f<1:pic(EVENTS[t][1],b.x,b.y,38)
 		confetti(a,p)
 	if gm.profile.get("minimap",true):
-		var mx=1086.0
+		var mx=1086.0+hud_retract*220.0
 		var my=114.0
 		var ms=174.0
-		box(mx-4,my-4,ms+8,ms+8,"103255ee",18)
-		var cell=ms/3.0
-		for zi in zones.ZONES.size():
-			var z=zones.ZONES[zi]
-			var cx=mx+(zi%3)*cell
-			var cy=my+(zi/3)*cell
-			ui.draw_rect(Rect2(cx+2,cy+2,cell-4,cell-4),Color(z.map_col))
-		var to_mm=func(v):return Vector2(mx+clampf((v.x+135.0)/270.0,0.04,0.96)*ms,my+clampf((v.z+135.0)/270.0,0.04,0.96)*ms)
-		ui.draw_circle(to_mm.call(wash),4.5,Color("38bbec"))
-		ui.draw_circle(to_mm.call(JAIL),4.5,Color("ff832a"))
-		ui.draw_circle(to_mm.call(HOSPITAL),4.5,Color("ff424b"))
-		if active:ui.draw_circle(to_mm.call(target),6+sin(clock*8)*1.5,Color(yellow))
-		ui.draw_circle(to_mm.call(car.position),6.5,Color.WHITE)
-		ui.draw_circle(to_mm.call(car.position),4.5,Color("123557"))
+		if mx<1290.0:
+			box(mx-4,my-4,ms+8,ms+28,"103255ee",18)
+			var cell=ms/3.0
+			for zi in zones.ZONES.size():
+				var z=zones.ZONES[zi]
+				var cx=mx+(zi%3)*cell
+				var cy=my+(zi/3)*cell
+				ui.draw_rect(Rect2(cx+2,cy+2,cell-4,cell-4),Color(z.map_col))
+			var to_mm=func(v):return Vector2(mx+clampf((v.x+135.0)/270.0,0.04,0.96)*ms,my+clampf((v.z+135.0)/270.0,0.04,0.96)*ms)
+			ui.draw_circle(to_mm.call(wash),4.5,Color("38bbec"))
+			ui.draw_circle(to_mm.call(JAIL),4.5,Color("ff832a"))
+			ui.draw_circle(to_mm.call(HOSPITAL),4.5,Color("ff424b"))
+			if active:ui.draw_circle(to_mm.call(target),6+sin(clock*8)*1.5,Color(yellow))
+			ui.draw_circle(to_mm.call(car.position),6.5,Color.WHITE)
+			ui.draw_circle(to_mm.call(car.position),4.5,Color("123557"))
+			label("TAP TO GO",mx,my+ms+17,ms,15,yellow)
 func confetti(at,p):
 	for i in 20:
 		var a=at+Vector2.RIGHT.rotated(i*2.39)*(30+130*p)+Vector2.DOWN*(p*p*110)
@@ -1668,8 +1782,17 @@ func task_draw():
 			ui.draw_circle(path_points[idx],6,Color(yellow))
 		label("Follow the dots to the flag",0,605,1280,31)
 	label(instruction,15,708,1250,25,cream)
-# Let a second finger operate dashboard controls while the first steers.
+# Let a second finger operate dashboard controls while the first steers, and allow minimap fast-travel.
 func _input(e):
+	if stage=="drive" and mode==2 and gm.profile.get("minimap",true) and hud_retract<0.35 and jail_time<=0 and hospital_time<=0:
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
+			var mm_rect:=Rect2(1086.0,114.0,174.0,174.0)
+			if mm_rect.has_point(e.position):
+				var col:=clampi(int((e.position.x-1086.0)/58.0),0,2)
+				var row:=clampi(int((e.position.y-114.0)/58.0),0,2)
+				fast_travel_to_zone(zones.ZONES[row*3+col])
+				get_viewport().set_input_as_handled()
+				return
 	if stage!="drive" or not gm.profile.get("coop",false):return
 	if e is InputEventScreenTouch and e.index>0 and e.pressed:
 		for b in ui.get_children():
@@ -1677,6 +1800,18 @@ func _input(e):
 				get_viewport().set_input_as_handled()
 				b.pressed.emit()
 				return
+func fast_travel_to_zone(z:Dictionary):
+	var dest:=district.safe(Vector3(z.cx,0.0,z.cz),2.2)
+	car.position=dest
+	car.velocity=Vector3.ZERO
+	car.steering=false
+	car.reset_physics_interpolation()
+	camera_focus=dest
+	trail.clear()
+	car.sound("19_robot_beep.wav")
+	gm.haptic(22)
+	zones.show_zone_banner(z,true)
+	toybox.spawn_splash(dest,"ffcf44",7)
 func _unhandled_input(e):
 	if stage=="drive" and mode==2 and e.is_action_pressed("action_trigger"):
 		on_unified_action()
@@ -1699,7 +1834,17 @@ func _process(delta):
 	if stage=="drive":
 		follow(delta)
 		drive_tick(delta)
+		_update_hud_retract(delta)
 		if mode<2 and car.position.distance_to(target)<3.6:arrive()
+	elif stage=="shop":
+		shop_bounce=maxf(0.0,shop_bounce-delta*2.4)
+		if is_instance_valid(preview):
+			if turntable_spin and paint_drag==0:
+				turn=wrapf(turn+delta*0.35,-PI,PI)
+				preview.rotation.y=turn
+			var base_y:=1.6 if selected=="fire_helicopter" else 0.84
+			preview.position.y=base_y+sin(clock*3.2)*0.06+sin(shop_bounce*PI)*0.45
+			toys.animate(preview,delta,{"idle":true})
 	elif stage=="action":
 		action_time+=delta
 		wave_green=fmod(action_time,2.6)<1.95
@@ -1715,6 +1860,26 @@ func _process(delta):
 		parent_time+=delta
 		if parent_time>=3:toggle_setting("all")
 	if stage in ["drive","action","win","shop","settings"]:ui.queue_redraw()
+func _update_hud_retract(dt:float):
+	if car.steering:
+		steer_hold_t+=dt
+		steer_release_t=0.0
+		if steer_hold_t>0.12:
+			hud_retract=lerpf(hud_retract,1.0,minf(1.0,dt*7.5))
+	else:
+		steer_hold_t=0.0
+		steer_release_t+=dt
+		if steer_release_t>0.22:
+			hud_retract=lerpf(hud_retract,0.0,minf(1.0,dt*7.5))
+	for i in range(retract_nodes.size()-1,-1,-1):
+		var item=retract_nodes[i]
+		var b=item[0]
+		if not is_instance_valid(b) or b.is_queued_for_deletion():
+			retract_nodes.remove_at(i)
+			continue
+		b.position=item[1]+item[2]*hud_retract
+		b.modulate.a=clampf(1.0-hud_retract*0.85,0.0,1.0)
+		b.mouse_filter=Control.MOUSE_FILTER_IGNORE if hud_retract>0.45 else Control.MOUSE_FILTER_STOP
 func panel():
 	box(0,0,1280,720,"103255",0)
 	ui.draw_circle(Vector2(1230,710),470,Color("164367"))
@@ -1760,8 +1925,8 @@ func paint():
 		label("Switch vehicles",0,76,1280,43)
 	elif stage=="shop":
 		box(505,0,775,720,ink,0)
-		box(147,20,334,84,ink)
-		label(gm.VEHICLE_CATALOG[selected].name,147,72,334,30)
+		box(135,20,248,84,ink)
+		label(gm.VEHICLE_CATALOG[selected].name,135,72,248,26)
 		if photo_note>0:label("Photo saved!",20,154,460,34,yellow)
 		if tab==0:paint_wheel()
 		else:
@@ -1771,7 +1936,13 @@ func paint():
 			label("%d / %d     •     ★ %d"%[page+1,maxi(1,ceili(data.size()/10.0)),gm.total_stars],530,681,715,25)
 	elif stage=="drive":
 		paint_walkers()
-		box(388,24,504,76,ink)
+		var pill_alpha:=lerpf(1.0,0.58,hud_retract)
+		var pill_col:=Color(ink)
+		pill_col.a=pill_alpha
+		var pb:=StyleBoxFlat.new()
+		pb.bg_color=pill_col
+		pb.set_corner_radius_all(24)
+		ui.draw_style_box(pb,Rect2(388,24,504,76))
 		if mode==2:paint_free()
 		else:
 			if weather in [1,2,4]:
@@ -1784,6 +1955,13 @@ func paint():
 					elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 					else:ui.draw_circle(a,4,Color.WHITE)
 			label(gm.kid+" to the rescue!",390,74,500,30)
+		if zones.banner_timer>0.0:
+			var slide:=clampf(minf((3.2-zones.banner_timer)*4.5,zones.banner_timer*2.2),0.0,1.0)
+			var by:=lerpf(-70.0,112.0,slide)
+			box(418,by,444,64,ink,22)
+			box(424,by+5,432,54,zones.banner_color,18)
+			pic(zones.banner_icon,464,by+32,42)
+			label(zones.banner_text,492,by+42,350,25,ink)
 		if car.siren_active:ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
 		if mode==2 and not active:return
 		var pt=cam.unproject_position(target)
@@ -1850,6 +2028,39 @@ func rescue():
 	if s.vehicle_type=="mail_truck":
 		pic(icon,945,300,150)
 		pic("📦",500+370*p,363-110*sin(PI*p),98)
+	elif id>75 and not s.vehicle_type.ends_with("helicopter"):
+		if s.vehicle_type=="fire_truck":
+			pic(icon,883,362,175)
+			for i in 18:
+				var q=p*2-i/18.0
+				if q>0 and q<1:pic("💧",475+q*405,315-110*sin(PI*q)+57*q+(i%3)*12,38)
+		elif s.vehicle_type=="ambulance":
+			pic(icon,900,355-bounce*22,185)
+			pic("🩹",490+303*p,345-117*bounce,112)
+			if p>0.65:pic("❤",1000,295-(p-0.65)*200,83)
+		elif s.vehicle_type=="police_car":
+			pic("🛑",612,275-bounce*45,114)
+			pic(icon,745+110*p,409-120*p-abs(sin(p*PI*4))*28,110)
+		elif s.vehicle_type=="tow_truck":
+			var x=947-266*smoothstep(0.28,1,p)
+			ui.draw_line(Vector2(470,389),Vector2(x-70,389),Color(ink),10,true)
+			pic(icon,x,374-35*p,165)
+			pic("🪝",x-86,370-45*bounce,73)
+		elif s.vehicle_type in ["bulldozer","excavator"]:
+			pic(icon,888,380-73*p,168*p+1)
+			for i in 6:
+				pic("❄" if id==91 else "🟤",795+i*33+(140*p if s.vehicle_type=="bulldozer" else -260*p),407-43*(i%2)-bounce*128,105*(1-p)+1)
+		elif s.vehicle_type=="dump_truck":
+			for i in 18:
+				var q=clampf(2*p-i/18.0,0,1)
+				if q>0:pic("🪨" if id==83 else "🟤",444+q*(295+i*13),303-90*sin(q*PI)+q*(129-i%4*15),47)
+			pic(icon,870,319,142*p+1)
+		else:
+			var y=399-172*p
+			var x=626+280*p
+			ui.draw_line(Vector2(300,253),Vector2(x,181),Color(ink),13,true)
+			ui.draw_line(Vector2(x,181),Vector2(x,y),Color(ink),5,true)
+			pic(icon,x,y,144)
 	elif id>50:
 		var x=915-250*p
 		var y=399-164*p

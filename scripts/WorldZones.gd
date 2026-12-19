@@ -15,7 +15,7 @@ const ZONES := [
 	{"id": "forest",     "name": "PINEWOOD FOREST",  "cx":   0, "cz": -90, "ground": "3f9e59", "map_col": "2f8548", "icon": "🌲"},
 	{"id": "quarry",     "name": "SUNSTONE QUARRY",  "cx":  90, "cz": -90, "ground": "c98a55", "map_col": "c98a55", "icon": "🪨"},
 	{"id": "suburbs",    "name": "SUNNY SUBURBS",    "cx": -90, "cz":   0, "ground": "86d978", "map_col": "7cd16f", "icon": "🏡"},
-	{"id": "downtown",   "name": "RESCUE DOWNTOWN",  "cx":   0, "cz":   0, "ground": "79cf82", "map_col": "5ea870", "icon": "🏙"},
+	{"id": "downtown",   "name": "RESCUE DOWNTOWN",  "cx":   0, "cz":   0, "ground": "79cf82", "map_col": "5ea870", "icon": "🚨"},
 	{"id": "beach",      "name": "TURQUOISE BEACH",  "cx":  90, "cz":   0, "ground": "f5d782", "map_col": "45c4e0", "icon": "🏖"},
 	{"id": "mountains",  "name": "ALPINE MOUNTAINS", "cx": -90, "cz":  90, "ground": "d6e6f2", "map_col": "c3d9eb", "icon": "❄"},
 	{"id": "farm",       "name": "MEADOW FARM",      "cx":   0, "cz":  90, "ground": "a8cf5b", "map_col": "9dc44d", "icon": "🚜"},
@@ -38,12 +38,27 @@ var animals: Array = []        # {"node": Node3D, "home": Vector3, "angle": floa
 var collectibles: Array = []   # {"node": Node3D, "pos": Vector3, "found": bool, "zone": String}
 var secrets_found: int = 0
 
-# Optional Emergent Multi-Step Rescue Chains (Fallen Tree -> Traffic Jam -> Broken Car!)
+# Optional Emergent Multi-Step Rescue Chains (Fallen Tree -> Broken Car + 4 Zone Chains!)
 var fallen_tree_node: Node3D = null
 var fallen_tree_pos: Vector3 = Vector3(0, 0, -56)
 var chain_stage: int = 0       # 0=tree blocking road, 1=broken car revealed, 2=cleared (respawns later)
 var chain_car_node: Node3D = null
 var chain_cooldown: float = 0.0
+var extra_chains: Array = []   # [{"stage_a": Node3D, "stage_b": Node3D, "pos": Vector3, "stage": int, "cd": float, "vehicles": Array}]
+
+# Neighborhood Welcome Banners (2-minute per-zone cooldown!) & Gentle Zone Ambience
+const ZONE_BANNER_COOLDOWN: float = 120.0
+var current_zone_id: String = "downtown"
+var zone_clock: float = 0.0
+var zone_visit_times: Dictionary = {}
+var banner_text: String = ""
+var banner_icon: String = ""
+var banner_color: String = "ffcf44"
+var banner_timer: float = 0.0
+var animal_sfx_cd: float = 0.0
+var ambience_player: AudioStreamPlayer = null
+var ambience_streams: Dictionary = {}
+var current_ambience: String = ""
 
 # Dynamic Day/Night Cycle
 var auto_cycle: bool = false
@@ -57,6 +72,7 @@ func setup(g, vehicle) -> void:
 	_build_all_neighborhoods()
 	_build_collectibles()
 	_build_emergent_chain()
+	_setup_ambience()
 
 
 func get_zone_at(pos: Vector3) -> Dictionary:
@@ -86,8 +102,8 @@ func _build_all_neighborhoods() -> void:
 	for z in ZONES:
 		if z.id == "downtown":
 			continue
-		# Ground slab for each outer neighborhood (90x90)
-		toys.part(self, Vector3(z.cx, -0.34, z.cz), Vector3(90, 0.24, 90), z.ground)
+		# Ground slab for each outer neighborhood (90x90), flush with Downtown
+		toys.part(self, Vector3(z.cx, -0.22, z.cz), Vector3(90, 0.36, 90), z.ground)
 
 	_build_airport(Vector3(-90, 0, -90))
 	_build_forest(Vector3(0, 0, -90))
@@ -165,6 +181,7 @@ func _build_forest(c: Vector3) -> void:
 		toys.part(self, tp + Vector3(0, 0.9, 1.85), Vector3(1.4, 1.7, 0.15), "203354")
 	# Campfire
 	toys.part(self, c + Vector3(-14, 0.35, -10), Vector3(1.8, 0.6, 1.8), "7a4829", 2)
+	game.district.solid_cyl(c + Vector3(-14, 0.8, -10), 0.95, 1.6, game.district, 1, false)
 	toys.part(self, c + Vector3(-14, 1.0, -10), Vector3(1.1, 1.4, 1.1), "ff7925", 1)
 	toys.part(self, c + Vector3(-14, 1.5, -10), Vector3(0.6, 0.9, 0.6), "ffd440", 1)
 	# Log Cabin
@@ -179,7 +196,7 @@ func _build_forest(c: Vector3) -> void:
 		add_child(bear)
 		toys.part(bear, Vector3(0, 0.3, 0), Vector3(1.4, 1.1, 1.8), "6e4228", 1)
 		toys.part(bear, Vector3(0, 0.9, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
-		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0})
+		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0, "kind": "bear", "sfx": "13_dino_roar.wav", "excited": 0.0})
 	_zone_sign(c + Vector3(0, 7.5, -18), "PINEWOOD FOREST", "9bdd43")
 
 
@@ -194,9 +211,10 @@ func _build_quarry(c: Vector3) -> void:
 	game.district.solid(c + Vector3(-18, 3.0, -18), Vector3(9, 6, 8))
 	toys.part(self, c + Vector3(-18, 6.5, -18), Vector3(7, 1.8, 6), "203354")
 	toys.rod(self, c + Vector3(-13, 1.2, -14), c + Vector3(6, 5.5, -14), 1.4, "3b5377")
-	# Gravel mounds & chunky boulders
-	for i in 6:
-		var mp := c + Vector3(-20 + i * 9, 1.1, 18 + (i % 2) * 5)
+	# Gravel mounds & chunky boulders (flanking the X=90 highway cleanly)
+	var qxs := [-24.0, -15.0, -9.0, 9.0, 16.0, 25.0]
+	for i in qxs.size():
+		var mp := c + Vector3(qxs[i], 1.1, 18 + (i % 2) * 5)
 		toys.part(self, mp, Vector3(4.5, 2.2, 4.5), ["a87c52", "8a6440", "c49a6c"][i % 3], 1)
 		game.district.solid(mp, Vector3(4.5, 2.2, 4.5))
 	_zone_sign(c + Vector3(-18, 9.5, -18), "SUNSTONE QUARRY", "ffd440")
@@ -206,8 +224,8 @@ func _build_quarry(c: Vector3) -> void:
 func _build_suburbs(c: Vector3) -> void:
 	var cols := ["ff9ebb", "9bf6ff", "caffbf", "fdffb6", "bdb2ff", "ffd6a5"]
 	var spots := [
-		Vector3(-24, 0, -20), Vector3(0, 0, -22), Vector3(22, 0, -20),
-		Vector3(-24, 0, 20),  Vector3(0, 0, 22),  Vector3(22, 0, 20)
+		Vector3(-26, 0, -20), Vector3(-12, 0, -22), Vector3(14, 0, -20),
+		Vector3(-26, 0, 20),  Vector3(-12, 0, 22),  Vector3(14, 0, 20)
 	]
 	for i in spots.size():
 		var hp = c + spots[i]
@@ -227,16 +245,19 @@ func _build_suburbs(c: Vector3) -> void:
 		add_child(dog)
 		toys.part(dog, Vector3(0, 0.25, 0), Vector3(0.75, 0.65, 1.2), ["d99b52", "fff7db", "8d5b34"][i], 1)
 		toys.part(dog, Vector3(0, 0.65, 0.55), Vector3(0.55, 0.55, 0.55), ["d99b52", "fff7db", "8d5b34"][i], 1)
-		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5})
+		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5, "kind": "dog", "sfx": "08_boing_spring.wav", "excited": 0.0})
 	_zone_sign(c + Vector3(0, 7.5, -22), "SUNNY SUBURBS", "ff9ebb")
 
 
 # 5. TURQUOISE BEACH & HARBOR (+90, 0)
 func _build_beach(c: Vector3) -> void:
-	# Turquoise Ocean on the East half
-	toys.part(self, c + Vector3(22, -0.08, 0), Vector3(44, 0.2, 90), "20b8e6")
+	# Turquoise Ocean on the East half (clear of X=90 highway, with WaterBarrier for ground vehicles)
+	toys.part(self, c + Vector3(25, -0.08, 0), Vector3(38, 0.2, 90), "20b8e6")
+	game.district.solid(c + Vector3(25, 1.5, -24.5), Vector3(38, 3.0, 41.0), game.district, 8, false)
+	game.district.solid(c + Vector3(25, 1.5, 24.5), Vector3(38, 3.0, 41.0), game.district, 8, false)
+	game.district.solid(c + Vector3(34.5, 1.5, 0), Vector3(19.0, 3.0, 8.0), game.district, 8, false)
 	# Wooden Pier
-	toys.part(self, c + Vector3(10, 0.45, 0), Vector3(22, 0.35, 5.5), "9c6644")
+	toys.part(self, c + Vector3(14.5, 0.45, 0), Vector3(20, 0.35, 5.5), "9c6644")
 	# Colorful Beach Umbrellas
 	var ucols := ["ff424b", "ffcf44", "9b5de5", "27b3ff", "6df3c8"]
 	for i in 5:
@@ -245,7 +266,7 @@ func _build_beach(c: Vector3) -> void:
 		toys.part(self, up + Vector3(0, 3.1, 0), Vector3(4.2, 0.6, 4.2), ucols[i], 2)
 	# Tall Red & White Lighthouse with spinning beam!
 	var lh := c + Vector3(28, 0, -26)
-	game.district.solid(lh+Vector3.UP*3,Vector3(4,6,4))
+	game.district.solid_cyl(lh + Vector3.UP * 3, 2.2, 6.0)
 	for i in 5:
 		toys.part(self, lh + Vector3(0, 1.2 + i * 2.2, 0), Vector3(4.4 - i * 0.4, 2.2, 4.4 - i * 0.4), "ff424b" if i % 2 == 0 else "ffffff", 2)
 	lighthouse_beam = Node3D.new()
@@ -269,7 +290,7 @@ func _build_beach(c: Vector3) -> void:
 		dl.position = dp
 		add_child(dl)
 		toys.part(dl, Vector3.ZERO, Vector3(0.9, 0.8, 2.6), "4cc9f0", 1)
-		dolphins.append([dl, dp, i * 3.1])
+		dolphins.append([dl, dp, i * 3.1, 0.0])
 	_zone_sign(c + Vector3(28, 15.0, -26), "TURQUOISE BEACH", "72e1ff")
 
 
@@ -317,6 +338,7 @@ func _build_farm(c: Vector3) -> void:
 	toys.part(self, bp + Vector3(8.5, 10.2, -1), Vector3(4.2, 2.2, 4.2), "e63946", 1)
 	# Spinning Farm Windmill
 	toys.part(self, c + Vector3(-20, 4.0, -18), Vector3(0.7, 8.0, 0.7), "94a3b8", 2)
+	game.district.solid_cyl(c + Vector3(-20, 2.0, -18), 0.65, 4.0)
 	farm_windmill = Node3D.new()
 	farm_windmill.position = c + Vector3(-20, 7.6, -17.3)
 	add_child(farm_windmill)
@@ -332,7 +354,7 @@ func _build_farm(c: Vector3) -> void:
 		add_child(an)
 		toys.part(an, Vector3(0, 0.25, 0), Vector3(1.1, 0.85, 1.4), a_cols[i], 1)
 		toys.part(an, Vector3(0, 0.55, 0.72), Vector3(0.65, 0.6, 0.65), "203354" if i % 2 == 0 else a_cols[i], 1)
-		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5})
+		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5, "kind": "farm", "sfx": "12_cow_moo.wav", "excited": 0.0})
 	_zone_sign(bp + Vector3(0, 9.5, 0), "MEADOW FARM", "ffcf44")
 
 
@@ -342,6 +364,8 @@ func _build_amusement(c: Vector3) -> void:
 	var fw_base := c + Vector3(20, 0, -16)
 	toys.rod(self, fw_base + Vector3(-4, 0, 0), fw_base + Vector3(0, 11, 0), 0.5, "fff7db")
 	toys.rod(self, fw_base + Vector3(4, 0, 0), fw_base + Vector3(0, 11, 0), 0.5, "fff7db")
+	game.district.solid(fw_base + Vector3(-3.5, 1.5, 0), Vector3(1.4, 3.0, 1.4))
+	game.district.solid(fw_base + Vector3(3.5, 1.5, 0), Vector3(1.4, 3.0, 1.4))
 	ferris_wheel = Node3D.new()
 	ferris_wheel.position = fw_base + Vector3(0, 11, 0.8)
 	add_child(ferris_wheel)
@@ -356,6 +380,7 @@ func _build_amusement(c: Vector3) -> void:
 	# Spinning Carousel!
 	var cp := c + Vector3(-20, 0, 18)
 	toys.part(self, cp + Vector3(0, 0.3, 0), Vector3(10.5, 0.6, 10.5), "ff66b2", 2)
+	game.district.solid_cyl(cp + Vector3(0, 2.5, 0), 5.2, 5.0)
 	carousel = Node3D.new()
 	carousel.position = cp
 	add_child(carousel)
@@ -371,7 +396,7 @@ func _build_amusement(c: Vector3) -> void:
 	# Circus Big-Top Tent
 	var tent := c + Vector3(18, 0, 20)
 	toys.part(self, tent + Vector3(0, 2.6, 0), Vector3(13, 5.2, 13), "ff424b", 2)
-	game.district.solid(tent + Vector3(0, 2.6, 0), Vector3(13, 5.2, 13))
+	game.district.solid_cyl(tent + Vector3(0, 2.6, 0), 6.4, 5.2)
 	toys.part(self, tent + Vector3(0, 6.2, 0), Vector3(14, 3.0, 14), "fff7db", 1)
 	_zone_sign(fw_base + Vector3(0, 20.5, 0), "FUNFAIR PARK", "ff66b2")
 
@@ -406,6 +431,101 @@ func _build_emergent_chain() -> void:
 	toys.truck(chain_car_node, "police_car", {"body": "a65cef", "trim": "ffcf44"})
 	chain_stage = 0
 
+	# 4 Additional Playful Neighborhood Rescue Chains (Free Drive only!)
+	var chain_defs := [
+		{"pos": Vector3(-84, 0, -82), "col_a": "2375ee", "col_b": "ffcf44", "kind": "luggage", "vehicles": ["tow_truck", "mail_truck", "crane"]},
+		{"pos": Vector3(74, 0, -82),  "col_a": "a87c52", "col_b": "72e1ff", "kind": "crystal", "vehicles": ["bulldozer", "excavator", "dump_truck"]},
+		{"pos": Vector3(72, 0, 14),   "col_a": "f5d782", "col_b": "ffd440", "kind": "treasure", "vehicles": ["fire_truck", "excavator", "sar_helicopter"]},
+		{"pos": Vector3(-12, 0, 76),  "col_a": "f4c95d", "col_b": "ffffff", "kind": "hay", "vehicles": ["bulldozer", "dump_truck", "tow_truck"]},
+	]
+	for cd in chain_defs:
+		var base_p: Vector3 = game.district.safe(cd.pos, 2.0)
+		var sa := Node3D.new()
+		sa.position = base_p
+		add_child(sa)
+		for k in 3:
+			toys.part(sa, Vector3((k - 1) * 1.1, 0.55 + (k % 2) * 0.45, (k % 2) * 0.5), Vector3(1.15, 0.95, 1.15), cd.col_a, 1 if cd.kind in ["crystal", "hay"] else 0)
+		var pos_b: Vector3 = game.district.safe(base_p + Vector3(5.0, 0, 0), 1.8)
+		var sb := Node3D.new()
+		sb.position = pos_b + Vector3(0, 0.75, 0)
+		sb.visible = false
+		add_child(sb)
+		toys.part(sb, Vector3.ZERO, Vector3(1.6, 1.1, 1.2), cd.col_b, 1 if cd.kind == "crystal" else 0)
+		toys.part(sb, Vector3(0, 0.75, 0), Vector3(0.9, 0.45, 0.9), "ff424b", 1)
+		extra_chains.append({"stage_a": sa, "stage_b": sb, "pos": base_p, "pos_b": pos_b, "stage": 0, "cd": 0.0, "delay": 0.0, "vehicles": cd.vehicles})
+
+
+func _setup_ambience() -> void:
+	ambience_player = AudioStreamPlayer.new()
+	ambience_player.volume_db = -32.0
+	add_child(ambience_player)
+	ambience_streams["beach"] = _make_ambience_wav(0.18, 220.0, true)
+	ambience_streams["forest"] = _make_ambience_wav(0.11, 540.0, false)
+	ambience_streams["mountains"] = _make_ambience_wav(0.14, 320.0, true)
+	ambience_streams["amusement"] = _make_ambience_wav(0.12, 660.0, false)
+
+
+func _make_ambience_wav(mod_hz: float, tone_hz: float, airy: bool) -> AudioStreamWAV:
+	var sample := AudioStreamWAV.new()
+	sample.format = AudioStreamWAV.FORMAT_16_BITS
+	sample.mix_rate = 11025
+	var frames := 22050
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	var lp := 0.0
+	var seed_v := 1337
+	for i in frames:
+		var t := float(i) / 11025.0
+		var env := 0.55 + 0.45 * sin(TAU * mod_hz * t)
+		seed_v = (seed_v * 1103515245 + 12345) & 0x7fffffff
+		var white := (float(seed_v) / 2147483647.0) * 2.0 - 1.0
+		lp = lp * 0.92 + white * 0.08
+		var v := lp * 1450.0 * env if airy else (sin(TAU * tone_hz * t) * 260.0 * pow(maxf(0.0, sin(TAU * (mod_hz * 3.0) * t)), 3.0) + lp * 650.0 * env)
+		data.encode_s16(2 * i, clampi(int(v), -30000, 30000))
+	sample.data = data
+	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	sample.loop_end = frames
+	return sample
+
+
+func stop_ambience() -> void:
+	if is_instance_valid(ambience_player):
+		ambience_player.stop()
+	current_ambience = ""
+
+
+func show_zone_banner(z: Dictionary, force: bool = false) -> void:
+	current_zone_id = z.id
+	var last_t: float = float(zone_visit_times.get(z.id, -999.0))
+	if not force and (zone_clock - last_t) < ZONE_BANNER_COOLDOWN:
+		return
+	zone_visit_times[z.id] = zone_clock
+	banner_text = z.name
+	banner_icon = z.icon
+	banner_color = z.map_col
+	banner_timer = 3.2
+
+
+func on_horn_honked(origin: Vector3) -> void:
+	var reacted := false
+	var reaction_sfx := ""
+	for an in animals:
+		if origin.distance_to(an.node.position) < 16.0:
+			an.excited = 2.4
+			reacted = true
+			if reaction_sfx == "":
+				reaction_sfx = str(an.get("sfx", "08_boing_spring.wav"))
+	for dl in dolphins:
+		if origin.distance_to(dl[0].position) < 20.0:
+			dl[3] = 2.6
+			reacted = true
+			if reaction_sfx == "":
+				reaction_sfx = "15_slide_whistle_up.wav"
+	if reacted and animal_sfx_cd <= 0.0 and car != null and reaction_sfx != "":
+		animal_sfx_cd = 1.4
+		car.sound(reaction_sfx)
+		GameManager.haptic(18)
+
 
 func tick(dt: float, clock: float) -> void:
 	if car == null:
@@ -436,21 +556,57 @@ func tick(dt: float, clock: float) -> void:
 		b[0].position.y = b[1].y + sin(clock * 2.2 + b[2]) * 0.25
 		b[0].rotation.z = sin(clock * 1.8 + b[2]) * 0.1
 	for dl in dolphins:
-		var arc := sin(clock * 2.5 + dl[2])
-		dl[0].position.y = maxf(-0.3, arc * 2.4)
+		dl[3] = maxf(0.0, float(dl[3]) - dt)
+		var boost := 1.6 if dl[3] > 0.0 else 1.0
+		var arc := sin(clock * (4.2 if dl[3] > 0.0 else 2.5) + dl[2])
+		dl[0].position.y = maxf(-0.3, arc * 2.4 * boost)
 		dl[0].rotation.x = -cos(clock * 2.5 + dl[2]) * 0.6
+		dl[0].rotation.z = dl[3] * TAU if dl[3] > 0.0 else 0.0
 
 	for an in animals:
-		an.angle += dt * an.speed
+		var exc: float = maxf(0.0, float(an.get("excited", 0.0)) - dt)
+		an["excited"] = exc
+		an.angle += dt * an.speed * (1.8 if exc > 0.0 else 1.0)
 		var target_p: Vector3 = an.home + Vector3(cos(an.angle) * an.radius, 0.0, sin(an.angle) * an.radius)
 		var dir: Vector3 = target_p - an.node.position
 		dir.y = 0
-		if dir.length() > 0.05:
+		if exc > 0.0:
+			an.node.rotation.y += dt * 9.5
+		elif dir.length() > 0.05:
 			an.node.rotation.y = atan2(dir.x, dir.z)
-		an.node.position = Vector3(target_p.x, an.home.y + absf(sin(clock * 8.0 + an.angle)) * 0.25, target_p.z)
+		var hop := absf(sin(clock * 12.0 + an.angle)) * 1.45 if exc > 0.0 else absf(sin(clock * 8.0 + an.angle)) * 0.25
+		an.node.position = Vector3(target_p.x, an.home.y + hop, target_p.z)
+
+	zone_clock += dt
+	animal_sfx_cd = maxf(0.0, animal_sfx_cd - dt)
+	banner_timer = maxf(0.0, banner_timer - dt)
+	var active_zone := get_zone_at(car.position)
+	if active_zone.id != current_zone_id:
+		show_zone_banner(active_zone, false)
+	if is_instance_valid(ambience_player):
+		var want_amb: String = active_zone.id if (MusicManager.enabled and ambience_streams.has(active_zone.id)) else ""
+		if want_amb != current_ambience:
+			current_ambience = want_amb
+			if want_amb == "":
+				ambience_player.stop()
+			else:
+				ambience_player.stream = ambience_streams[want_amb]
+				ambience_player.play()
 
 	update_sky(dt)
-	if game.mode!=2:return
+	var free_mode := (game.mode == 2)
+	if is_instance_valid(fallen_tree_node):
+		fallen_tree_node.visible = free_mode and chain_stage == 0
+	if is_instance_valid(chain_car_node):
+		chain_car_node.visible = free_mode and chain_stage == 1
+	for ec in extra_chains:
+		ec.stage_a.visible = free_mode and ec.stage == 0
+		ec.stage_b.visible = free_mode and ec.stage == 1
+		if ec.stage == 1:
+			ec.stage_b.rotation.y += dt * 2.2
+	for c in collectibles:
+		c.node.visible = free_mode and not c.found
+	if not free_mode:return
 	# 2. Spin & collect Secret Golden Stars
 	for c in collectibles:
 		if c.found: continue
@@ -460,11 +616,12 @@ func tick(dt: float, clock: float) -> void:
 			c.found = true
 			c.node.visible = false
 			secrets_found += 1
-			GameManager.profile.secret_zones.append(c.zone)
+			if not c.zone in GameManager.profile.secret_zones:
+				GameManager.profile.secret_zones.append(c.zone)
 			GameManager.total_stars += 1
 			GameManager.save_profile()
 			GameManager.haptic(35)
-			car.sound("20_trumpet_charge.wav")
+			car.sound("07_party_kazoo.wav" if secrets_found >= 9 else "20_trumpet_charge.wav")
 			VoiceManager.named("Great work, {kid}!")
 
 	# 3. Emergent Multi-Step Rescue Chain (Fallen Tree -> Broken Car -> Bonus Star!)
@@ -491,6 +648,29 @@ func tick(dt: float, clock: float) -> void:
 			chain_stage = 0
 			fallen_tree_node.visible = true
 			chain_car_node.visible = false
+
+	# 3b. Neighborhood Emergent Chains (Airport, Quarry, Beach, Farm!)
+	for ec in extra_chains:
+		if ec.stage == 0:
+			if car.position.distance_to(ec.pos) < 5.8 and (car.vehicle_type in ec.vehicles or car.siren_active):
+				ec.stage = 1
+				ec.delay = 0.8
+				car.sound("08_boing_spring.wav")
+				GameManager.haptic(22)
+		elif ec.stage == 1:
+			ec.delay = maxf(0.0, float(ec.delay) - dt)
+			if ec.delay <= 0.0 and car.position.distance_to(ec.pos_b) < 5.5:
+				ec.stage = 2
+				ec.cd = 30.0
+				GameManager.total_stars += 1
+				GameManager.save_profile()
+				car.sound("20_trumpet_charge.wav")
+				GameManager.haptic(35)
+				VoiceManager.named("Great work, {kid}!")
+		else:
+			ec.cd -= dt
+			if ec.cd <= 0.0 and car.position.distance_to(ec.pos) > 30.0:
+				ec.stage = 0
 
 func update_sky(dt):
 	# 4. Dynamic Day/Night Auto-Cycle (when enabled)

@@ -14,16 +14,67 @@ const navy="223956"
 func piece(pos,size,c,kind=0):
 	if not batches.has(kind):batches[kind]=[]
 	batches[kind].append([Transform3D(Basis.from_scale(size),pos),Color(c)])
-func solid(pos,size,parent=self):
+func solid(pos,size,parent=self,layer=1,add_to_blocks=true):
 	var body=StaticBody3D.new()
+	body.collision_layer=layer
+	body.collision_mask=0
 	parent.add_child(body)
 	body.position=pos
 	var hit=CollisionShape3D.new()
 	body.add_child(hit)
 	hit.shape=BoxShape3D.new()
 	hit.shape.size=size
-	if parent==self:blocks.append(Rect2(Vector2(pos.x-size.x/2,pos.z-size.z/2),Vector2(size.x,size.z)))
+	if parent==self and add_to_blocks:blocks.append(Rect2(Vector2(pos.x-size.x/2,pos.z-size.z/2),Vector2(size.x,size.z)))
 	return body
+func solid_cyl(pos,radius,height,parent=self,layer=1,add_to_blocks=true):
+	var body=StaticBody3D.new()
+	body.collision_layer=layer
+	body.collision_mask=0
+	parent.add_child(body)
+	body.position=pos
+	var hit=CollisionShape3D.new()
+	body.add_child(hit)
+	var shape=CylinderShape3D.new()
+	shape.radius=radius
+	shape.height=height
+	hit.shape=shape
+	if parent==self and add_to_blocks:blocks.append(Rect2(Vector2(pos.x-radius,pos.z-radius),Vector2(radius*2.0,radius*2.0)))
+	return body
+func resolve_circle(pos:Vector3,vel:Vector3,radius:float)->Array:
+	var p:=pos
+	var v:=vel
+	for rect in blocks:
+		var cx:=clampf(p.x,rect.position.x,rect.end.x)
+		var cz:=clampf(p.z,rect.position.y,rect.end.y)
+		var dx:=p.x-cx
+		var dz:=p.z-cz
+		var d2:=dx*dx+dz*dz
+		if d2<radius*radius:
+			var nx:=0.0
+			var nz:=0.0
+			var push:=0.0
+			if d2>0.00001:
+				var d:=sqrt(d2)
+				nx=dx/d
+				nz=dz/d
+				push=radius-d
+			else:
+				var left:=p.x-rect.position.x
+				var right:=rect.end.x-p.x
+				var top:=p.z-rect.position.y
+				var bottom:=rect.end.y-p.z
+				var m:=minf(minf(left,right),minf(top,bottom))
+				if m==left:nx=-1.0;push=left+radius
+				elif m==right:nx=1.0;push=right+radius
+				elif m==top:nz=-1.0;push=top+radius
+				else:nz=1.0;push=bottom+radius
+			p.x+=nx*push
+			p.z+=nz*push
+			var vn:=v.x*nx+v.z*nz
+			if vn<0.0:
+				v.x-=1.6*vn*nx
+				v.z-=1.6*vn*nz
+	return [p,v]
 func valid(p,pad=2.25):
 	for rect in blocks:
 		if rect.grow(pad).has_point(Vector2(p.x,p.z)):return false
@@ -113,11 +164,11 @@ func build(g):
 			piece(Vector3(x-3+n,.38,z-4.8),Vector3(1.18,.78,.92),"389462",1)
 			piece(Vector3(x-3+n,.76,z-4.8),Vector3(.32,.3,.32),"ffe582" if n%2 else "ff7294",1)
 	for k in [-1,1]:
-		solid(Vector3(136*k,2,0),Vector3(2,6,274))
-		solid(Vector3(0,2,136*k),Vector3(274,6,2))
-		for z in [-29,-12,2,19]:
+		solid(Vector3(134*k,2,0),Vector3(2,10,270),self,16,false)
+		solid(Vector3(0,2,134*k),Vector3(270,10,2),self,16,false)
+		for z in ([-30,-11,11] if k==-1 else [-30,-11]):
 			house(k*33,z,4+int(abs(z))%5)
-		for x in [-28,-12,3,18,33]:
+		for x in [-28,-11,11,28]:
 			tree(x,k*27,3)
 		for x in [-22,0,22]:
 			for j in [-1,1]:
@@ -126,7 +177,7 @@ func build(g):
 	house(22,-35,9)
 	for x in [-35,-13,9,31]:
 		for z in [-38,38]:solid(Vector3(x,1.6,z),Vector3(7.2,3.4,4.2))
-	for k in [-1,1]:solid(Vector3(-22+k*2,1.8,12),Vector3(.95,3.6,1.55))
+	for k in [-1,1]:solid(Vector3(-22+k*2.75,1.8,12),Vector3(.95,3.6,1.55))
 	for n in 32:
 		var z=-32+n*2
 		if abs(z)<4 or abs(abs(z)-22)<4:continue
@@ -215,6 +266,8 @@ func directions(start,finish):
 func traffic_init():
 	for i in 2:
 		var body=CharacterBody3D.new()
+		body.collision_layer=4
+		body.collision_mask=1|2|4
 		add_child(body)
 		body.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
 		var shape=CollisionShape3D.new()
@@ -235,13 +288,13 @@ func traffic_tick(dt,player):
 		var dir=a[1]
 		var base_z=dir*1.95
 		var yielding=player.siren_active and not player.flight and player.position.distance_to(car.position)<14.0
-		var target_z=base_z+(dir*1.15 if yielding else 0.0)
+		var target_z=base_z+(dir*0.75 if yielding else 0.0)
 		car.move_and_collide(Vector3(0,0,(target_z-car.position.z)*minf(1.0,dt*4.5)))
 		a[2]=move_toward(a[2],0.0 if yielding else 4.0,dt*(10 if yielding else 3))
 		var advance=(player.position.x-car.position.x)*dir
 		if not player.flight and abs(player.position.z-car.position.z)<3.35 and advance>=-1 and advance<6:continue
 		if car.position.x*dir>39:
-			if player.position.distance_to(Vector3(-dir*39,0,car.position.z))<7:continue
+			if not player.flight and player.position.distance_to(Vector3(-dir*39,0,car.position.z))<8.5:continue
 			car.position.x=-dir*39
 			car.reset_physics_interpolation()
 		car.move_and_collide(Vector3(dir*dt*a[2],0,0))

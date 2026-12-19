@@ -41,6 +41,13 @@ var mud_tracks: Array = []           # [MeshInstance3D, float life]
 var mud_track_t: float = 0.0
 var mud_timer: float = 0.0
 var rainbow_timer: float = 0.0
+var rainbow_mat: StandardMaterial3D = null
+var rainbow_orig_mats: Dictionary = {}
+var dig_anim_t: float = 0.0
+var shove_anim_t: float = 0.0
+var fx_puffs: Array = []             # [MeshInstance3D, Vector3 vel, float life, float max_life]
+var dust_t: float = 0.0
+var prev_jumping: float = 0.0
 
 # --- Silly Getaway Car (Police Chase Toy) ---
 var getaway_node: Node3D = null
@@ -107,8 +114,8 @@ func _build_toy_world() -> void:
 		toys.part(fn, Vector3(0, 0.75, 0), Vector3(3.1, 0.18, 0.14), "fff7db")
 		fences.append({"node": fn, "home": fp, "broken_t": 0.0})
 
-	# 5. Bouncy Inflatable Pillars (3)
-	var inf_spots := [Vector3(-6, 0, 11), Vector3(6, 0, -11), Vector3(24, 0, 0)]
+	# 5. Bouncy Inflatable Pillars (3, clear of parked cars & roads)
+	var inf_spots := [Vector3(-4.0, 0, 15.8), Vector3(6, 0, -11), Vector3(24, 0, 0)]
 	for ip in inf_spots:
 		var inf := Node3D.new()
 		inf.position = ip
@@ -159,13 +166,46 @@ func _build_toy_world() -> void:
 func reset_vehicle_state() -> void:
 	equip_active = false
 	heli_landed = false
+	if car:
+		car.landed = false
 	attached_prop = {}
+	_restore_rainbow_mats()
+	rainbow_timer = 0.0
+	mud_timer = 0.0
+	dig_anim_t = 0.0
+	shove_anim_t = 0.0
+	prev_jumping = 0.0
+	if car:
+		car.anim_state.clear()
 	if is_instance_valid(cable_mesh):
 		cable_mesh.visible = false
 	if is_instance_valid(stretcher_node):
 		stretcher_node.queue_free()
 		stretcher_node = null
 	stretcher_out = false
+
+
+func clear_ephemeral() -> void:
+	for wd in water_drops:
+		if is_instance_valid(wd[0]): wd[0].queue_free()
+	water_drops.clear()
+	for mt in mud_tracks:
+		if is_instance_valid(mt[0]): mt[0].queue_free()
+	mud_tracks.clear()
+	for pf in fx_puffs:
+		if is_instance_valid(pf[0]): pf[0].queue_free()
+	fx_puffs.clear()
+	getaway_active = false
+	if is_instance_valid(getaway_node):
+		getaway_node.queue_free()
+		getaway_node = null
+
+
+func _restore_rainbow_mats() -> void:
+	for mesh in rainbow_orig_mats:
+		if is_instance_valid(mesh):
+			mesh.material_override = rainbow_orig_mats[mesh]
+	rainbow_orig_mats.clear()
 
 
 func reset_all_toys() -> void:
@@ -283,12 +323,14 @@ func trigger_equipment() -> void:
 		return
 
 	if t == "bulldozer":
+		shove_anim_t = 1.0
 		# Big forward shove wave!
 		var fwd: Vector3 = car.transform.basis.z
 		for p in props:
 			if p.pos.distance_to(car.position) < 7.5:
 				p.vel = (p.pos - car.position).normalized() * 18.0 + fwd * 8.0
 				p.vel.y = 0
+		spawn_splash(car.position + fwd * 2.5, "d9a16c", 6)
 		car.sound("02_big_air_horn.wav")
 		return
 
@@ -307,6 +349,7 @@ func trigger_equipment() -> void:
 		return
 
 	if t == "excavator":
+		dig_anim_t = 1.0
 		var spot: Vector3 = car.position + car.transform.basis.z * 3.2
 		var hole := Node3D.new()
 		hole.position = Vector3(spot.x, 0.08, spot.z)
@@ -317,6 +360,7 @@ func trigger_equipment() -> void:
 		if dug_holes.size() > 12:
 			var old_h = dug_holes.pop_front()
 			if is_instance_valid(old_h): old_h.queue_free()
+		spawn_splash(spot, "8d5b34", 6)
 		car.sound("16_tuba_oompah.wav")
 		return
 
@@ -353,6 +397,7 @@ func trigger_equipment() -> void:
 			car.sound("19_robot_beep.wav")
 		else:
 			heli_landed = not heli_landed
+			car.landed = heli_landed
 			car.sound("15_slide_whistle_up.wav")
 
 
@@ -369,6 +414,14 @@ func on_horn_honked() -> void:
 
 func trigger_rainbow_wash() -> void:
 	rainbow_timer = 15.0
+	if rainbow_mat == null:
+		rainbow_mat = StandardMaterial3D.new()
+		rainbow_mat.roughness = 0.55
+	if car and is_instance_valid(car.model) and rainbow_orig_mats.is_empty():
+		for child in car.model.get_children():
+			if child is MeshInstance3D and child.material_override is StandardMaterial3D:
+				rainbow_orig_mats[child] = child.material_override
+				child.material_override = rainbow_mat
 	GameManager.haptic(25)
 
 
@@ -398,15 +451,85 @@ func _nearest_prop(origin: Vector3, max_d: float) -> Dictionary:
 	return best
 
 
+func spawn_splash(origin: Vector3, color: String, count: int = 5) -> void:
+	for i in count:
+		if fx_puffs.size() >= 34:
+			var old = fx_puffs.pop_front()
+			if is_instance_valid(old[0]): old[0].queue_free()
+		var ang := i * TAU / maxf(1.0, float(count)) + randf_range(-0.3, 0.3)
+		var spd := randf_range(2.2, 4.8)
+		var puff = toys.part(self, origin + Vector3(0, 0.35, 0), Vector3.ONE * randf_range(0.32, 0.54), color, 1)
+		fx_puffs.append([puff, Vector3(cos(ang) * spd, randf_range(2.6, 4.6), sin(ang) * spd), 0.55, 0.55])
+
+
+func tick_fx(dt: float) -> void:
+	if car == null:
+		return
+	dig_anim_t = maxf(0.0, dig_anim_t - dt * 1.6)
+	shove_anim_t = maxf(0.0, shove_anim_t - dt * 2.2)
+	car.anim_state["spray"] = equip_active and car.vehicle_type == "fire_truck"
+	car.anim_state["dumped"] = (not dump_loaded) and car.vehicle_type == "dump_truck"
+	car.anim_state["dig"] = dig_anim_t
+	car.anim_state["shove"] = shove_anim_t
+
+	# Landing splash ring after jumping a ramp or trampoline
+	if prev_jumping > 0.0 and car.jumping <= 0.0 and not car.flight:
+		spawn_splash(car.position, "eef7ff", 6)
+	prev_jumping = car.jumping
+
+	# Biome-colored wheel dust puffs & weather spray behind rear wheels
+	if not car.flight and car.jumping <= 0.0 and car.velocity.length() > 3.2:
+		dust_t -= dt
+		if dust_t <= 0.0:
+			dust_t = 0.095
+			var col := "d9e2ec"
+			if game and game.weather == 1:
+				col = "b2e6ff"
+			elif game and game.weather == 2:
+				col = "ffffff"
+			elif mud_timer > 0.0:
+				col = "8d5b34"
+			elif game and game.zones:
+				var zid: String = game.zones.get_zone_at(car.position).id
+				match zid:
+					"quarry": col = "d9a16c"
+					"beach": col = "f5d782"
+					"mountains": col = "eef7ff"
+					"farm": col = "c8a96e"
+					"forest": col = "6db86a"
+					_: col = "e5edf5"
+			if fx_puffs.size() >= 34:
+				var old = fx_puffs.pop_front()
+				if is_instance_valid(old[0]): old[0].queue_free()
+			var side := -0.75 if (fx_puffs.size() % 2 == 0) else 0.75
+			var rear := car.position - car.transform.basis.z * 1.65 + car.transform.basis.x * side + Vector3(0, 0.25, 0)
+			var puff = toys.part(self, rear, Vector3.ONE * 0.36, col, 1)
+			var pvel := -car.velocity * 0.15 + Vector3(randf_range(-0.6, 0.6), randf_range(0.9, 1.8), randf_range(-0.6, 0.6))
+			fx_puffs.append([puff, pvel, 0.45, 0.45])
+
+	for i in range(fx_puffs.size() - 1, -1, -1):
+		var pf = fx_puffs[i]
+		var node: MeshInstance3D = pf[0]
+		pf[2] -= dt
+		if not is_instance_valid(node) or pf[2] <= 0.0:
+			if is_instance_valid(node): node.queue_free()
+			fx_puffs.remove_at(i)
+			continue
+		pf[1].y -= 6.5 * dt
+		node.position += pf[1] * dt
+		node.position.y = maxf(0.12, node.position.y)
+		var ratio: float = pf[2] / pf[3]
+		var s := lerpf(0.05, 0.52, sin(ratio * PI))
+		node.scale = Vector3.ONE * s
+
+
 func tick(dt: float, clock: float) -> void:
 	if car == null:
 		return
 
-	# 1. Helicopter landing override
-	if car.flight and is_instance_valid(car.model) and heli_landed:
-		car.model.position.y = lerpf(car.model.position.y, 0.25, minf(1.0, dt * 6.0))
-		car.model.rotation.x = 0.0
-		car.model.rotation.z = 0.0
+	# 1. Sync helicopter landing state cleanly with VehicleController
+	if car.flight:
+		car.landed = heli_landed
 
 	# 2. Fire Truck Continuous Water Cannon
 	if equip_active and car.vehicle_type == "fire_truck":
@@ -496,8 +619,12 @@ func tick(dt: float, clock: float) -> void:
 				p.vel.y = 0.0
 		p.vel.x = move_toward(p.vel.x, 0.0, dt * 9.0)
 		p.vel.z = move_toward(p.vel.z, 0.0, dt * 9.0)
-		p.pos.x = clampf(p.pos.x, -39.0, 39.0)
-		p.pos.z = clampf(p.pos.z, -39.0, 39.0)
+		if p.pos.y <= p.home.y + 1.5 and game and game.district:
+			var resolved: Array = game.district.resolve_circle(p.pos, p.vel, p.radius)
+			p.pos = resolved[0]
+			p.vel = resolved[1]
+		p.pos.x = clampf(p.pos.x, -130.0, 130.0)
+		p.pos.z = clampf(p.pos.z, -130.0, 130.0)
 		p.node.position = p.pos
 		if Vector2(p.vel.x, p.vel.z).length() > 0.4:
 			p.node.rotation.x += p.vel.z * dt * 0.8
@@ -534,6 +661,7 @@ func tick(dt: float, clock: float) -> void:
 			inf.wobble = 1.2
 			var away = (car.position - inf.pos)
 			away.y = 0
+			if away.length() < 0.05: away = Vector3.RIGHT
 			car.kick = away.normalized() * 9.5
 			car.bump = 0.34
 			car.sound("08_boing_spring.wav")
@@ -586,24 +714,27 @@ func tick(dt: float, clock: float) -> void:
 			mud_tracks[i][0].queue_free()
 			mud_tracks.remove_at(i)
 
-	# 11. Rainbow Car Wash Shimmer (15 seconds!)
+	# 11. Rainbow Car Wash Shimmer (15 seconds, zero per-frame material leaks!)
 	if rainbow_timer > 0.0:
 		rainbow_timer = maxf(0.0, rainbow_timer - dt)
-		if is_instance_valid(car.model):
-			var col := Color.from_hsv(fposmod(clock * 0.8, 1.0), 0.78, 1.0)
-			for child in car.model.get_children():
-				if child is MeshInstance3D and child.material_override is StandardMaterial3D:
-					child.material_override = child.material_override.duplicate()
-					child.material_override.albedo_color = col
+		if rainbow_mat != null:
+			rainbow_mat.albedo_color = Color.from_hsv(fposmod(clock * 0.8, 1.0), 0.78, 1.0)
 		if rainbow_timer == 0.0:
-			car.configure_vehicle(car.vehicle_type)
+			_restore_rainbow_mats()
 
-	# 12. Silly Getaway Car loop
+	# 12. Silly Getaway Car loop (follows actual +-22 Downtown perimeter roads cleanly)
 	if getaway_active and is_instance_valid(getaway_node):
-		getaway_angle += dt * 0.45
-		var gx := cos(getaway_angle) * 22.0
-		var gz := sin(getaway_angle) * 22.0
-		var next_p := Vector3(gx, 0.0, gz)
+		getaway_angle = fposmod(getaway_angle + dt * 11.0, 176.0)
+		var seg := getaway_angle
+		var next_p := Vector3.ZERO
+		if seg < 44.0:
+			next_p = Vector3(-22.0 + seg, 0.0, -22.0)
+		elif seg < 88.0:
+			next_p = Vector3(22.0, 0.0, -22.0 + (seg - 44.0))
+		elif seg < 132.0:
+			next_p = Vector3(22.0 - (seg - 88.0), 0.0, 22.0)
+		else:
+			next_p = Vector3(-22.0, 0.0, 22.0 - (seg - 132.0))
 		var dir := next_p - getaway_node.position
 		if dir.length() > 0.01:
 			getaway_node.rotation.y = atan2(dir.x, dir.z)

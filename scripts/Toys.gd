@@ -136,6 +136,12 @@ func get_pattern_texture(pname:String)->ImageTexture:
 					var hy=-(fposmod(v*3.0,1.0)-0.5)*2.6
 					var eq=pow(hx*hx+hy*hy-0.65,3.0)-hx*hx*hy*hy*hy
 					if eq<0.0:col=Color("ff477e")
+				"gold":
+					var shine=0.5+0.5*sin((u+v)*TAU*2.0)
+					col=Color("ffd440").lerp(Color("fff8c4"),shine*0.55)
+					var gx2=absf(fposmod(u*3.0,1.0)-0.5)
+					var gy2=absf(fposmod(v*3.0,1.0)-0.5)
+					if (gx2+gy2)<0.18:col=Color("ffffff")
 			img.set_pixel(x,y,col)
 	var tex:=ImageTexture.create_from_image(img)
 	pattern_cache[pname]=tex
@@ -181,7 +187,8 @@ func _build_truck(p, t, skin: Dictionary = {}):
 	part(p, Vector3(0, top, z), Vector3(1.86, 0.14, 1.85), accent_white if cop else c)
 
 	for s in [-1, 1]:
-		part(p, Vector3(s * 0.67, 0.78, 1.93), Vector3(0.36, 0.23, 0.09), "fff59a")
+		var hl = part(p, Vector3(s * 0.67, 0.78, 1.93), Vector3(0.36, 0.23, 0.09), "fff59a")
+		hl.set_meta("headlight", true)
 		part(p, Vector3(s * 0.85, top - 0.4, z), Vector3(0.05, 0.52, 1.45), glass)
 		part(p, Vector3(s * 0.95, 0.75, -1.24), Vector3(0.12, 0.2, 1.14), accent_white)
 		if cop:
@@ -214,10 +221,14 @@ func _build_truck(p, t, skin: Dictionary = {}):
 					for i in 4:
 						part(p, Vector3(s, 1.15 + i * 0.2, -1), Vector3(0.04, 0.15, 1.48), gray)
 			if t == "fire_truck":
+				var ladder := Node3D.new()
+				ladder.name = "LadderPivot"
+				ladder.position = Vector3(0, 2.42, -1.5)
+				p.add_child(ladder)
 				for s in [-1, 1]:
-					part(p, Vector3(s * 0.52, 2.42, 0), Vector3(0.13, 0.16, 4.55), accent_white)
+					part(ladder, Vector3(s * 0.52, 0.0, 1.5), Vector3(0.13, 0.16, 4.55), accent_white)
 				for i in 10:
-					part(p, Vector3(0, 2.43, -2 + i * 0.45), Vector3(1, 0.1, 0.1), accent_white)
+					part(ladder, Vector3(0, 0.01, -0.5 + i * 0.45), Vector3(1, 0.1, 0.1), accent_white)
 		"tow_truck", "crane":
 			var a = Vector3(0, 1, -0.36)
 			var b = Vector3(0, 3.25, -2.7) if work else Vector3(0, 2.36, -2.34)
@@ -231,20 +242,33 @@ func _build_truck(p, t, skin: Dictionary = {}):
 					part(p, Vector3(0, 1.32, -0.22 - i * 0.38), Vector3(1.89, 0.53, 0.18), accent_sun).rotation.x = 0.4
 		"excavator":
 			part(p, Vector3(0, 1.34, -1), Vector3(1.8, 0.76, 1.72), c)
-			rod(p, Vector3(0.8, 1, 1), Vector3(0.8, 3.05, 2.28), 0.32, accent_sun)
-			rod(p, Vector3(0.8, 3.05, 2.28), Vector3(0.8, 1.18, 3.1), 0.31, accent_sun)
-			part(p, Vector3(0.8, 1, 3.05), Vector3(1.28, 0.8, 0.84), ink).rotation.x = 0.45
+			var arm := Node3D.new()
+			arm.name = "ArmPivot"
+			arm.position = Vector3(0.8, 1.0, 1.0)
+			p.add_child(arm)
+			rod(arm, Vector3.ZERO, Vector3(0, 2.05, 1.28), 0.32, accent_sun)
+			rod(arm, Vector3(0, 2.05, 1.28), Vector3(0, 0.18, 2.1), 0.31, accent_sun)
+			part(arm, Vector3(0, 0.0, 2.05), Vector3(1.28, 0.8, 0.84), ink).rotation.x = 0.45
 		"dump_truck":
+			var bed := Node3D.new()
+			bed.name = "BedPivot"
+			bed.position = Vector3(0, 1.0, -2.0)
+			p.add_child(bed)
 			for s in [-1, 1]:
-				part(p, Vector3(s * 0.96, 1.62, -1.18), Vector3(0.18, 1.24, 2.36), accent_sun)
+				part(bed, Vector3(s * 0.96, 0.62, 0.82), Vector3(0.18, 1.24, 2.36), accent_sun)
 				for i in 4:
-					part(p, Vector3(s * 1.07, 1.62, -0.3 - i * 0.54), Vector3(0.1, 1, 0.11), "e17b15")
-			part(p, Vector3(0, 1.56, -2.28), Vector3(2, 1.23, 0.17), accent_sun)
-			part(p, Vector3(0, 1.7, -1.1), Vector3(1.95, 1.55, 2.26), "ab663d", 1)
+					part(bed, Vector3(s * 1.07, 0.62, 1.7 - i * 0.54), Vector3(0.1, 1, 0.11), "e17b15")
+			part(bed, Vector3(0, 0.56, -0.28), Vector3(2, 1.23, 0.17), accent_sun)
+			var dirt = part(bed, Vector3(0, 0.7, 0.9), Vector3(1.95, 1.55, 2.26), "ab663d", 1)
+			dirt.name = "DirtLoad"
 		"bulldozer":
 			part(p, Vector3(0, 1.25, -1), Vector3(1.81, 0.72, 1.7), c)
-			part(p, Vector3(0, 0.71, 2.38), Vector3(2.94, 1.26, 0.36), accent_sun).rotation.x = -0.18
-			part(p, Vector3(0, 0.19, 2.56), Vector3(2.95, 0.23, 0.23), gray)
+			var blade := Node3D.new()
+			blade.name = "BladePivot"
+			blade.position = Vector3(0, 0.5, 2.0)
+			p.add_child(blade)
+			part(blade, Vector3(0, 0.21, 0.38), Vector3(2.94, 1.26, 0.36), accent_sun).rotation.x = -0.18
+			part(blade, Vector3(0, -0.31, 0.56), Vector3(2.95, 0.23, 0.23), gray)
 
 func _build_helicopter(p, t: String, skin: Dictionary = {}) -> void:
 	var defaults := {
@@ -369,12 +393,39 @@ func decorate(p,t):
 	n.render_priority=5
 	p.add_child(n)
 	n.position=Vector3(0,3.18,0.5) if t.ends_with("helicopter") else Vector3(0,2.84 if t!="police_car" else 2.38,0.72)
-func animate(p,dt):
+func animate(p,dt,state:Dictionary={}):
+	var t_ms:=Time.get_ticks_msec()*0.001
 	if p.has_node("MainRotor"):
 		p.get_node("MainRotor").rotation.y+=dt*17
 		p.get_node("TailRotor").rotation.x+=dt*22
 	if p.has_node("Topper"):
-		p.get_node("Topper").offset.y=sin(Time.get_ticks_msec()*0.004)*10
+		p.get_node("Topper").offset.y=sin(t_ms*4.0)*10
+	if p.has_node("LadderPivot"):
+		var lp=p.get_node("LadderPivot")
+		var target_x:=-0.46+sin(t_ms*5.0)*0.06 if state.get("spray",false) else 0.0
+		lp.rotation.x=lerpf(lp.rotation.x,target_x,minf(1.0,dt*6.0))
+	if p.has_node("BedPivot"):
+		var bp=p.get_node("BedPivot")
+		var dumped:bool=bool(state.get("dumped",false))
+		bp.rotation.x=lerpf(bp.rotation.x,-0.55 if dumped else 0.0,minf(1.0,dt*6.0))
+		if bp.has_node("DirtLoad"):
+			bp.get_node("DirtLoad").visible=not dumped
+	if p.has_node("ArmPivot"):
+		var ap=p.get_node("ArmPivot")
+		var dig_t:float=float(state.get("dig",0.0))
+		var target_a:=sin(dig_t*PI)*0.48 if dig_t>0.0 else 0.0
+		ap.rotation.x=lerpf(ap.rotation.x,target_a,minf(1.0,dt*10.0))
+	if p.has_node("BladePivot"):
+		var bl=p.get_node("BladePivot")
+		var shove_t:float=float(state.get("shove",0.0))
+		var target_z:=sin(shove_t*PI)*0.42 if shove_t>0.0 else 0.0
+		bl.position.z=lerpf(bl.position.z,2.0+target_z,minf(1.0,dt*12.0))
+		bl.rotation.x=lerpf(bl.rotation.x,-target_z*0.35,minf(1.0,dt*12.0))
+	# Playful subtle headlight blink when parked or in showcase
+	var blink:=fposmod(t_ms,4.5)<0.16
+	for child in p.get_children():
+		if child is MeshInstance3D and child.has_meta("headlight"):
+			child.scale=Vector3(0.42,0.28,0.12) if (state.get("idle",false) and blink) else Vector3(0.36,0.23,0.09)
 
 # A small rounded edge catches light on the toy cabins. Share meshes by size.
 var beveled={}

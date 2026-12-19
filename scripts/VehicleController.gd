@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal horn_honked
+
 @export var max_speed: float = 10.5
 @export var acceleration: float = 20.0
 @export var friction: float = 38.0
@@ -24,7 +26,14 @@ var audio_player: AudioStreamPlayer
 var playback: AudioStreamGeneratorPlayback
 
 var horn=AudioStreamPlayer.new()
+var bump_sfx=AudioStreamPlayer.new()
 var rotor=AudioStreamPlayer.new()
+const POP_SFX=preload("res://audio/pop.wav")
+const LAYER_SOLIDS:=1
+const LAYER_PLAYER:=2
+const LAYER_TRAFFIC:=4
+const LAYER_WATER:=8
+const LAYER_BOUNDS:=16
 var signal_mode=0
 var tones=[AudioStreamPlayer.new(),AudioStreamPlayer.new()]
 var fades=[null,null]
@@ -74,14 +83,20 @@ var engine_base_pitch=1.0
 var kick=Vector3.ZERO
 var jumping=0.0
 var flight=false
+var landed=false
+var crossing_slow=false
+var anim_state:Dictionary={}
 var headlights=SpotLight3D.new()
 func _ready():
-	safe_margin=0.015
+	safe_margin=0.04
 	wall_min_slide_angle=0.0
 	for node in tones:add_child(node)
 	add_child(horn)
+	add_child(bump_sfx)
 	add_child(rotor)
 	horn.volume_db=-7
+	bump_sfx.volume_db=-7
+	bump_sfx.stream=POP_SFX
 	rotor.volume_db=-24
 	add_child(headlights)
 	headlights.position=Vector3(0,1.75,1)
@@ -118,7 +133,10 @@ func configure_vehicle(v_type: String) -> void:
 			wheel_marks.append(node)
 	jumping=0
 	flight=v_type.ends_with("helicopter")
-	collision_mask=0 if flight else 1
+	landed=false
+	collision_layer=0 if flight else LAYER_PLAYER
+	collision_mask=LAYER_BOUNDS if flight else (LAYER_SOLIDS|LAYER_TRAFFIC|LAYER_WATER|LAYER_BOUNDS)
+	model.position.y=5.8 if flight else 0.0
 	bump=0
 	kick=Vector3.ZERO
 	motion_mode=MOTION_MODE_FLOATING
@@ -214,6 +232,7 @@ func play_horn() -> void:
 	elif flight:sound("helicopter_horn.wav")
 	elif vehicle_type=="fire_truck":sound("02_big_air_horn.wav")
 	else:sound("01_classic_honk.wav")
+	horn_honked.emit()
 func sound(file):
 	horn.stream=load("res://audio/horns/"+file)
 	horn.play()
@@ -240,11 +259,16 @@ func _physics_process(delta: float) -> void:
 			move_dir=to_target.normalized()
 
 	if move_dir != Vector3.ZERO:
-		var desired=move_dir*max_speed*power
+		var speed_cap=minf(max_speed,3.2) if (crossing_slow and not flight) else max_speed
+		var desired=move_dir*speed_cap*power
 		var response=4.4 if flight else 7.6
 		velocity=velocity.lerp(desired,1-exp(-response*delta))
 		var target_angle=atan2(move_dir.x,move_dir.z)
-		rotation.y=lerp_angle(rotation.y,target_angle,1-exp(-turn_speed*delta))
+		var new_yaw=lerp_angle(rotation.y,target_angle,1-exp(-turn_speed*delta))
+		if flight:
+			rotation.y=new_yaw
+		else:
+			_apply_safe_yaw(new_yaw)
 	else:
 		velocity=velocity.lerp(Vector3.ZERO,1-exp(-delta*(5.0 if flight else 10.8)))
 		if velocity.length()<.08:velocity=Vector3.ZERO
@@ -275,35 +299,90 @@ func _physics_process(delta: float) -> void:
 			spring=minf(4.5,max_strength*.42)
 			pitch_rate=-1.15
 			GameManager.haptic(24)
-			if not horn.playing:
-				horn.stream=load("res://audio/pop.wav")
-				horn.play()
+			if not bump_sfx.playing:
+				bump_sfx.play()
+		# Kid-friendly corner-slide assist: gently glide around building corners when snagged
+		if move_dir!=Vector3.ZERO and best_normal!=Vector3.ZERO and velocity.length()<max_speed*0.35:
+			var align:=absf(move_dir.dot(best_normal))
+			if align>0.35 and align<0.92:
+				_corner_glide_assist(move_dir,best_normal,delta)
 	velocity.y=0
-	position=position.clamp(Vector3(-132,0,-132),Vector3(132,0,132))
-	toys.animate(model,delta)
+	var clamped:=position.clamp(Vector3(-132.5,0,-132.5),Vector3(132.5,0,132.5))
+	if clamped.x!=position.x:velocity.x=0.0
+	if clamped.z!=position.z:velocity.z=0.0
+	position=clamped
 	var spd=velocity.length()
+	anim_state["idle"]=spd<0.25 and not flight
+	toys.animate(model,delta,anim_state)
 	distance+=spd*delta
 	for hub in wheel_marks:hub.rotation.x=distance/.48
 	var target_bank=clampf(-transform.basis.x.dot(velocity)*(.033 if flight else .021),-.22,.22)
 	bank_rate+=((target_bank-bank)*128-16*bank_rate)*delta
 	bank+=bank_rate*delta
-	model.rotation.z=bank
+	model.rotation.z=0.0 if (flight and landed) else bank
 	var wanted_pitch=spd/max_speed*.21 if flight else clampf((spd-old_speed)*.14,-.11,.09)
 	pitch_rate+=((wanted_pitch-pitch)*145-17*pitch_rate)*delta
 	pitch+=pitch_rate*delta
 	if flight:
-		model.position.y=5.8+.19*sin(Time.get_ticks_msec()*.0032)
-		model.rotation.x=pitch
+		var target_alt:=0.25 if landed else (5.8+.19*sin(Time.get_ticks_msec()*.0032))
+		model.position.y=lerpf(model.position.y,target_alt,1.0-exp(-delta*6.5))
+		model.rotation.x=0.0 if landed else pitch
 	else:
 		var before=jumping
 		jumping=maxf(0,jumping-delta)
 		if before>0 and jumping==0:spring=-2.1
 		spring+=(-132*lift-11*spring)*delta
 		lift+=spring*delta
-		model.position.y=12*jumping*(1-jumping)+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)
+		var idle_bob:=sin(Time.get_ticks_msec()*0.007)*0.022 if spd<0.25 else 0.0
+		model.position.y=12*jumping*(1-jumping)+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)+idle_bob
 		model.rotation.x=pitch-sin(jumping*TAU)*.19
 	_animate_siren_lights(delta)
 	audio_player.pitch_scale=lerpf(audio_player.pitch_scale,engine_base_pitch+velocity.length()*.062,1-exp(-delta*7))
+
+func _corner_glide_assist(move_dir: Vector3, wall_normal: Vector3, delta: float) -> void:
+	if not is_inside_tree():
+		return
+	var tangent := Vector3(-wall_normal.z, 0.0, wall_normal.x)
+	if tangent.dot(move_dir) < 0.0:
+		tangent = -tangent
+	var probe_pos := global_transform.origin + tangent * 1.45 + move_dir * 0.9
+	var params := PhysicsTestMotionParameters3D.new()
+	params.from = Transform3D(global_transform.basis, probe_pos)
+	params.motion = Vector3.ZERO
+	params.margin = safe_margin
+	params.recovery_as_collision = true
+	if not PhysicsServer3D.body_test_motion(get_rid(), params, PhysicsTestMotionResult3D.new()):
+		velocity += tangent * (16.0 * delta)
+
+func _apply_safe_yaw(new_yaw: float) -> void:
+	var old_yaw := rotation.y
+	if absf(angle_difference(old_yaw, new_yaw)) <= 0.0005:
+		rotation.y = new_yaw
+		return
+	var old_pos := position
+	rotation.y = new_yaw
+	if not is_inside_tree():
+		return
+	var params := PhysicsTestMotionParameters3D.new()
+	params.from = global_transform
+	params.motion = Vector3.ZERO
+	params.margin = safe_margin
+	params.recovery_as_collision = true
+	var res := PhysicsTestMotionResult3D.new()
+	if PhysicsServer3D.body_test_motion(get_rid(), params, res):
+		var push := res.get_travel()
+		push.y = 0.0
+		if push.length() < 0.75:
+			var check := PhysicsTestMotionParameters3D.new()
+			check.from = Transform3D(global_transform.basis, global_transform.origin + push)
+			check.motion = Vector3.ZERO
+			check.margin = safe_margin * 0.5
+			check.recovery_as_collision = true
+			if not PhysicsServer3D.body_test_motion(get_rid(), check, PhysicsTestMotionResult3D.new()):
+				position += push
+				return
+		rotation.y = old_yaw
+		position = old_pos
 
 func _get_mouse_ground_position() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
