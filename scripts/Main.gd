@@ -1,4 +1,5 @@
 extends Node3D
+const ModelKit = preload("res://scripts/ModelKit.gd")
 var toys=preload("res://scripts/Toys.gd").new()
 var car=preload("res://scripts/VehicleController.gd").new()
 var cam=Camera3D.new()
@@ -23,13 +24,15 @@ const mint="6df3c8"
 func _ready():
 	light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-50,-28,0)
-	light.light_energy=0.74
+	light.light_color=Color("fff6e5")
+	light.light_energy=0.84
 	light.shadow_enabled=true
+	light.shadow_blur=1.8
 	add_child(light)
 	var env=Environment.new()
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("fff5ed")
-	env.ambient_light_energy=0.35
+	env.ambient_light_color=Color("eaf4ff")
+	env.ambient_light_energy=0.42
 	cam.environment=env
 	add_child(cam)
 	cam.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -79,8 +82,9 @@ func _ready():
 	garage(0)
 func collect_static(node,groups):
 	for child in node.get_children():
-		if child==car or child==beacon or child==town:continue
+		if child==car or child==beacon or child==town or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
+			if child.material_override==null:continue
 			var key=child.mesh.get_class()
 			if not groups.has(key):groups[key]=[]
 			groups[key].append([child.global_transform,child.material_override.albedo_color,child.mesh])
@@ -131,38 +135,21 @@ func world():
 			for z in [-5,5]:
 				for x in 7:
 					toys.part(root,Vector3(i-2.7+0.9*x,0.06,z),Vector3(0.49,0.02,1.36),cream)
-	var ring_walls:=["e76f51","5aa9e6","f4c95d","a688d6","52b788","f28482"]
-	var ring_roofs:=["b83227","2b6cb0","c8553d","6b46c1","2d6a4f","b5374b"]
+	var ring_models:Array=["sub_a.glb","comm_a.glb","sub_b.glb","comm_c.glb","sub_c.glb","comm_e.glb","sub_e.glb","comm_h.glb"]
 	for j in 4:
 		var row=Node3D.new()
 		add_child(row)
 		row.rotation.y=j*PI/2
 		for i in range(-30,31,10):
 			if i==0:continue
-			var ci:int=posmod(int(i/10)+j+6,ring_walls.size())
-			var bh:float=3.6+float(posmod(ci,3))*0.75
-			# Upgraded perimeter townhouses with stone base, pitched gable roof, chimney & framed windows!
-			toys.part(row,Vector3(i,0.28,46),Vector3(8.1,0.56,5.1),"cfd8e3")
-			toys.part(row,Vector3(i,bh*0.5+0.2,46),Vector3(7.9,bh-0.2,4.9),ring_walls[ci])
-			toys.part(row,Vector3(i,bh+0.15,46),Vector3(8.5,0.28,5.5),cream)
-			var roof:=MeshInstance3D.new()
-			var rmesh:=PrismMesh.new()
-			rmesh.left_to_right=0.5
-			rmesh.size=Vector3(1.0,1.0,1.0)
-			roof.mesh=rmesh
-			roof.scale=Vector3(8.5,1.8,5.5)
-			roof.material_override=toys.get_mat(ring_roofs[ci])
-			row.add_child(roof)
-			roof.position=Vector3(i,bh+1.15,46)
-			toys.part(row,Vector3(i-2.2,bh+1.6,45.3),Vector3(0.85,1.4,0.85),"a64b3b")
-			toys.part(row,Vector3(i,1.15,43.50),Vector3(1.85,2.2,0.14),cream)
-			toys.part(row,Vector3(i,1.08,43.46),Vector3(1.45,2.0,0.12),ink)
-			for dx in [-2.35,2.35]:
-				toys.part(row,Vector3(i+dx,2.25,43.50),Vector3(1.68,1.55,0.14),cream)
-				toys.part(row,Vector3(i+dx,2.25,43.46),Vector3(1.36,1.25,0.1),"84d3ef")
+			var ci:int=posmod(int(i/10)+j+6,ring_models.size())
+			if ModelKit.place(row,ring_models[ci],Vector3(i,0.0,46),Vector3(7.9,7.0,4.9),PI,true)==null:
+				toys.part(row,Vector3(i,2.0,46),Vector3(7.9,4.0,4.9),"e76f51")
 		for x in [-27,-16,-7,7,16,27]:
-			toys.part(row,Vector3(x,0.95,42.9),Vector3(0.6,2,0.6),"915839")
-			toys.part(row,Vector3(x,2.7,42.9),Vector3(3.2,3.9,3.2),"26a263",1)
+			var tf:String="tree_oak.glb" if (abs(x)%2==0) else "tree_detailed.glb"
+			if ModelKit.place(row,tf,Vector3(x,0.0,42.9),Vector3(3.4,4.8,3.4),float(x)*0.4,true)==null:
+				toys.part(row,Vector3(x,0.95,42.9),Vector3(0.6,2,0.6),"915839")
+				toys.part(row,Vector3(x,2.7,42.9),Vector3(3.2,3.9,3.2),"26a263",1)
 		for k in 16:
 			toys.part(row,Vector3(6+(k*7)%12,0.04,6+(k*3+k/4)%12),Vector3(0.54,0.04,0.42),["acf385","52be71","fff2a1"][k%3],2)
 	beacon=toys.part(self,Vector3.ZERO,Vector3(6,0.08,6),yellow,2)

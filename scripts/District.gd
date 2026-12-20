@@ -1,5 +1,8 @@
 extends Node3D
+const ModelKit = preload("res://scripts/ModelKit.gd")
 var toys=preload("res://scripts/Toys.gd").new()
+const COMM_MODELS:Array=["comm_a.glb","comm_b.glb","comm_c.glb","comm_d.glb","comm_e.glb","comm_f.glb","comm_g.glb","comm_h.glb","comm_i.glb","comm_l.glb"]
+const CAR_MODELS:Array=["car_sedan.glb","car_suv.glb","car_taxi.glb","car_hatch.glb"]
 var blocks=[]
 var batches={}
 var geometry={}
@@ -132,81 +135,40 @@ func safe(p,pad=2.25):
 func tree(x,z,h):
 	var base=Vector3(x,0,z)
 	solid_cyl(base+Vector3.UP,0.45,2.0)
-	piece(base+Vector3.UP*.05,Vector3(1.5,0.06,1.5),shadow_skirt,2)
-	piece(base+Vector3.UP,Vector3(.58,2,.58),"905337",2)
-	piece(base+Vector3.UP*(h-.7),Vector3(2.95,2.64,2.95),"158568",1)
-	piece(base+Vector3(-.17,h+.18,0),Vector3(2.3,2.42,2.3),"46b965",1)
-	piece(base+Vector3(.22,h+.92,0),Vector3(1.5,1.23,1.55),"97d555",1)
+	piece(base+Vector3.UP*.05,Vector3(1.65,0.05,1.65),shadow_skirt,2)
+	var t_file:String="tree_oak.glb" if (int(absf(x+z))%2==0) else "tree_detailed.glb"
+	if ModelKit.place(self,t_file,base,Vector3(3.5,maxf(4.2,h*1.6),3.5),fposmod(x*0.7+z*0.3,TAU))==null:
+		piece(base+Vector3.UP,Vector3(.58,2,.58),"905337",2)
+		piece(base+Vector3.UP*(h-.7),Vector3(2.95,2.64,2.95),"158568",1)
+		piece(base+Vector3(-.17,h+.18,0),Vector3(2.3,2.42,2.3),"46b965",1)
+		piece(base+Vector3(.22,h+.92,0),Vector3(1.5,1.23,1.55),"97d555",1)
 
 func house(x,z,i):
 	var p=Vector3(x,0,z)
 	var style:int=i%10
-	var wall_cols:=["e65c4f","f4a261","f5f9fc","e9dec9","4ea8de","f497b2","f6c25b","64b6ac","e2e8f0","6c839e"]
-	var roof_cols:=["b83227","c8553d","2b8cbe","4a5d73","2e6f95","c94c7a","c84b31","385a7c","3b5377","334155"]
-	var color:String=wall_cols[style]
-	var roof_col:String=roof_cols[style]
-	var h:float=4.2 if style in [0,2,3,6,8] else (3.7+(i%3)*0.45)
+	var h:float=6.2 if style in [0,2,3,6,8] else 5.4
 
-	# Chamfered building collider closely matching base & compact awnings
+	# Chamfered 8-sided building collider matching the sculpted GLB footprint
 	solid_building(p+Vector3.UP*2.5,Vector3(7.5,5.0,6.6),0.85)
 
-	# Ground shadow skirt + stone plinth foundation
+	# Soft ground shadow skirt & stone sidewalk curb pad
 	piece(p+Vector3.UP*0.04,Vector3(8.1,0.05,7.2),shadow_skirt)
-	piece(p+Vector3.UP*0.28,Vector3(7.46,0.56,6.46),stone)
-	# Main facade body + warm mid-band molding
-	piece(p+Vector3.UP*(h*0.5+0.12),Vector3(7.2,h-0.24,6.2),color)
-	piece(p+Vector3.UP*(h*0.52),Vector3(7.34,0.18,6.34),cream)
-	# Corner architectural pilasters (gives depth and toy-block polish!)
-	for sx in [-1,1]:
-		for sz in [-1,1]:
-			piece(p+Vector3(sx*3.54,h*0.5,sz*3.04),Vector3(0.32,h,0.32),cream)
-	# Upper cornice ledge
-	piece(p+Vector3.UP*h,Vector3(7.72,0.32,6.72),cream)
-
-	# Architectural roof variety per building identity!
-	if style in [1,4,5,6]:
-		# Classic pitched gable roof with overhanging eaves + cute chimney!
-		piece(p+Vector3.UP*(h+1.05),Vector3(7.9,1.8,6.9),roof_col,3)
-		piece(p+Vector3.UP*(h+1.98),Vector3(7.96,0.14,0.34),cream)
-		piece(p+Vector3(-2.1,h+1.55,-1.2),Vector3(0.95,1.5,0.95),"a64b3b")
-		piece(p+Vector3(-2.1,h+2.34,-1.2),Vector3(1.12,0.16,1.12),cream)
-	elif style in [3,7]:
-		# Hip / stepped civic roof with contrasting parapet
-		piece(p+Vector3.UP*(h+0.88),Vector3(7.6,1.45,6.6),roof_col,4)
-		piece(p+Vector3.UP*(h+0.26),Vector3(7.55,0.22,6.55),roof_col)
+	var glb_name:String=COMM_MODELS[style]
+	var yaw:float=0.0 if z>=0 else PI
+	var placed:Node3D=ModelKit.place(self,glb_name,p,Vector3(7.35,8.2,6.45),yaw,true)
+	if placed==null:
+		piece(p+Vector3.UP*2.2,Vector3(7.2,4.4,6.2),"e65c4f")
 	else:
-		# Flat parapet roof with recessed dark deck + rooftop HVAC/skylight
-		piece(p+Vector3.UP*(h+0.36),Vector3(7.48,0.44,6.48),roof_col)
-		piece(p+Vector3.UP*(h+0.52),Vector3(6.85,0.16,5.85),"3b5377")
-		piece(p+Vector3(-2.0,h+0.78,-1.3),Vector3(1.45,0.52,1.35),"9ab4c9")
+		# Subtle warm night-time glowing porch/beacon accent strips
+		for dx in [-2.0,2.0]:
+			window_batches.append(Transform3D(Basis.from_scale(Vector3(1.0,0.85,0.14)),p+Vector3(dx,2.2,3.3 if z>=0 else -3.3)))
 
-	# Framed windows with sill, lintel, sky-blue glass & warm reflection highlight
-	for side in [-1,1]:
-		for dx in [-2.35,2.35]:
-			piece(p+Vector3(dx,2.35,side*3.12),Vector3(1.58,1.72,0.14),cream)
-			piece(p+Vector3(dx,1.46,side*3.20),Vector3(1.76,0.16,0.24),stone)
-			piece(p+Vector3(dx,2.35,side*3.18),Vector3(1.26,1.36,0.1),navy)
-			piece(p+Vector3(dx,2.56,side*3.23),Vector3(1.14,0.56,0.06),"84d3ef")
-			# Window cross mullion bar
-			piece(p+Vector3(dx,2.35,side*3.25),Vector3(1.26,0.09,0.05),cream)
-			piece(p+Vector3(dx,2.35,side*3.25),Vector3(0.09,1.36,0.05),cream)
-		for dz in [-1.55,0,1.55]:
-			piece(p+Vector3(side*3.62,2.35,dz),Vector3(0.14,1.6,1.18),cream)
-			piece(p+Vector3(side*3.68,2.35,dz),Vector3(0.09,1.28,0.92),navy)
-			piece(p+Vector3(side*3.72,2.54,dz),Vector3(0.05,0.58,0.82),"a2e5ff")
-		# Framed recessed entrance door + welcome step + tidy compact awning (inside collider!)
-		piece(p+Vector3(0,1.32,side*3.12),Vector3(2.26,2.42,0.16),cream)
-		piece(p+Vector3(0,1.22,side*3.18),Vector3(1.9,2.16,0.12),navy)
-		piece(p+Vector3(0,0.12,side*3.26),Vector3(2.4,0.18,0.36),stone)
-		for j in 5:
-			piece(p+Vector3((j-2)*0.48,2.68,side*3.34),Vector3(0.48,0.24,0.44),cream if j%2==0 else roof_col)
-		if style==9:
-			for j in 5:piece(p+Vector3((j-2)*0.42,1.25,side*3.26),Vector3(0.09,2.15,0.09),"b0c7d8")
-	for side in [-1,1]:
-		for dx in [-2.35,2.35]:
-			window_batches.append(Transform3D(Basis.from_scale(Vector3(1.22,1.32,0.12)),p+Vector3(dx,2.35,side*3.24)))
+	if style==2:
+		# Clinic rooftop helipad marker above model
+		piece(p+Vector3(0,h+0.8,0),Vector3(3.8,0.14,3.8),"ffffff",2)
+		piece(p+Vector3(0,h+0.9,0),Vector3(1.8,0.12,0.55),"ef4444")
+		piece(p+Vector3(0,h+0.9,0),Vector3(0.55,0.12,1.8),"ef4444")
 
-	_build_specialty_trim(p,h,style)
 	var sign=Label3D.new()
 	add_child(sign)
 	sign.text=["FIRE","CAFÉ","CLINIC","BANK","SHOP","BAKERY","SCHOOL","GARAGE","CITY","JAIL"][style]
@@ -215,19 +177,15 @@ func house(x,z,i):
 	sign.outline_modulate=Color(navy)
 	sign.pixel_size=.022
 	sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	sign.position=p+Vector3(0,h+2.25 if style in [1,4,5,6] else h+1.45,1.25)
+	sign.position=p+Vector3(0,h+2.35,0.8)
 
 func parked(x,z,i):
 	var p=Vector3(x,0,z)
-	var c=["ff6279","ffd052","52c6da","976be5"][i%4]
 	solid_building(p+Vector3.UP,Vector3(2.1,2,3.95),0.45)
-	piece(p+Vector3.UP*.73,Vector3(1.95,.78,3.9),c)
-	piece(p+Vector3.UP*1.45,Vector3(1.7,.75,2.4),"305171")
-	piece(p+Vector3.UP*1.88,Vector3(1.77,.16,2.11),c)
-	for side in [-1,1]:
-		for j in [-1,1]:
-			piece(p+Vector3(side*.94,.47,j*1.22),Vector3(.44,.92,.94),navy,1)
-			piece(p+Vector3(side*.61,.81,j*1.96),Vector3(.46,.23,.1),cream if j>0 else "bd2342")
+	piece(p+Vector3.UP*0.04,Vector3(2.2,0.04,4.0),shadow_skirt)
+	if ModelKit.place(self,CAR_MODELS[i%CAR_MODELS.size()],p,Vector3(1.95,1.85,3.85),0.0 if i%2==0 else PI,true)==null:
+		var c=["ff6279","ffd052","52c6da","976be5"][i%4]
+		piece(p+Vector3.UP*.73,Vector3(1.95,.78,3.9),c)
 
 func build(g):
 	game=g
@@ -411,9 +369,11 @@ func traffic_init():
 		shape.shape.size=Vector3(2.05,1.8,3.96)
 		shape.position.y=1
 		body.add_child(shape)
-		toys.truck(body,"police_car",{"body":"ee6161" if i==0 else "27b894","trim":"fff6d4"})
-		for n in body.get_children():
-			if n is MeshInstance3D and n.position.y>1.69:n.hide()
+		var t_model:String="car_taxi.glb" if i==0 else "car_van.glb"
+		if ModelKit.place(body,t_model,Vector3.ZERO,Vector3(1.95,1.85,3.85),0.0,true)==null:
+			toys.truck(body,"police_car",{"body":"ee6161" if i==0 else "27b894","trim":"fff6d4"})
+			for n in body.get_children():
+				if n is MeshInstance3D and n.position.y>1.69:n.hide()
 		var dir=1 if i==0 else -1
 		body.position=Vector3(-dir*30,0,dir*1.95)
 		body.rotation.y=dir*PI/2

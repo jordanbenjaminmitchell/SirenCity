@@ -5,7 +5,9 @@ extends Node3D
 ## MultiMesh-batched static geometry, distance-culled animations, wildlife reactions,
 ## secret golden collectibles, and multi-step neighborhood rescue chains.
 
+const ModelKit = preload("res://scripts/ModelKit.gd")
 var toys = preload("res://scripts/Toys.gd").new()
+const SUB_MODELS: Array = ["sub_a.glb", "sub_b.glb", "sub_c.glb", "sub_d.glb", "sub_e.glb", "sub_f.glb"]
 var game = null
 var car = null
 var _batches: Dictionary = {}
@@ -173,19 +175,12 @@ func _build_airport(c: Vector3) -> void:
 		_wz_part(c + Vector3(i, 0.08, -14), Vector3(4.2, 0.02, 0.6), "ffffff")
 		_wz_part(c + Vector3(i, 0.3, -20.5), Vector3(0.4, 0.5, 0.4), "38bbec", 1)
 		_wz_part(c + Vector3(i, 0.3, -7.5), Vector3(0.4, 0.5, 0.4), "ffcf44", 1)
-	# Modern Glass Terminal with sloped canopy roof, mullions & entrance bays
+	# Sculpted Kenney Airport Terminal (ind_terminal.glb)
 	var term := c + Vector3(-16, 0, 16)
 	game.district.solid_building(term + Vector3(0, 2.5, 0), Vector3(22, 5.0, 10), 1.0)
 	_wz_part(term + Vector3(0, 0.05, 0), Vector3(23.0, 0.06, 11.0), "4d5e70")
-	_wz_part(term + Vector3(0, 0.35, 0), Vector3(22.0, 0.7, 10.0), "cbd5e1")
-	_wz_part(term + Vector3(0, 2.6, 0), Vector3(21.4, 4.0, 9.6), "e8f4fc")
-	_wz_part(term + Vector3(0, 4.95, 0), Vector3(23.2, 0.55, 11.2), "2b6cb0")
-	_wz_part(term + Vector3(0, 5.75, 0), Vector3(22.4, 1.15, 10.4), "38bbec", 3)
-	for side in [-1, 1]:
-		_wz_part(term + Vector3(0, 2.65, side * 4.86), Vector3(19.2, 2.6, 0.14), "38bdf8")
-		for m in range(-8, 9, 4):
-			_wz_part(term + Vector3(m, 2.65, side * 4.92), Vector3(0.32, 3.8, 0.2), "f8fafc")
-	_wz_part(term + Vector3(0, 1.3, -5.05), Vector3(4.2, 2.2, 0.2), "1e3a5f")
+	if ModelKit.place(self, "ind_terminal.glb", term, Vector3(21.6, 9.0, 9.8), PI, true) == null:
+		_wz_part(term + Vector3(0, 2.6, 0), Vector3(21.4, 4.0, 9.6), "e8f4fc")
 	# Tapered Control Tower with panoramic cab
 	var tw := c + Vector3(14, 0, 16)
 	game.district.solid_building(tw + Vector3(0, 5.5, 0), Vector3(4.5, 11, 4.5), 0.75)
@@ -217,37 +212,27 @@ func _build_forest(c: Vector3) -> void:
 		var tx := c.x + cos(ang) * rad
 		var tz := c.z + sin(ang) * rad
 		if abs(tx - c.x) < 9.0 or abs(tz - c.z) < 9.0: continue
-		_wz_part(Vector3(tx, 1.4, tz), Vector3(0.8, 2.8, 0.8), "7a4829", 2)
 		game.district.solid_cyl(Vector3(tx, 1.4, tz), 0.55, 2.8)
-		_wz_part(Vector3(tx, 3.2, tz), Vector3(4.2, 2.6, 4.2), "1d6e3f", 1)
-		_wz_part(Vector3(tx, 5.0, tz), Vector3(3.0, 2.2, 3.0), "2c8c53", 1)
-		_wz_part(Vector3(tx, 6.4, tz), Vector3(1.8, 1.6, 1.8), "49ad6c", 1)
-	# Real Pitched A-Frame Colorful Tents!
-	var tent_cols := ["ff595e", "ffca3a", "1982c4", "8ac926"]
+		var p_file: String = "tree_pine_tall.glb" if i % 2 == 0 else "tree_pine_round.glb"
+		if ModelKit.place(self, p_file, Vector3(tx, 0.0, tz), Vector3(4.4, 8.2, 4.4), ang, true) == null:
+			_wz_part(Vector3(tx, 1.4, tz), Vector3(0.8, 2.8, 0.8), "7a4829", 2)
+			_wz_part(Vector3(tx, 3.2, tz), Vector3(4.2, 2.6, 4.2), "1d6e3f", 1)
+	# Sculpted Kenney Campground Tents!
 	for i in 4:
 		var tp := c + Vector3(-22 + i * 14, 0, -18)
 		game.district.solid_building(tp + Vector3(0, 1.2, 0), Vector3(3.4, 2.4, 3.6), 0.55)
-		_wz_part(tp + Vector3(0, 1.35, 0), Vector3(3.6, 2.6, 3.8), tent_cols[i], 3)
-		_wz_part(tp + Vector3(0, 0.85, 1.92), Vector3(1.3, 1.6, 0.14), "203354", 3)
-	# Campfire
-	_wz_part(c + Vector3(-14, 0.35, -10), Vector3(1.8, 0.6, 1.8), "7a4829", 2)
+		if ModelKit.place(self, "tent_open.glb", tp, Vector3(3.5, 2.8, 3.5), 0.0, true) == null:
+			_wz_part(tp + Vector3(0, 1.35, 0), Vector3(3.6, 2.6, 3.8), "ff595e", 3)
+	# Sculpted Stone Campfire Ring + Flame
 	game.district.solid_cyl(c + Vector3(-14, 0.8, -10), 0.95, 1.6, game.district, 1, false)
-	_wz_part(c + Vector3(-14, 1.0, -10), Vector3(1.1, 1.4, 1.1), "ff7925", 1)
-	_wz_part(c + Vector3(-14, 1.5, -10), Vector3(0.6, 0.9, 0.6), "ffd440", 1)
-	# Upgraded Timber Log Cabin with stacked logs, steep A-frame roof, stone chimney & cozy windows!
+	ModelKit.place(self, "campfire_stones.glb", c + Vector3(-14, 0.0, -10), Vector3(2.4, 1.0, 2.4), 0.0, true)
+	_wz_part(c + Vector3(-14, 0.9, -10), Vector3(0.95, 1.3, 0.95), "ff7925", 1)
+	_wz_part(c + Vector3(-14, 1.4, -10), Vector3(0.55, 0.8, 0.55), "ffd440", 1)
+	# Sculpted Cozy Forest Cabin (sub_d.glb)
 	var cab := c + Vector3(20, 0, 18)
 	game.district.solid_building(cab + Vector3(0, 2.2, 0), Vector3(9.5, 4.4, 7.5), 0.85)
-	_wz_part(cab + Vector3(0, 0.28, 0), Vector3(9.8, 0.56, 7.8), "7c8b99")
-	for row in 4:
-		var log_col := "8f5633" if row % 2 == 0 else "7a4829"
-		_wz_part(cab + Vector3(0, 0.95 + row * 0.88, 0), Vector3(9.4, 0.84, 7.2), log_col)
-	_wz_part(cab + Vector3(0, 5.55, 0), Vector3(10.6, 2.8, 8.6), "4a2e1b", 3)
-	_wz_part(cab + Vector3(0, 6.96, 0), Vector3(10.7, 0.18, 0.36), "d9a16c")
-	_wz_part(cab + Vector3(-3.2, 5.2, -1.6), Vector3(1.3, 3.6, 1.3), "94a3b8")
-	_wz_part(cab + Vector3(0, 1.35, 3.66), Vector3(1.8, 2.3, 0.16), "3d2415")
-	for dx in [-2.6, 2.6]:
-		_wz_part(cab + Vector3(dx, 2.35, 3.66), Vector3(1.5, 1.4, 0.16), "fff2ce")
-		_wz_part(cab + Vector3(dx, 2.35, 3.74), Vector3(1.2, 1.1, 0.1), "ffd866")
+	if ModelKit.place(self, "sub_d.glb", cab, Vector3(9.4, 7.5, 7.4), PI, true) == null:
+		_wz_part(cab + Vector3(0, 2.2, 0), Vector3(9.4, 4.4, 7.2), "8f5633")
 	# Wandering Forest Bears
 	for i in 2:
 		var bear := Node3D.new()
@@ -265,27 +250,24 @@ func _build_quarry(c: Vector3) -> void:
 	game.district.solid_building(c + Vector3(26, 1.5, -22), Vector3(16, 3, 22), 1.2)
 	for i in 3:
 		_wz_part(c + Vector3(26, 1.5 + i * 2.4, -22 + i * 2), Vector3(16 - i * 3, 2.5, 22 - i * 3), ["b8733f", "c98a55", "d9a16c"][i])
-	# Giant Yellow Rock Crusher with hazard stripes, steel frame & hopper
+	# Sculpted Industrial Rock Crusher (ind_crusher.glb)
 	var cr := c + Vector3(-18, 0, -18)
 	game.district.solid_building(cr + Vector3(0, 3.0, 0), Vector3(9, 6, 8), 0.85)
-	_wz_part(cr + Vector3(0, 0.45, 0), Vector3(9.4, 0.9, 8.4), "475569")
-	_wz_part(cr + Vector3(0, 3.1, 0), Vector3(8.8, 4.6, 7.8), "ffb421")
-	_wz_part(cr + Vector3(0, 1.25, 3.96), Vector3(8.2, 0.55, 0.14), "1c2536")
-	_wz_part(cr + Vector3(0, 5.8, 0), Vector3(7.4, 1.2, 6.4), "334155")
-	_wz_part(cr + Vector3(0, 6.9, 0), Vector3(6.2, 1.4, 5.2), "203354", 4)
+	if ModelKit.place(self, "ind_crusher.glb", cr, Vector3(9.0, 8.2, 8.0), 0.0, true) == null:
+		_wz_part(cr + Vector3(0, 3.1, 0), Vector3(8.8, 4.6, 7.8), "ffb421")
 	toys.rod(self, c + Vector3(-13, 1.2, -14), c + Vector3(6, 5.5, -14), 1.4, "3b5377")
 	var qxs := [-24.0, -15.0, -9.0, 9.0, 16.0, 25.0]
 	for i in qxs.size():
-		var mp := c + Vector3(qxs[i], 1.1, 18 + (i % 2) * 5)
-		_wz_part(mp, Vector3(4.5, 2.2, 4.5), ["a87c52", "8a6440", "c49a6c"][i % 3], 1)
-		game.district.solid_cyl(mp, 2.15, 2.2)
+		var mp := c + Vector3(qxs[i], 0.0, 18 + (i % 2) * 5)
+		game.district.solid_cyl(mp + Vector3(0, 1.1, 0), 2.15, 2.2)
+		var r_file: String = "rock_a.glb" if i % 2 == 0 else "rock_b.glb"
+		if ModelKit.place(self, r_file, mp, Vector3(4.5, 3.2, 4.5), i * 1.1, true) == null:
+			_wz_part(mp + Vector3(0, 1.1, 0), Vector3(4.5, 2.2, 4.5), "a87c52", 1)
 	_zone_sign(c + Vector3(-18, 9.5, -18), "SUNSTONE QUARRY", "ffd440")
 
 
-# 4. RESIDENTIAL SUBURBS (-90, 0) — Storybook pitched-roof homes with porches, windows & chimneys!
+# 4. RESIDENTIAL SUBURBS (-90, 0) — Sculpted Kenney Suburban Homes!
 func _build_suburbs(c: Vector3) -> void:
-	var cols := ["f8a5b8", "8ad8eb", "a8e09b", "fae08c", "bba9f5", "f7ba86"]
-	var rcols := ["c84b31", "2b6cb0", "2f855a", "b7791f", "6b46c1", "c05621"]
 	var spots := [
 		Vector3(-26, 0, -20), Vector3(-12, 0, -22), Vector3(14, 0, -20),
 		Vector3(-26, 0, 20),  Vector3(-12, 0, 22),  Vector3(14, 0, 20)
@@ -293,30 +275,10 @@ func _build_suburbs(c: Vector3) -> void:
 	for i in spots.size():
 		var hp: Vector3 = c + spots[i]
 		game.district.solid_building(hp + Vector3(0, 2.0, 0), Vector3(8.0, 4.0, 6.8), 0.85)
-		# Stone base + cozy wall + corner white trim
-		_wz_part(hp + Vector3(0, 0.25, 0), Vector3(8.1, 0.5, 6.9), "cbd5e1")
-		_wz_part(hp + Vector3(0, 2.1, 0), Vector3(7.8, 3.4, 6.6), cols[i])
-		for sx in [-1, 1]:
-			for sz in [-1, 1]:
-				_wz_part(hp + Vector3(sx * 3.82, 2.1, sz * 3.22), Vector3(0.28, 3.4, 0.28), "fff7db")
-		# Real Pitched Gable Roof + white eave fascia + brick chimney!
-		_wz_part(hp + Vector3(0, 3.9, 0), Vector3(8.5, 0.24, 7.3), "fff7db")
-		_wz_part(hp + Vector3(0, 5.15, 0), Vector3(8.6, 2.35, 7.4), rcols[i], 3)
-		_wz_part(hp + Vector3(0, 6.36, 0), Vector3(8.66, 0.14, 0.3), "fff7db")
-		_wz_part(hp + Vector3(-2.3, 5.4, -1.2), Vector3(0.95, 2.1, 0.95), "a64b3b")
-		_wz_part(hp + Vector3(-2.3, 6.5, -1.2), Vector3(1.12, 0.16, 1.12), "fff7db")
-		# Framed front door + cute porch roof & steps
-		_wz_part(hp + Vector3(0, 1.2, 3.34), Vector3(1.8, 2.2, 0.16), "fff7db")
-		_wz_part(hp + Vector3(0, 1.15, 3.40), Vector3(1.42, 2.0, 0.12), "5c3d2e")
-		_wz_part(hp + Vector3(0, 0.14, 3.55), Vector3(2.4, 0.2, 0.55), "cbd5e1")
-		_wz_part(hp + Vector3(0, 2.55, 3.55), Vector3(2.6, 0.22, 0.65), rcols[i])
-		# Framed sky-blue windows on front, back, and sides!
-		for side in [-1, 1]:
-			for dx in [-2.35, 2.35]:
-				_wz_part(hp + Vector3(dx, 2.25, side * 3.34), Vector3(1.42, 1.38, 0.14), "fff7db")
-				_wz_part(hp + Vector3(dx, 2.25, side * 3.40), Vector3(1.12, 1.08, 0.1), "42b6f5")
-			_wz_part(hp + Vector3(side * 3.94, 2.25, 0), Vector3(0.14, 1.38, 1.6), "fff7db")
-			_wz_part(hp + Vector3(side * 3.99, 2.25, 0), Vector3(0.1, 1.08, 1.3), "42b6f5")
+		_wz_part(hp + Vector3(0, 0.04, 0), Vector3(8.4, 0.05, 7.2), "5a8f54")
+		var yaw: float = 0.0 if spots[i].z < 0 else PI
+		if ModelKit.place(self, SUB_MODELS[i % SUB_MODELS.size()], hp, Vector3(7.9, 7.2, 6.7), yaw, true) == null:
+			_wz_part(hp + Vector3(0, 2.0, 0), Vector3(7.8, 3.8, 6.6), "f8a5b8")
 		# Backyard turquoise pool on every second house
 		if i % 2 == 0:
 			_wz_part(hp + Vector3(0, 0.08, -6.5), Vector3(5.5, 0.12, 3.5), "38bbec")
@@ -415,27 +377,12 @@ func _build_farm(c: Vector3) -> void:
 	_wz_part(c + Vector3(22, 0.03, -18), Vector3(26, 0.06, 26), "7ec850")
 	var bp := c + Vector3(20, 0, 18)
 	game.district.solid_building(bp + Vector3(0, 3.0, 0), Vector3(12, 6.0, 10), 1.0)
-	_wz_part(bp + Vector3(0, 0.35, 0), Vector3(12.4, 0.7, 10.4), "94a3b8")
-	_wz_part(bp + Vector3(0, 2.8, 0), Vector3(11.8, 4.4, 9.8), "d62828")
-	# Double-tier Gambrel Barn Roof + white fascia + rooftop cupola!
-	_wz_part(bp + Vector3(0, 5.8, 0), Vector3(12.8, 2.1, 10.6), "b81d24", 3)
-	_wz_part(bp + Vector3(0, 7.25, 0), Vector3(10.6, 1.6, 8.2), "9b1b20", 3)
-	_wz_part(bp + Vector3(0, 8.2, 0), Vector3(1.8, 1.1, 1.8), "fff7db")
-	_wz_part(bp + Vector3(0, 9.0, 0), Vector3(2.2, 0.85, 2.2), "334155", 4)
-	# Crisp white barn doors + hayloft window
-	_wz_part(bp + Vector3(0, 2.0, 4.96), Vector3(4.5, 3.8, 0.16), "fff7db")
-	_wz_part(bp + Vector3(0, 2.0, 5.04), Vector3(4.0, 3.3, 0.12), "b81d24")
-	_wz_part(bp + Vector3(0, 2.0, 5.10), Vector3(0.24, 3.3, 0.08), "fff7db")
-	_wz_part(bp + Vector3(0, 2.0, 5.10), Vector3(4.0, 0.24, 0.08), "fff7db")
-	_wz_part(bp + Vector3(0, 5.3, 4.98), Vector3(1.8, 1.4, 0.16), "fff7db")
-	_wz_part(bp + Vector3(0, 5.3, 5.04), Vector3(1.4, 1.0, 0.1), "203354")
-	# Banded Silver Silo with red dome cap
+	if ModelKit.place(self, "ind_barn.glb", bp, Vector3(11.8, 8.8, 9.8), 0.0, true) == null:
+		_wz_part(bp + Vector3(0, 2.8, 0), Vector3(11.8, 4.4, 9.8), "d62828")
 	var silo := bp + Vector3(8.5, 0, -1)
 	game.district.solid_cyl(silo + Vector3(0, 5.0, 0), 2.1, 10.0)
-	_wz_part(silo + Vector3(0, 5.0, 0), Vector3(4.2, 10.0, 4.2), "cbd5e1", 2)
-	for band in [2.5, 5.0, 7.5]:
-		_wz_part(silo + Vector3(0, band, 0), Vector3(4.35, 0.22, 4.35), "64748b", 2)
-	_wz_part(silo + Vector3(0, 10.2, 0), Vector3(4.3, 2.4, 4.3), "e63946", 1)
+	if ModelKit.place(self, "ind_silo.glb", silo, Vector3(4.4, 9.6, 4.4), 0.0, false) == null:
+		_wz_part(silo + Vector3(0, 5.0, 0), Vector3(4.2, 10.0, 4.2), "cbd5e1", 2)
 	# Spinning Farm Windmill
 	_wz_part(c + Vector3(-20, 4.0, -18), Vector3(0.7, 8.0, 0.7), "94a3b8", 2)
 	game.district.solid_cyl(c + Vector3(-20, 2.0, -18), 0.65, 4.0)
