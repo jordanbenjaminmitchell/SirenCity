@@ -174,7 +174,17 @@ func go():
 			wz_mm_count += 1
 	assert(wz_mm_count >= 4, "WorldZones static meshes not MultiMesh-batched: %d" % [wz_mm_count])
 
-	print("All 18 physics, collision & polish regression checks PASSED!")
+	# 19. Verify Kenney CC0 3D GLB models loaded & fitted into Downtown & outer zones
+	var glb_count = 0
+	for ch in g.district.get_children():
+		if ch.has_meta("glb_model"):
+			glb_count += 1
+	for ch in g.zones.get_children():
+		if ch.has_meta("glb_model"):
+			glb_count += 1
+	assert(glb_count >= 35, "Expected >= 35 GLB models placed across world, found: %d" % [glb_count])
+
+	print("All 19 physics, collision, polish & 3D model regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
