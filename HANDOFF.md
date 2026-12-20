@@ -1,14 +1,16 @@
-# Siren City v1.9.7 — Physics Overhaul & Polish Update Handoff
+# Siren City v1.9.8 — Architecture, Building Collisions & Performance Update
 
-- **Base:** Built on Siren City 1.9.6 (all 15 vehicles including Mail Truck, 105 missions, 50 toppers, 20 horns, 8 cozy music tracks, and 830 voice lines preserved).
-- **Physics & Collision Overhaul:**
-  - Named 5-layer 3D physics architecture (`WorldSolids`, `PlayerGround`, `TrafficAndTrain`, `WaterBarrier`, `WorldBounds`) isolating helicopters from ground traffic/train and blocking ground vehicles from driving into open ocean while keeping the Wooden Pier drivable.
-  - Cleared all blocked highways (`Z = 0` Downtown side houses, 4 Downtown ring houses, `X = 0` trees, `X = -90` Suburbs houses, `X = 90` Quarry boulder) and added colliders for 24 Downtown ring houses, 24 ring trees, Carousel, Ferris Wheel, Farm Windmill, Lighthouse, Circus Tent, and HQ station pillars.
-  - Converted Train to `AnimatableBody3D`, moved Convoy Buddy & HQ Convoy to `CharacterBody3D` in `_physics_process`, added safe yaw depenetration (`_apply_safe_yaw`) + kid-friendly corner glide assist, widened Car Wash pillars, fixed helicopter landing conflict, fixed Beach Ball / Inflatable / Fire HQ convoy spawns and 15 obstructed scenario targets, and flushed Downtown + outer ground slabs seamlessly.
-- **10 Polish Updates + Auto-Retracting Touch HUD:**
-  - Interactive railroad crossing stop-bars, beacons, bell chime, and gentle caution slowdown.
-  - Biome-colored 3D wheel dust puffs & mud/wash/jump splash bursts.
-  - Clickable 3×3 minimap fast-travel, sliding neighborhood welcome banners with 2-minute per-zone cooldown, and subtle zone ambience.
-  - Animated 3D Fire Truck ladder, Dump Truck bed, Excavator arm, and Bulldozer blade; `🏆 X/9` star tracker with Golden Paint unlock; interactive animal & dolphin honk reactions; 4 new neighborhood emergent rescue chains; Paint Shop showroom turntable & test horn button; and smooth auto-retracting side HUD while steering.
-- **Automated Testing:** Added `tests/collisions.gd` (16 headless regression checks) to `.github/workflows/android.yml`.
-- **Version:** `1.9.7` (`version/code=19` in `export_presets.cfg`).
+- **Building Visual Overhaul:**
+  - Upgraded all 10 Downtown buildings with stone plinth foundations, ground shadow skirts, corner pilasters, mullioned framed windows, compact awnings, and pitched gable/hip roofs, chimneys, bell towers, cupolas, and civic domes.
+  - Upgraded Downtown perimeter ring buildings into varied-height pitched-roof townhouses.
+  - Upgraded outer-zone landmarks: pitched-roof Suburbs homes with porches & windows on all sides, stacked-log Pinewood Cabin with A-frame roof, gambrel-roof Red Barn & banded Silo, modern sloped-glass Airport Terminal, stepped Quarry Crusher, and striped conical Circus Big-Top.
+- **Smooth Building Collisions:**
+  - Replaced sharp 90-degree building `BoxShape3D` colliders with 8-sided chamfered `ConvexPolygonShape3D` prisms so vehicles glide around corners effortlessly.
+  - Repositioned Downtown yard trees to eliminate tight U-shaped pockets behind parked cars.
+  - Fixed wall-sticky yaw recovery (turning away from a wall is never blocked) and added a sustained-wall-contact latch so vehicles bounce once on fresh impact and slide smoothly with zero repeated thumping.
+- **Mobile Smoothness & Performance:**
+  - MultiMesh-batched all static outer-zone geometry in `WorldZones.gd` (~80% fewer mobile draw calls).
+  - Shared primitive meshes in `Toys.gd` and object-pooled dust puffs, water drops, and mud tracks in `ToyBox.gd`.
+  - Upgraded `AStarGrid2D` to a 2m throttled grid (4x fewer nodes, exact world-meter output).
+  - Cached 2D `StyleBoxFlat` UI objects and burst/horn audio streams, toggled `visible = false` on inactive/distant `OmniLight3D` nodes, distance-culled far zone animations (>85m), and smoothed touch steering & camera follow.
+- **Version:** `1.9.8` (`version/code=20` in `export_presets.cfg`).
