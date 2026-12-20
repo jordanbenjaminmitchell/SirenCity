@@ -10,7 +10,8 @@ var car = null
 
 # --- Live Equipment State ---
 var equip_active: bool = false
-var water_drops: Array = []          # [MeshInstance3D, Vector3 vel, float life]
+var water_drops: Array = []          # Pooled: [MeshInstance3D, Vector3 vel, float life]
+var water_pool: Array = []
 var water_spawn_t: float = 0.0
 var roadblocks: Array = []           # Array[Node3D]
 var dug_holes: Array = []            # Array[Node3D]
@@ -37,7 +38,8 @@ var fences: Array = []               # {"node": Node3D, "home": Vector3, "broken
 var ducks: Array = []                # Array[Node3D]
 var ducks_following: bool = false
 var duck_trail: Array = []           # Array[Vector3]
-var mud_tracks: Array = []           # [MeshInstance3D, float life]
+var mud_tracks: Array = []           # Pooled: [MeshInstance3D, float life]
+var mud_pool: Array = []
 var mud_track_t: float = 0.0
 var mud_timer: float = 0.0
 var rainbow_timer: float = 0.0
@@ -45,7 +47,8 @@ var rainbow_mat: StandardMaterial3D = null
 var rainbow_orig_mats: Dictionary = {}
 var dig_anim_t: float = 0.0
 var shove_anim_t: float = 0.0
-var fx_puffs: Array = []             # [MeshInstance3D, Vector3 vel, float life, float max_life]
+var fx_puffs: Array = []             # Pooled: [MeshInstance3D, Vector3 vel, float life, float max_life]
+var puff_pool: Array = []
 var dust_t: float = 0.0
 var prev_jumping: float = 0.0
 
@@ -162,6 +165,20 @@ func _build_toy_world() -> void:
 	cable_mesh = toys.part(self, Vector3.ZERO, Vector3(0.14, 1.0, 0.14), "ffcf44", 2)
 	cable_mesh.visible = false
 
+	# 10. Pre-allocate FX object pools (zero mid-drive add_child/queue_free churn on Android!)
+	for _i in 34:
+		var pn: MeshInstance3D = toys.part(self, Vector3.ZERO, Vector3.ONE * 0.35, "e5edf5", 1)
+		pn.visible = false
+		puff_pool.append(pn)
+	for _i in 24:
+		var wn: MeshInstance3D = toys.part(self, Vector3.ZERO, Vector3(0.45, 0.45, 0.45), "38bbec", 1)
+		wn.visible = false
+		water_pool.append(wn)
+	for _i in 24:
+		var mn: MeshInstance3D = toys.part(self, Vector3.ZERO, Vector3(1.5, 0.04, 0.65), "704224", 0)
+		mn.visible = false
+		mud_pool.append(mn)
+
 
 func reset_vehicle_state() -> void:
 	equip_active = false
@@ -187,13 +204,19 @@ func reset_vehicle_state() -> void:
 
 func clear_ephemeral() -> void:
 	for wd in water_drops:
-		if is_instance_valid(wd[0]): wd[0].queue_free()
+		if is_instance_valid(wd[0]):
+			wd[0].visible = false
+			water_pool.append(wd[0])
 	water_drops.clear()
 	for mt in mud_tracks:
-		if is_instance_valid(mt[0]): mt[0].queue_free()
+		if is_instance_valid(mt[0]):
+			mt[0].visible = false
+			mud_pool.append(mt[0])
 	mud_tracks.clear()
 	for pf in fx_puffs:
-		if is_instance_valid(pf[0]): pf[0].queue_free()
+		if is_instance_valid(pf[0]):
+			pf[0].visible = false
+			puff_pool.append(pf[0])
 	fx_puffs.clear()
 	getaway_active = false
 	if is_instance_valid(getaway_node):
@@ -451,14 +474,26 @@ func _nearest_prop(origin: Vector3, max_d: float) -> Dictionary:
 	return best
 
 
+func _acquire_puff(origin: Vector3, scale_v: Vector3, color: String) -> MeshInstance3D:
+	var puff: MeshInstance3D
+	if not puff_pool.is_empty():
+		puff = puff_pool.pop_back()
+	elif not fx_puffs.is_empty():
+		puff = fx_puffs.pop_front()[0]
+	else:
+		puff = toys.part(self, origin, scale_v, color, 1)
+	puff.position = origin
+	puff.scale = scale_v
+	puff.material_override = toys.get_mat(color)
+	puff.visible = true
+	return puff
+
+
 func spawn_splash(origin: Vector3, color: String, count: int = 5) -> void:
 	for i in count:
-		if fx_puffs.size() >= 34:
-			var old = fx_puffs.pop_front()
-			if is_instance_valid(old[0]): old[0].queue_free()
 		var ang := i * TAU / maxf(1.0, float(count)) + randf_range(-0.3, 0.3)
 		var spd := randf_range(2.2, 4.8)
-		var puff = toys.part(self, origin + Vector3(0, 0.35, 0), Vector3.ONE * randf_range(0.32, 0.54), color, 1)
+		var puff: MeshInstance3D = _acquire_puff(origin + Vector3(0, 0.35, 0), Vector3.ONE * randf_range(0.32, 0.54), color)
 		fx_puffs.append([puff, Vector3(cos(ang) * spd, randf_range(2.6, 4.6), sin(ang) * spd), 0.55, 0.55])
 
 
@@ -477,7 +512,7 @@ func tick_fx(dt: float) -> void:
 		spawn_splash(car.position, "eef7ff", 6)
 	prev_jumping = car.jumping
 
-	# Biome-colored wheel dust puffs & weather spray behind rear wheels
+	# Biome-colored wheel dust puffs & weather spray behind rear wheels (pooled!)
 	if not car.flight and car.jumping <= 0.0 and car.velocity.length() > 3.2:
 		dust_t -= dt
 		if dust_t <= 0.0:
@@ -498,12 +533,9 @@ func tick_fx(dt: float) -> void:
 					"farm": col = "c8a96e"
 					"forest": col = "6db86a"
 					_: col = "e5edf5"
-			if fx_puffs.size() >= 34:
-				var old = fx_puffs.pop_front()
-				if is_instance_valid(old[0]): old[0].queue_free()
 			var side: float = -0.75 if (fx_puffs.size() % 2 == 0) else 0.75
 			var rear: Vector3 = car.position - car.transform.basis.z * 1.65 + car.transform.basis.x * side + Vector3(0, 0.25, 0)
-			var puff = toys.part(self, rear, Vector3.ONE * 0.36, col, 1)
+			var puff: MeshInstance3D = _acquire_puff(rear, Vector3.ONE * 0.36, col)
 			var pvel: Vector3 = -car.velocity * 0.15 + Vector3(randf_range(-0.6, 0.6), randf_range(0.9, 1.8), randf_range(-0.6, 0.6))
 			fx_puffs.append([puff, pvel, 0.45, 0.45])
 
@@ -512,7 +544,9 @@ func tick_fx(dt: float) -> void:
 		var node: MeshInstance3D = pf[0]
 		pf[2] -= dt
 		if not is_instance_valid(node) or pf[2] <= 0.0:
-			if is_instance_valid(node): node.queue_free()
+			if is_instance_valid(node):
+				node.visible = false
+				puff_pool.append(node)
 			fx_puffs.remove_at(i)
 			continue
 		pf[1].y -= 6.5 * dt
@@ -531,12 +565,20 @@ func tick(dt: float, clock: float) -> void:
 	if car.flight:
 		car.landed = heli_landed
 
-	# 2. Fire Truck Continuous Water Cannon
+	# 2. Fire Truck Continuous Water Cannon (pooled!)
 	if equip_active and car.vehicle_type == "fire_truck":
 		water_spawn_t -= dt
 		if water_spawn_t <= 0.0:
 			water_spawn_t = 0.055
-			var drop = toys.part(self, car.position + Vector3(0, 2.2, 0) + car.transform.basis.z * 1.6, Vector3(0.45, 0.45, 0.45), "38bbec", 1)
+			var drop: MeshInstance3D
+			if not water_pool.is_empty():
+				drop = water_pool.pop_back()
+			elif not water_drops.is_empty():
+				drop = water_drops.pop_front()[0]
+			else:
+				drop = toys.part(self, Vector3.ZERO, Vector3(0.45, 0.45, 0.45), "38bbec", 1)
+			drop.position = car.position + Vector3(0, 2.2, 0) + car.transform.basis.z * 1.6
+			drop.visible = true
 			var vel: Vector3 = car.transform.basis.z * 18.0 + Vector3(randf_range(-1.5, 1.5), 3.6, randf_range(-1.5, 1.5))
 			water_drops.append([drop, vel, 0.85])
 
@@ -546,7 +588,6 @@ func tick(dt: float, clock: float) -> void:
 		wd[1].y -= 13.0 * dt
 		node.position += wd[1] * dt
 		wd[2] -= dt
-		# Water interactions: spin windmills, boost hydrants, push props, scatter walkers!
 		for wm in windmills:
 			if node.position.distance_to(wm.pos + Vector3(0, 3.0, 0)) < 3.5:
 				wm.speed = 18.0
@@ -558,7 +599,8 @@ func tick(dt: float, clock: float) -> void:
 			if node.position.distance_to(p.pos) < p.radius + 1.2:
 				p.vel += Vector3(wd[1].x, 0, wd[1].z) * 0.45
 		if wd[2] <= 0.0 or node.position.y < 0.0:
-			node.queue_free()
+			node.visible = false
+			water_pool.append(node)
 			water_drops.remove_at(i)
 
 	# 3. Windmills spin
@@ -699,19 +741,28 @@ func tick(dt: float, clock: float) -> void:
 			var dk: Node3D = ducks[i]
 			dk.position.y = 0.35 + sin(clock * 3.0 + i) * 0.08
 
-	# 10. Mud Tire Tracks
+	# 10. Mud Tire Tracks (pooled!)
 	if mud_timer > 0.0 and not car.flight:
 		mud_timer = maxf(0.0, mud_timer - dt)
 		mud_track_t -= dt
 		if mud_track_t <= 0.0 and car.velocity.length() > 1.5:
 			mud_track_t = 0.14
-			var tr = toys.part(self, Vector3(car.position.x, 0.07, car.position.z), Vector3(1.5, 0.04, 0.65), "704224")
+			var tr: MeshInstance3D
+			if not mud_pool.is_empty():
+				tr = mud_pool.pop_back()
+			elif not mud_tracks.is_empty():
+				tr = mud_tracks.pop_front()[0]
+			else:
+				tr = toys.part(self, Vector3.ZERO, Vector3(1.5, 0.04, 0.65), "704224")
+			tr.position = Vector3(car.position.x, 0.07, car.position.z)
 			tr.rotation.y = car.rotation.y
+			tr.visible = true
 			mud_tracks.append([tr, 4.5])
 	for i in range(mud_tracks.size() - 1, -1, -1):
 		mud_tracks[i][1] -= dt
 		if mud_tracks[i][1] <= 0.0:
-			mud_tracks[i][0].queue_free()
+			mud_tracks[i][0].visible = false
+			mud_pool.append(mud_tracks[i][0])
 			mud_tracks.remove_at(i)
 
 	# 11. Rainbow Car Wash Shimmer (15 seconds, zero per-frame material leaks!)

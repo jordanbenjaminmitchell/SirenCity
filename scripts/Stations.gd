@@ -49,9 +49,10 @@ func _build_stations() -> void:
 		# Flashing Alarm Beacon on top
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color("ff3935" if d.v_type != "police_car" else "2375ee")
-		lamp.light_energy = 0.0
+		lamp.light_energy = 5.5
 		lamp.omni_range = 10.0
 		lamp.position = Vector3(0, 4.8, 0)
+		lamp.visible = false
 		root.add_child(lamp)
 		toys.part(root, Vector3(0, 4.45, 0), Vector3(0.6, 0.45, 0.6), "ff3935" if d.v_type != "police_car" else "2375ee", 2)
 
@@ -157,19 +158,21 @@ func tick(dt: float, clock: float) -> void:
 		st.door.position.y = lerpf(1.85, 3.45, st.door_open)
 		st.door.scale.y = lerpf(3.1, 0.25, st.door_open)
 
-		# Alarm beacon flash
+		# Alarm beacon flash (toggle visible to skip mobile GPU light passes when off or far!)
 		if st.alarm_t > 0.0:
 			st.alarm_t = maxf(0.0, st.alarm_t - dt)
-			st.lamp.light_energy = 5.5 if sin(clock * 16.0) > 0.0 else 0.0
+			st.lamp.visible = (dist < 32.0 and sin(clock * 16.0) > 0.0)
 		else:
-			st.lamp.light_energy = 0.0
+			st.lamp.visible = false
 
-	# Flash 2-truck Station Convoy lights (physics movement runs in physics_tick)
+	# Flash 2-truck Station Convoy lights (toggle visible for mobile GPU savings)
 	for tr in convoy_trucks:
 		if not is_instance_valid(tr): continue
+		var near_cam: bool = car.position.distance_squared_to(tr.position) < 900.0
 		for child in tr.get_children():
 			if child is OmniLight3D:
-				child.light_energy = 4.5 if sin(clock * 14.0) * child.position.x > 0 else 0.0
+				child.light_energy = 4.5
+				child.visible = near_cam and (sin(clock * 14.0) * child.position.x > 0.0)
 
 
 func physics_tick(dt: float) -> void:

@@ -7,27 +7,37 @@ const glass="72e1ff"
 const blue="2375ee"
 const gray="99b7cc"
 var mats={}
-func part(parent,pos,size,c,roundness=0):
-	var n=MeshInstance3D.new()
-	var m
+static var _shared_box:BoxMesh
+static var _shared_sphere:SphereMesh
+static var _shared_cyl:CylinderMesh
+func _get_shared_mesh(roundness:int)->Mesh:
 	if roundness==1:
-		m=SphereMesh.new()
-		m.radial_segments=12
-		m.rings=6
+		if _shared_sphere==null:
+			_shared_sphere=SphereMesh.new()
+			_shared_sphere.radial_segments=12
+			_shared_sphere.rings=6
+		return _shared_sphere
 	elif roundness==2:
-		m=CylinderMesh.new()
-		m.radial_segments=16
-		m.height=1
-	else:
-		m=BoxMesh.new()
-	n.mesh=m
-	n.scale=size
+		if _shared_cyl==null:
+			_shared_cyl=CylinderMesh.new()
+			_shared_cyl.radial_segments=16
+			_shared_cyl.height=1.0
+		return _shared_cyl
+	if _shared_box==null:
+		_shared_box=BoxMesh.new()
+	return _shared_box
+func get_mat(c:String)->StandardMaterial3D:
 	if not mats.has(c):
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(c)
-		mat.roughness=0.7
+		mat.roughness=0.68
 		mats[c]=mat
-	n.material_override=mats[c]
+	return mats[c]
+func part(parent,pos,size,c,roundness=0):
+	var n=MeshInstance3D.new()
+	n.mesh=_get_shared_mesh(roundness)
+	n.scale=size
+	n.material_override=get_mat(c)
 	parent.add_child(n)
 	n.position=pos
 	return n

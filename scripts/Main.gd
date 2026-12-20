@@ -74,6 +74,8 @@ func _ready():
 	combine_static()
 	add_child(burst)
 	burst.volume_db=-11
+	for kind in ["pop","splash","clank"]:
+		burst_cache[kind]=load("res://audio/"+kind+".wav")
 	garage(0)
 func collect_static(node,groups):
 	for child in node.get_children():
@@ -109,12 +111,12 @@ func _build_ring_colliders():
 		var ang=j*PI/2
 		var rot=Basis(Vector3.UP,ang)
 		var swap=(j%2==1)
-		var b_size=Vector3(5,4,8) if swap else Vector3(8,4,5)
+		var b_size=Vector3(5,4.4,8) if swap else Vector3(8,4.4,5)
 		for i in range(-30,31,10):
 			if i==0:continue
-			district.solid(rot*Vector3(i,2,46),b_size)
+			district.solid_building(rot*Vector3(i,2.2,46),b_size,0.85)
 		for x in [-27,-16,-7,7,16,27]:
-			district.solid(rot*Vector3(x,1,42.9),Vector3(0.7,2,0.7))
+			district.solid_cyl(rot*Vector3(x,1,42.9),0.45,2.0)
 func world():
 	toys.part(self,Vector3(0,-0.22,0),Vector3(90,0.36,90),"79cf82")
 	for i in [-22,0,22]:
@@ -129,17 +131,35 @@ func world():
 			for z in [-5,5]:
 				for x in 7:
 					toys.part(root,Vector3(i-2.7+0.9*x,0.06,z),Vector3(0.49,0.02,1.36),cream)
+	var ring_walls:=["e76f51","5aa9e6","f4c95d","a688d6","52b788","f28482"]
+	var ring_roofs:=["b83227","2b6cb0","c8553d","6b46c1","2d6a4f","b5374b"]
 	for j in 4:
 		var row=Node3D.new()
 		add_child(row)
 		row.rotation.y=j*PI/2
 		for i in range(-30,31,10):
 			if i==0:continue
-			toys.part(row,Vector3(i,2,46),Vector3(8,4,5),["ff866b","6cc0ef","ffc347","b697ed"][(i/10+j+4)%4])
-			toys.part(row,Vector3(i,4.2,46),Vector3(8.6,0.55,5.6),cream)
-			toys.part(row,Vector3(i,1,43.48),Vector3(1.45,2,0.1),ink)
-			for dx in [-2.4,2.4]:
-				toys.part(row,Vector3(i+dx,2,43.47),Vector3(1.75,1.8,0.1),"c2f2ff")
+			var ci:int=posmod(int(i/10)+j+6,ring_walls.size())
+			var bh:float=3.6+float(posmod(ci,3))*0.75
+			# Upgraded perimeter townhouses with stone base, pitched gable roof, chimney & framed windows!
+			toys.part(row,Vector3(i,0.28,46),Vector3(8.1,0.56,5.1),"cfd8e3")
+			toys.part(row,Vector3(i,bh*0.5+0.2,46),Vector3(7.9,bh-0.2,4.9),ring_walls[ci])
+			toys.part(row,Vector3(i,bh+0.15,46),Vector3(8.5,0.28,5.5),cream)
+			var roof:=MeshInstance3D.new()
+			var rmesh:=PrismMesh.new()
+			rmesh.left_to_right=0.5
+			rmesh.size=Vector3(1.0,1.0,1.0)
+			roof.mesh=rmesh
+			roof.scale=Vector3(8.5,1.8,5.5)
+			roof.material_override=toys.get_mat(ring_roofs[ci])
+			row.add_child(roof)
+			roof.position=Vector3(i,bh+1.15,46)
+			toys.part(row,Vector3(i-2.2,bh+1.6,45.3),Vector3(0.85,1.4,0.85),"a64b3b")
+			toys.part(row,Vector3(i,1.15,43.50),Vector3(1.85,2.2,0.14),cream)
+			toys.part(row,Vector3(i,1.08,43.46),Vector3(1.45,2.0,0.12),ink)
+			for dx in [-2.35,2.35]:
+				toys.part(row,Vector3(i+dx,2.25,43.50),Vector3(1.68,1.55,0.14),cream)
+				toys.part(row,Vector3(i+dx,2.25,43.46),Vector3(1.36,1.25,0.1),"84d3ef")
 		for x in [-27,-16,-7,7,16,27]:
 			toys.part(row,Vector3(x,0.95,42.9),Vector3(0.6,2,0.6),"915839")
 			toys.part(row,Vector3(x,2.7,42.9),Vector3(3.2,3.9,3.2),"26a263",1)
@@ -155,10 +175,17 @@ func art(key):
 func pic(key,x,y,w,h=0):
 	if h==0:h=w
 	ui.draw_texture_rect(art(key),Rect2(x-w/2,y-h/2,w,h),false)
+var box_cache:Dictionary={}
+var pill_style:StyleBoxFlat=null
+var burst_cache:Dictionary={}
 func box(x,y,w,h,c,r=24):
-	var b=StyleBoxFlat.new()
-	b.bg_color=Color(c)
-	b.set_corner_radius_all(r)
+	var key:String=str(c)+":"+str(r)
+	var b:StyleBoxFlat=box_cache.get(key)
+	if b==null:
+		b=StyleBoxFlat.new()
+		b.bg_color=Color(c)
+		b.set_corner_radius_all(r)
+		box_cache[key]=b
 	ui.draw_style_box(b,Rect2(x,y,w,h))
 func label(words,x,y,w,size,c=cream):
 	ui.draw_string(ThemeDB.fallback_font,Vector2(x,y),words,HORIZONTAL_ALIGNMENT_CENTER,w,size,Color(c))
@@ -208,6 +235,7 @@ var gm=GameManager
 var train_x=50.0
 var walkers=[]
 var camera_focus=Vector3.ZERO
+var cam_lead=Vector3.ZERO
 var album_tex:ImageTexture
 var shot_busy=false
 var photo_note=0.0
@@ -581,9 +609,11 @@ func follow(dt=0.0):
 	var anchor=car.get_global_transform_interpolated().origin if dt>0 else car.position
 	if dt==0 or camera_focus.distance_to(anchor)>9:
 		camera_focus=car.position
+		cam_lead=Vector3.ZERO
 		car.reset_physics_interpolation()
 	else:
-		camera_focus=camera_focus.lerp(anchor+car.velocity*.042,1-exp(-dt*13))
+		cam_lead=cam_lead.lerp(car.velocity*0.05,1.0-exp(-dt*6.0))
+		camera_focus=camera_focus.lerp(anchor+cam_lead,1.0-exp(-dt*11.0))
 	cam.position=camera_focus+Vector3(0,23.835+(1.3 if car.flight else 0.0),20)
 func open_swap():
 	if stage!="drive" or jail_time>0 or hospital_time>0:return
@@ -1048,7 +1078,9 @@ func do_event():
 		reward()
 func pop_sound(t):
 	var kind="splash" if t.begins_with("fire") else ("clank" if t in ["crane","tow_truck","dump_truck","skycrane_helicopter"] else "pop")
-	burst.stream=load("res://audio/"+kind+".wav")
+	if not burst_cache.has(kind):
+		burst_cache[kind]=load("res://audio/"+kind+".wav")
+	burst.stream=burst_cache[kind]
 	burst.play()
 func reward(line="Great work, {kid}!"):
 	pop_sound(car.vehicle_type)
@@ -1185,8 +1217,11 @@ func drive_tick(dt):
 	toybox.tick(dt,clock)
 	stations.tick(dt,clock)
 	if is_instance_valid(buddy):
+		var near_b:bool=car.position.distance_squared_to(buddy.position)<900.0
 		for lamp in buddy.get_children():
-			if lamp is OmniLight3D:lamp.light_energy=4.0 if sin(clock*11)*lamp.position.x>0 else 0.0
+			if lamp is OmniLight3D:
+				lamp.light_energy=4.0
+				lamp.visible=near_b and (sin(clock*11)*lamp.position.x>0)
 	foam=maxf(0,foam-dt)
 	if not car.flight:
 		for pos in mud:
@@ -1936,13 +1971,13 @@ func paint():
 			label("%d / %d     •     ★ %d"%[page+1,maxi(1,ceili(data.size()/10.0)),gm.total_stars],530,681,715,25)
 	elif stage=="drive":
 		paint_walkers()
-		var pill_alpha:=lerpf(1.0,0.58,hud_retract)
+		if pill_style==null:
+			pill_style=StyleBoxFlat.new()
+			pill_style.set_corner_radius_all(24)
 		var pill_col:=Color(ink)
-		pill_col.a=pill_alpha
-		var pb:=StyleBoxFlat.new()
-		pb.bg_color=pill_col
-		pb.set_corner_radius_all(24)
-		ui.draw_style_box(pb,Rect2(388,24,504,76))
+		pill_col.a=lerpf(1.0,0.58,hud_retract)
+		pill_style.bg_color=pill_col
+		ui.draw_style_box(pill_style,Rect2(388,24,504,76))
 		if mode==2:paint_free()
 		else:
 			if weather in [1,2,4]:
@@ -1968,10 +2003,10 @@ func paint():
 		var aim=pt
 		if not car.flight:
 			var route=district.directions(car.position,target)
-			if route.size()>4:
-				var guide=route[3]
+			if route.size()>2:
+				var guide=route[2]
 				aim=cam.unproject_position(Vector3(guide.x,0,guide.y))
-				for j in range(4,mini(19,route.size()),2):
+				for j in range(2,mini(12,route.size())):
 					var node=route[j]
 					var pixel=cam.unproject_position(Vector3(node.x,.15,node.y))
 					if pixel.y>110 and pixel.y<555:

@@ -21,7 +21,8 @@ func build(toys):
 		var glow:=OmniLight3D.new()
 		glow.light_color=Color("ff3935")
 		glow.omni_range=7.5
-		glow.light_energy=0.0
+		glow.light_energy=4.5
+		glow.visible=false
 		glow.position=Vector3(0,0.8,0)
 		stand.add_child(glow)
 		var arm=Node3D.new()
@@ -60,7 +61,7 @@ func tick(dt,x,clock,car):
 		gate[1].rotation.z=move_toward(gate[1].rotation.z,0 if approaching else 1.46,dt*2.0)
 		var blink:bool=approaching and sin(clock*13)>0
 		gate[2].visible=blink
-		gate[3].light_energy=4.5 if blink else 0.0
+		gate[3].visible=blink and near_car
 		gate[4].visible=approaching
 		gate[5].visible=approaching
 	previous_x=x

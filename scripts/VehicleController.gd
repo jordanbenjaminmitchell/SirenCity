@@ -28,6 +28,7 @@ var playback: AudioStreamGeneratorPlayback
 var horn=AudioStreamPlayer.new()
 var bump_sfx=AudioStreamPlayer.new()
 var rotor=AudioStreamPlayer.new()
+var horn_cache:Dictionary={}
 const POP_SFX=preload("res://audio/pop.wav")
 const LAYER_SOLIDS:=1
 const LAYER_PLAYER:=2
@@ -81,6 +82,8 @@ var wheel_marks=[]
 var bump=0.0
 var engine_base_pitch=1.0
 var kick=Vector3.ZERO
+var wall_contact_t:float=0.0
+var smooth_steer:Vector3=Vector3.ZERO
 var jumping=0.0
 var flight=false
 var landed=false
@@ -98,6 +101,8 @@ func _ready():
 	bump_sfx.volume_db=-7
 	bump_sfx.stream=POP_SFX
 	rotor.volume_db=-24
+	for wf in ["01_classic_honk.wav","02_big_air_horn.wav","08_boing_spring.wav","18_magic_sparkle.wav","19_robot_beep.wav","20_trumpet_charge.wav","helicopter_horn.wav"]:
+		horn_cache[wf]=load("res://audio/horns/"+wf)
 	add_child(headlights)
 	headlights.position=Vector3(0,1.75,1)
 	headlights.rotation_degrees=Vector3(19,180,0)
@@ -139,6 +144,8 @@ func configure_vehicle(v_type: String) -> void:
 	model.position.y=5.8 if flight else 0.0
 	bump=0
 	kick=Vector3.ZERO
+	wall_contact_t=0.0
+	smooth_steer=Vector3.ZERO
 	motion_mode=MOTION_MODE_FLOATING
 	signal_mode=0
 	rotor.stop()
@@ -234,7 +241,9 @@ func play_horn() -> void:
 	else:sound("01_classic_honk.wav")
 	horn_honked.emit()
 func sound(file):
-	horn.stream=load("res://audio/horns/"+file)
+	if not horn_cache.has(file):
+		horn_cache[file]=load("res://audio/horns/"+file)
+	horn.stream=horn_cache[file]
 	horn.play()
 
 func _physics_process(delta: float) -> void:
@@ -250,13 +259,23 @@ func _physics_process(delta: float) -> void:
 	key_input+=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	if key_input.length() > 0.1:
 		move_dir = Vector3(key_input.x, 0.0, key_input.y).normalized()
+		smooth_steer = move_dir
 	elif steering:
 		var target_pos := _get_mouse_ground_position()
 		var to_target := target_pos - global_position
 		to_target.y = 0.0
-		if to_target.length()>.8:
-			power=smoothstep(.8,4.8,to_target.length())
-			move_dir=to_target.normalized()
+		var dist_t: float = to_target.length()
+		if dist_t > 0.9:
+			power = smoothstep(0.9, 5.0, dist_t)
+			var raw_dir: Vector3 = to_target / dist_t
+			if smooth_steer.length_squared() < 0.01:
+				smooth_steer = raw_dir
+			else:
+				smooth_steer = smooth_steer.lerp(raw_dir, 1.0 - exp(-delta * 16.0))
+			if smooth_steer.length_squared() > 0.01:
+				move_dir = smooth_steer.normalized()
+	else:
+		smooth_steer = Vector3.ZERO
 
 	if move_dir != Vector3.ZERO:
 		var speed_cap=minf(max_speed,3.2) if (crossing_slow and not flight) else max_speed
@@ -275,6 +294,7 @@ func _physics_process(delta: float) -> void:
 
 	var incoming=velocity
 	bump=maxf(0,bump-delta)
+	wall_contact_t=maxf(0.0,wall_contact_t-delta)
 	# Apply the rebound once. Steering and drag take over on subsequent ticks.
 	velocity+=kick
 	velocity.y=0
@@ -293,7 +313,7 @@ func _physics_process(delta: float) -> void:
 				best_normal=normal
 			if velocity.dot(normal)<0.0:
 				velocity=velocity.slide(normal)
-		if max_strength>3.6 and bump<=0.04 and best_normal!=Vector3.ZERO:
+		if max_strength>3.6 and bump<=0.04 and wall_contact_t<=0.0 and best_normal!=Vector3.ZERO:
 			kick=best_normal*minf(2.6,0.2*max_strength)
 			bump=.26
 			spring=minf(4.5,max_strength*.42)
@@ -301,10 +321,12 @@ func _physics_process(delta: float) -> void:
 			GameManager.haptic(24)
 			if not bump_sfx.playing:
 				bump_sfx.play()
+		if best_normal!=Vector3.ZERO:
+			wall_contact_t=0.35
 		# Kid-friendly corner-slide assist: gently glide around building corners when snagged
-		if move_dir!=Vector3.ZERO and best_normal!=Vector3.ZERO and velocity.length()<max_speed*0.35:
+		if move_dir!=Vector3.ZERO and best_normal!=Vector3.ZERO and velocity.length()<max_speed*0.42:
 			var align:=absf(move_dir.dot(best_normal))
-			if align>0.35 and align<0.92:
+			if align>0.30 and align<0.93:
 				_corner_glide_assist(move_dir,best_normal,delta)
 	velocity.y=0
 	var clamped:=position.clamp(Vector3(-132.5,0,-132.5),Vector3(132.5,0,132.5))
@@ -359,7 +381,6 @@ func _apply_safe_yaw(new_yaw: float) -> void:
 	if absf(angle_difference(old_yaw, new_yaw)) <= 0.0005:
 		rotation.y = new_yaw
 		return
-	var old_pos := position
 	rotation.y = new_yaw
 	if not is_inside_tree():
 		return
@@ -372,17 +393,11 @@ func _apply_safe_yaw(new_yaw: float) -> void:
 	if PhysicsServer3D.body_test_motion(get_rid(), params, res):
 		var push := res.get_travel()
 		push.y = 0.0
-		if push.length() < 0.75:
-			var check := PhysicsTestMotionParameters3D.new()
-			check.from = Transform3D(global_transform.basis, global_transform.origin + push)
-			check.motion = Vector3.ZERO
-			check.margin = safe_margin * 0.5
-			check.recovery_as_collision = true
-			if not PhysicsServer3D.body_test_motion(get_rid(), check, PhysicsTestMotionResult3D.new()):
-				position += push
-				return
-		rotation.y = old_yaw
-		position = old_pos
+		if push.length() <= 0.65:
+			# Smoothly nudge away from wall while keeping the turn responsive (never locks yaw!)
+			position += push
+		else:
+			rotation.y = lerp_angle(old_yaw, new_yaw, 0.25)
 
 func _get_mouse_ground_position() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
