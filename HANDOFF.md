@@ -1,16 +1,15 @@
-# Siren City v1.9.8 — Architecture, Building Collisions & Performance Update
+# Siren City v1.9.9 — Kenney CC0 3D Asset Kit Integration
 
-- **Building Visual Overhaul:**
-  - Upgraded all 10 Downtown buildings with stone plinth foundations, ground shadow skirts, corner pilasters, mullioned framed windows, compact awnings, and pitched gable/hip roofs, chimneys, bell towers, cupolas, and civic domes.
-  - Upgraded Downtown perimeter ring buildings into varied-height pitched-roof townhouses.
-  - Upgraded outer-zone landmarks: pitched-roof Suburbs homes with porches & windows on all sides, stacked-log Pinewood Cabin with A-frame roof, gambrel-roof Red Barn & banded Silo, modern sloped-glass Airport Terminal, stepped Quarry Crusher, and striped conical Circus Big-Top.
-- **Smooth Building Collisions:**
-  - Replaced sharp 90-degree building `BoxShape3D` colliders with 8-sided chamfered `ConvexPolygonShape3D` prisms so vehicles glide around corners effortlessly.
-  - Repositioned Downtown yard trees to eliminate tight U-shaped pockets behind parked cars.
-  - Fixed wall-sticky yaw recovery (turning away from a wall is never blocked) and added a sustained-wall-contact latch so vehicles bounce once on fresh impact and slide smoothly with zero repeated thumping.
-- **Mobile Smoothness & Performance:**
-  - MultiMesh-batched all static outer-zone geometry in `WorldZones.gd` (~80% fewer mobile draw calls).
-  - Shared primitive meshes in `Toys.gd` and object-pooled dust puffs, water drops, and mud tracks in `ToyBox.gd`.
-  - Upgraded `AStarGrid2D` to a 2m throttled grid (4x fewer nodes, exact world-meter output).
-  - Cached 2D `StyleBoxFlat` UI objects and burst/horn audio streams, toggled `visible = false` on inactive/distant `OmniLight3D` nodes, distance-culled far zone animations (>85m), and smoothed touch steering & camera follow.
-- **Version:** `1.9.8` (`version/code=20` in `export_presets.cfg`).
+- **33 Unified CC0 3D Models (`models/`):**
+  - Added curated, self-contained GLB models (embedded colormap textures) from Kenney's CC0 3D packs (*City Kit Commercial*, *City Kit Suburban*, *City Kit Industrial*, *Car Kit*, and *Nature Kit*):
+    - 10 distinct sculpted Downtown commercial buildings (`comm_a.glb` .. `comm_l.glb`).
+    - 6 pitched-roof Suburban homes (`sub_a.glb` .. `sub_f.glb`) across Sunny Suburbs, Pinewood Cabin, and Downtown perimeter townhouses.
+    - 4 industrial/landmark models (`ind_terminal.glb`, `ind_crusher.glb`, `ind_barn.glb`, `ind_silo.glb`) for Skyport Airport, Sunstone Quarry, and Meadow Farm.
+    - 5 sculpted vehicle models (`car_sedan.glb`, `car_suv.glb`, `car_taxi.glb`, `car_hatch.glb`, `car_van.glb`) for parked cars and AI traffic.
+    - 8 sculpted nature models (`tree_oak.glb`, `tree_detailed.glb`, `tree_pine_tall.glb`, `tree_pine_round.glb`, `tent_open.glb`, `campfire_stones.glb`, `rock_a.glb`, `rock_b.glb`).
+- **Auto-Fitting Loader (`scripts/ModelKit.gd`):**
+  - Caches `PackedScene`s, measures exact mesh AABBs, centers XZ, snaps bottoms flush to `y = 0.0`, and scales every model cleanly inside its chamfered building collider footprint.
+- **Warm Daylight & Soft Shadow Polish:**
+  - Tuned directional sun tint, soft shadow blur, and sky-tinted ambient lighting so the unified 3D models pop cleanly on mobile `gl_compatibility`.
+- **Automated Verification:** Added GLB instantiation assertion (#19) to `tests/collisions.gd`.
+- **Version:** `1.9.9` (`version/code=21` in `export_presets.cfg`).
