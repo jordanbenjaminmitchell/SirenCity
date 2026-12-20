@@ -152,7 +152,29 @@ func go():
 	g.zones.on_horn_honked(bear_pos)
 	assert(g.zones.animals[0].excited > 0.0, "Animal did not react to nearby horn")
 
-	print("All 16 physics, collision & polish regression checks PASSED!")
+	# 17. Verify Turning AWAY from a building wall is NEVER locked (unstuck turning!)
+	g.open_swap()
+	g.swap_to("fire_truck")
+	c.position = Vector3(6.2, 0, 11.0)
+	c.rotation.y = PI / 2.0 # Facing directly into house_inner_3 west wall
+	c.velocity = Vector3.ZERO
+	c.wall_contact_t = 0.0
+	Input.action_press("ui_left")
+	for _i in 25:
+		await physics_frame
+	Input.action_release("ui_left")
+	assert(c.position.x < 5.5, "Vehicle stuck/unable to turn away from building wall: x=%s" % [c.position.x])
+
+	# 18. Verify FX object pooling & WorldZones MultiMesh batching
+	assert(g.toybox.puff_pool.size() + g.toybox.fx_puffs.size() >= 34, "Dust puff pool not initialized")
+	assert(g.toybox.water_pool.size() + g.toybox.water_drops.size() >= 24, "Water drop pool not initialized")
+	var wz_mm_count = 0
+	for ch in g.zones.get_children():
+		if ch is MultiMeshInstance3D:
+			wz_mm_count += 1
+	assert(wz_mm_count >= 4, "WorldZones static meshes not MultiMesh-batched: %d" % [wz_mm_count])
+
+	print("All 18 physics, collision & polish regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
