@@ -90,7 +90,10 @@ func _wz_flush_batches() -> void:
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
 		mat.roughness = 0.65
-		mesh.material = mat
+		if mesh is PrimitiveMesh:
+			mesh.material = mat
+		elif mesh is ArrayMesh and mesh.get_surface_count() > 0:
+			mesh.surface_set_material(0, mat)
 		mm.mesh = mesh
 		mm.instance_count = list.size()
 		for j in mm.instance_count:
