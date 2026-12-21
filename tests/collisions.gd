@@ -23,11 +23,11 @@ func go():
 		var tc: CharacterBody3D = t_entry[0]
 		assert(tc.collision_layer == 4 and tc.collision_mask == (1 | 2 | 4), "Traffic layer/mask mismatch")
 
-	# 2. Verify all 4 highways out of Downtown (Z=0, X=0) and Suburbs (X=-90) are clear of solids
+	# 2. Verify all 2x2 Super-City highways out of Downtown (East Z=0, South X=0) and outer ring (X=90, Z=90) are clear of solids
 	for p in [
-		Vector3(33, 0, 0), Vector3(-33, 0, 0), Vector3(46, 0, 0), Vector3(-46, 0, 0),
-		Vector3(0, 0, 46), Vector3(0, 0, -46), Vector3(0, 0, 27), Vector3(0, 0, -27),
-		Vector3(-90, 0, -22), Vector3(-90, 0, 22), Vector3(90, 0, -72)
+		Vector3(33, 0, 0), Vector3(-33, 0, 0), Vector3(46, 0, 0),
+		Vector3(0, 0, 46), Vector3(0, 0, 27), Vector3(0, 0, -27),
+		Vector3(90, 0, 45), Vector3(45, 0, 90), Vector3(90, 0, 90)
 	]:
 		assert(g.district.valid(p, 1.5), "Highway point blocked: %s" % [p])
 
@@ -99,12 +99,12 @@ func go():
 		g.drive_tick(1.0 / 60.0)
 	assert(g.ball_pos.x < 7.25, "Beach ball phased into house_inner_3: x=%s" % [g.ball_pos.x])
 
-	# 10. Verify ToyBox props stay in outer zones (no +-39 teleport!)
+	# 10. Verify ToyBox props stay in outer 2x2 districts (no +-39 teleport!)
 	var box_p = g.toybox.props[0]
-	box_p.pos = Vector3(-90, box_p.home.y, 0)
+	box_p.pos = Vector3(90, box_p.home.y, 90)
 	box_p.vel = Vector3.ZERO
 	g.drive_tick(0.05)
-	assert(box_p.pos.x < -80.0, "ToyBox prop teleported back to Downtown: %s" % [box_p.pos])
+	assert(box_p.pos.x > 80.0, "ToyBox prop teleported back to Downtown: %s" % [box_p.pos])
 
 	# 11. Verify all 105 scenario targets are reachable and clear of solids
 	for sc in g.gm.all_scenarios:
@@ -117,7 +117,7 @@ func go():
 	g.zones.banner_timer = 0.0
 	var beach_z = g.zones.get_zone_at(Vector3(90, 0, 0))
 	g.zones.show_zone_banner(beach_z, false)
-	assert(g.zones.banner_timer > 0.0 and g.zones.banner_text == "TURQUOISE BEACH", "First visit banner failed")
+	assert(g.zones.banner_timer > 0.0 and g.zones.banner_text == "HARBOR & FUNFAIR", "First visit banner failed")
 	g.zones.banner_timer = 0.0
 	g.zones.zone_clock = 60.0 # Only 1 minute elapsed -> must NOT re-show
 	g.zones.show_zone_banner(beach_z, false)
@@ -126,10 +126,10 @@ func go():
 	g.zones.show_zone_banner(beach_z, false)
 	assert(g.zones.banner_timer > 0.0, "Banner failed to re-show after 2-minute cooldown")
 
-	# 13. Verify Minimap Fast-Travel teleports safely & fires forced banner
-	g.fast_travel_to_zone(g.zones.ZONES[0]) # Skyport Airport (-90, -90)
-	assert(g.car.position.distance_to(Vector3(-90, 0, -90)) < 5.0, "Fast travel failed")
-	assert(g.zones.banner_text == "SKYPORT AIRPORT", "Fast travel banner failed")
+	# 13. Verify 2x2 Minimap Fast-Travel teleports safely & fires forced banner
+	g.fast_travel_to_zone(g.zones.ZONES[3]) # Skyport & Suburbs (90, 90)
+	assert(g.car.position.distance_to(Vector3(90, 0, 90)) < 5.0, "Fast travel failed")
+	assert(g.zones.banner_text == "SKYPORT & SUBURBS", "Fast travel banner failed")
 
 	# 14. Verify Auto-Retracting Side HUD while steering & smooth restore on release
 	g.car.steering = true
@@ -195,9 +195,13 @@ func go():
 	await physics_frame
 	assert(absf(c.squash) > 0.001, "Squash-and-stretch spring did not respond")
 
-	# 21. Verify Unified Cel/Toon Shading & Rigged Skeletal AnimationPlayer Characters/Wildlife
+	# 21. Verify Balanced Lighting, Depth Fog, Stylized Shading & Rigged Skeletal Characters/Wildlife
 	var sample_mat: StandardMaterial3D = g.toys.get_mat("ff3935")
-	assert(sample_mat.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON and sample_mat.specular_mode == BaseMaterial3D.SPECULAR_TOON, "Vehicle toon shading not active")
+	assert(sample_mat.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT_WRAP, "Vehicle stylized shading not active")
+	assert(g.cam.environment.fog_mode == Environment.FOG_MODE_DEPTH, "Depth fog mode not active")
+	g.set_weather(3)
+	assert(g.light.light_energy <= 0.06 and g.cam.environment.ambient_light_energy <= 0.10 and g.cam.environment.tonemap_exposure <= 0.76, "Night lighting still too bright")
+	g.set_weather(0)
 	var rig0 = g.walker_rigs[0]
 	assert(rig0.use_glb and rig0.anim_player != null and rig0.anim_player.get_animation_list().size() >= 10, "Rigged GLB walker AnimationPlayer missing")
 	var anim_animals: int = 0
@@ -206,7 +210,174 @@ func go():
 			anim_animals += 1
 	assert(anim_animals >= 10, "Expected >= 10 rigged animated animals across world, found: %d" % [anim_animals])
 
-	print("All 21 Siren City 2.0.1 physics, collision, visual & skeletal animation regression checks PASSED!")
+	# 22. Verify Milestone 1 Hero Vehicles Overhaul (Mail Truck + All 15 Vehicles & Moving Pivots!)
+	var pivot_checks := {
+		"mail_truck": ["BeaconPivot", "MailDoorPivot", "MailParcel"],
+		"fire_truck": ["LadderPivot", "SirenBar"],
+		"ambulance": ["RearDoorPivotL", "RearDoorPivotR", "SirenBar"],
+		"police_car": ["SirenBar"],
+		"tow_truck": ["BoomPivot"],
+		"crane": ["BoomPivot"],
+		"excavator": ["ArmPivot"],
+		"dump_truck": ["BedPivot"],
+		"bulldozer": ["BladePivot"],
+		"fire_helicopter": ["MainRotor", "RotorBlur", "AttachPivot"],
+		"police_helicopter": ["MainRotor", "RotorBlur", "SearchlightPivot"],
+		"medevac_helicopter": ["MainRotor", "RotorBlur", "AttachPivot"],
+		"sar_helicopter": ["MainRotor", "RotorBlur", "AttachPivot"],
+		"skycrane_helicopter": ["MainRotor", "RotorBlur", "AttachPivot"],
+		"helicopter": ["MainRotor", "RotorBlur", "AttachPivot"],
+	}
+	for vt in pivot_checks:
+		g.open_swap()
+		g.swap_to(vt)
+		for pname in pivot_checks[vt]:
+			assert(c.model.has_node(pname), "Vehicle %s missing expected pivot %s" % [vt, pname])
+		if vt == "mail_truck":
+			assert(not c.model.has_node("SirenBar"), "Mail Truck must NOT have emergency SirenBar!")
+			assert(c.steer_wheels.size() == 2, "Mail Truck missing steerable front wheels")
+			g.toybox.trigger_equipment()
+			assert(g.toybox.mail_anim_t > 0.5, "Mail Truck delivery door animation did not trigger")
+
+	# 23. Verify Milestone 2 Real 3D Terrain Elevation (Hills, Bridges, Overpasses & Stunt Ramps in 2x2 City)
+	assert(g.zones.get_ground_height(0.0, 0.0) == 0.0, "Downtown center must remain flat")
+	assert(g.zones.get_ground_height(58.0, 0.0) > 2.0 and g.zones.get_ground_height(0.0, 58.0) > 2.0, "Highway arch overpasses missing elevation")
+	assert(g.zones.get_ground_height(106.0, 0.0) > 2.1, "Turquoise Harbor suspension bridge missing elevation")
+	assert(g.zones.get_ground_height(-28.0, 58.0) > 2.0 and g.zones.get_ground_height(-32.0, 102.0) > 2.2, "Forest/Alpine rolling hills missing elevation")
+	assert(g.zones.stunt_ramps.size() == 4, "Expected 4 interactive stunt jump ramps")
+	# Drive onto East Overpass and verify vehicle smoothly climbs
+	g.open_swap()
+	g.swap_to("fire_truck")
+	c.position = Vector3(58.0, 0.0, 0.0)
+	c.velocity = Vector3.ZERO
+	for _i in 20:
+		await physics_frame
+	assert(c.terrain_y > 1.8 and c.model.position.y > 1.7, "Vehicle did not climb East Overpass: y=%s" % [c.terrain_y])
+	# Verify stunt ramp launch at speed triggers jump arc!
+	c.position = Vector3(74.2, 0.0, 90.0)
+	c.velocity = Vector3(9.0, 0.0, 0.0)
+	c.jumping = 0.0
+	g.zones.ramp_launch_cd = 0.0
+	g.zones.tick(0.05, 1.0)
+	assert(c.jumping > 0.5, "Stunt jump ramp failed to launch vehicle")
+
+	# 24. Verify Milestone 3 Live 3D Rescue Showcase & Upgraded JobProps on Mission Arrival
+	g.garage(0)
+	g.start_chosen_mission(101) # Mail Truck Airport Air-Mail Rush (or any emergency mission)
+	g.car.position = g.target
+	g._process(0.02)
+	assert(g.stage == "action" and g.town.visible and g.car.visible and g.props.visible, "Live 3D Rescue Stage did not stay visible on arrival")
+	assert(g.props.active_kind in ["fire", "mail", "medical", "police", "rubble", "lift"], "JobProps active_kind invalid: %s" % [g.props.active_kind])
+	g.advance(0)
+	assert(g.step_pulse > 0.5 and g.action_pops.size() >= 1, "Tactile rescue step feedback did not trigger")
+
+	# 25. Verify Milestone 4 Living Streetscape (20+ detailed props, working traffic lights & night streetlamps)
+	assert(g.streetscape.prop_catalog_counts.size() >= 20, "Expected >= 20 detailed streetscape prop types, found: %d" % [g.streetscape.prop_catalog_counts.size()])
+	assert(g.streetscape.traffic_lights.size() >= 5, "Expected >= 5 intersection traffic lights")
+	g.streetscape.light_timer = 0.0
+	g.streetscape.tick(0.1, 0.1)
+	assert(not g.streetscape.is_ew_red(), "Traffic light EW should start green")
+	g.streetscape.tick(9.0, 9.1)
+	assert(g.streetscape.is_ew_red(), "Traffic light EW should cycle to red")
+	g.set_weather(3)
+	assert(g.streetscape.night_lamps_node.visible and g.streetscape.night_pools_node.visible, "Night streetlamps did not turn on")
+	g.set_weather(0)
+	assert(not g.streetscape.night_lamps_node.visible, "Streetlamps did not turn off in daytime")
+
+	# 26. Verify Milestone 5 Custom Shaders (Ocean Water, Sky Clouds, Rain Wet Sheen & Role-Matched Vehicle Shading)
+	assert(is_instance_valid(g.zones.ocean_mesh_node) and g.zones.ocean_mesh_node.material_override is ShaderMaterial, "Animated ocean water shader not applied")
+	assert(g.zones.sky_clouds.size() >= 10, "Drifting 3D sky clouds missing")
+	g.set_weather(1)
+	assert(g.static_road_mats.size() >= 1 and g.static_road_mats[0].roughness < 0.35, "Rainy wet-road sheen not active")
+	g.set_weather(0)
+	var shaded_cnt: int = 0
+	for ch in c.model.get_children():
+		if ch is MeshInstance3D and ch.material_override is ShaderMaterial:
+			shaded_cnt += 1
+	assert(shaded_cnt >= 3, "Role-matched vehicle paint shader not active on hero vehicle: %d" % [shaded_cnt])
+
+	# 27. Verify Milestone 6 Drive-In HQ Stations (5 Hubs, Crew, Doors) & Live 3D Paint Shop Bay
+	assert(g.stations.stations.size() == 5, "Expected 5 Drive-In HQ Stations, found: %d" % [g.stations.stations.size()])
+	# Drive into Mail Depot HQ (11, 0, -16.8) and verify bay detection + door opens smoothly without snagging
+	c.position = Vector3(11.0, 0.0, -16.8)
+	g.drive_tick(0.1)
+	assert(g.stations.is_in_station() and g.stations.stations[3].door_open > 0.1, "Mail Depot HQ bay door did not open")
+	# Open Paint Shop and verify 3D Garage Bay, rotating turntable, & cheering crew spawn cleanly
+	g.garage(3)
+	g.pick("mail_truck")
+	assert(g.stage == "shop" and is_instance_valid(g.shop_bay) and is_instance_valid(g.shop_turntable), "Live 3D Paint Shop Garage Bay missing")
+	assert(g.shop_crew.size() == 2, "Expected 2 rigged Paint Shop crew characters, found: %d" % [g.shop_crew.size()])
+
+	# 28. Verify Milestone 7 Turn-Taking Pass-the-Tablet Mode (No Split-Screen!)
+	g.gm.turn_taking = true
+	g.gm.choose("Ezra")
+	assert(g.gm.next_turn_slot() == "Liam", "Turn roster should advance Ezra -> Liam")
+	g.open_turn_handoff(false)
+	assert(g.stage == "handoff" and g.gm.slot == "Liam", "Turn handoff did not switch to Liam")
+	g.open_turn_handoff(false)
+	assert(g.stage == "handoff" and g.gm.slot == "Ezra", "Turn handoff did not cycle back to Ezra")
+	g.gm.turn_taking = false
+
+	# 29. Verify Milestone 8 Compact 4-Square Super-City (2x2) & Dynamic City-Wide Events
+	assert(g.zones.ZONES.size() == 4, "Expected 4 compact super-districts, found: %d" % [g.zones.ZONES.size()])
+	assert(g.zones.collectibles.size() == 4, "Expected 4 Golden Super-Stars, found: %d" % [g.zones.collectibles.size()])
+	assert(g.zones.city_events.size() == 4 and not g.zones.get_active_event().is_empty(), "Dynamic City-Wide Events missing")
+	assert(not g.district.valid(Vector3(-50, 0, 0), 1.0) and not g.district.valid(Vector3(0, 0, -50), 1.0), "2x2 world bounds should enclose NW Downtown edge")
+
+	# 30. Verify Milestone 9 Storybook House Trim & Full Sculpted 3D Landmarks
+	assert(g.zones.ferris_gondolas.size() == 8, "Expected 8 self-leveling Ferris Wheel gondolas")
+	assert(g.zones.carousel_horses.size() == 6, "Expected 6 bobbing Carousel horses")
+	assert(g.train.get_child_count() >= 30, "Express Steam Train should have detailed sculpted geometry: %d" % [g.train.get_child_count()])
+	assert(g.district.has_node("NightWindows"), "Storybook house porch lanterns & night windows missing")
+
+	# 31. Verify Ferris Wheel Proximity Carnival Calliope Music & Floating Notes
+	assert(ResourceLoader.exists("res://audio/music/carnival_ferris.wav"), "Missing carnival_ferris.wav track")
+	assert(g.zones.ferris_notes.size() >= 4, "Expected floating carnival music notes on Ferris Wheel")
+	MusicManager.set_carnival_proximity(1.0, 2.0)
+	assert(MusicManager.carnival_mix >= 0.9, "Carnival music should crossfade in near Ferris Wheel: %f" % [MusicManager.carnival_mix])
+	MusicManager.set_carnival_proximity(0.0, 2.0)
+	assert(MusicManager.carnival_mix <= 0.05, "Carnival music should fade out when leaving Ferris Wheel: %f" % [MusicManager.carnival_mix])
+
+	# 32. Verify Milestone 10 Playable Siren Bay Boating Level & All 6 Unique Rescue Boats
+	var boats: Array = g.gm.get_boat_vehicles()
+	assert(boats.size() == 6 and boats.has("police_boat") and boats.has("fire_boat") and boats.has("hovercraft"), "Expected all 6 playable rescue boats")
+	g.garage(4)
+	assert(g.stage == "garage" and g.mode == 4, "Boat Mode garage failed to open")
+	g.pick("police_boat")
+	assert(g.stage == "drive" and g.car.is_boat and g.harbor_world.visible and not g.town.visible, "Siren Bay Boating Level failed to activate")
+	assert(g.harbor_world.island_centers.size() == 5, "Expected 5 Siren Bay islands, found: %d" % [g.harbor_world.island_centers.size()])
+	assert(g.harbor_world.mission_active, "Harbor Water Mini-Game did not spawn")
+	for bt in boats:
+		g.car.configure_vehicle(bt)
+		assert(g.car.is_boat and is_instance_valid(g.car.model) and g.car.model.get_child_count() >= 10, "Boat model failed to build: %s" % [bt])
+	g.garage(0)
+	assert(not g.harbor_world.visible, "HarborWorld did not deactivate on leaving Boat Mode")
+
+	# 33. Verify Siren City 3.0 Grand Finale: Live 3D Title Flyover, Soundscape 2.0, Playable Express Train & Boat Paint Shop
+	g.open_title()
+	assert(g.stage == "title" and g.town.visible, "Live 3D Title Flyover did not open cleanly")
+	assert(g.soundscape.built, "Soundscape 2.0 did not initialize")
+	for wav_p in [
+		"res://audio/sfx/engine_truck.wav", "res://audio/sfx/engine_car.wav",
+		"res://audio/sfx/engine_boat.wav", "res://audio/sfx/engine_hover.wav",
+		"res://audio/sfx/train_chug.wav", "res://audio/sfx/train_whistle.wav",
+		"res://audio/ambience/ocean_waves.wav", "res://audio/ambience/forest_birds.wav",
+	]:
+		assert(ResourceLoader.exists(wav_p), "Missing Soundscape 2.0 audio asset: %s" % [wav_p])
+	g.start_train_mode()
+	assert(g.stage == "train" and g.mode == 5 and g.town.visible, "Playable Express Train Mode failed to start")
+	g.train_blast_whistle()
+	g.train_x = float(g.TRAIN_STATIONS[g.train_station_idx]["x"])
+	var prev_tr: int = g.train_rescues
+	g.train_pickup_station()
+	assert(g.train_rescues == prev_tr + 1, "Express Train station pickup did not award star/pickup")
+	g.paint_boats_tab = true
+	g.garage(3)
+	g.pick("police_boat")
+	assert(g.stage == "shop" and g.selected == "police_boat" and is_instance_valid(g.shop_bay), "Boat Paint Shop drydock failed to open")
+	g.paint_boats_tab = false
+
+	print("All 33 Siren City 3.0 Grand Finale regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
