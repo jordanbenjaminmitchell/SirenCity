@@ -2499,7 +2499,7 @@ func paint():
 	elif stage=="shop":
 		box(505,0,775,720,ink,0)
 		box(135,20,248,84,ink)
-		label(gm.VEHICLE_CATALOG[selected].name,135,72,248,26)
+		label(gm.get_vehicle_info(selected).name,135,72,248,26)
 		if photo_note>0:label("Photo saved!",20,154,460,34,yellow)
 		if tab==0:paint_wheel()
 		else:
@@ -2572,7 +2572,7 @@ func paint():
 			pic("🏥",a.x,a.y-6,62)
 			label("HOSPITAL",a.x-52,a.y+40,104,18,"e63946")
 		else:pic(s.pic if mode<2 else EVENTS[car.vehicle_type][0],a.x,a.y+sin(clock*4)*6,85)
-	else:rescue()
+	elif stage in ["action","win"]:rescue()
 func _tick_live_rescue_3d(delta:float)->void:
 	if not is_instance_valid(car) or not is_instance_valid(car.model):
 		return
@@ -2606,6 +2606,7 @@ func _tick_live_rescue_3d(delta:float)->void:
 		if action_pops[i][2]<=0.0:
 			action_pops.remove_at(i)
 func rescue():
+	if s.is_empty():return
 	var p=progress
 	var bounce=sin(p*PI)
 	# Translucent frame & title banner keeping the Live 3D Hero Rescue Showcase visible in the center!
