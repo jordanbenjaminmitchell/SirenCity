@@ -298,7 +298,9 @@ func go():
 
 	# 27. Verify Milestone 6 Drive-In HQ Stations (5 Hubs, Crew, Doors) & Live 3D Paint Shop Bay
 	assert(g.stations.stations.size() == 5, "Expected 5 Drive-In HQ Stations, found: %d" % [g.stations.stations.size()])
-	# Drive into Mail Depot HQ (11, 0, -16.8) and verify bay detection + door opens smoothly without snagging
+	# Drive into Mail Depot HQ (11, 0, -16.8) in Free Drive and verify bay detection + door opens smoothly without snagging
+	g.garage(2)
+	g.pick("mail_truck")
 	c.position = Vector3(11.0, 0.0, -16.8)
 	g.drive_tick(0.1)
 	assert(g.stations.is_in_station() and g.stations.stations[3].door_open > 0.1, "Mail Depot HQ bay door did not open")
