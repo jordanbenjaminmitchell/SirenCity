@@ -333,10 +333,11 @@ func go():
 	# 31. Verify Ferris Wheel Proximity Carnival Calliope Music & Floating Notes
 	assert(ResourceLoader.exists("res://audio/music/carnival_ferris.wav"), "Missing carnival_ferris.wav track")
 	assert(g.zones.ferris_notes.size() >= 4, "Expected floating carnival music notes on Ferris Wheel")
-	MusicManager.set_carnival_proximity(1.0, 2.0)
-	assert(MusicManager.carnival_mix >= 0.9, "Carnival music should crossfade in near Ferris Wheel: %f" % [MusicManager.carnival_mix])
-	MusicManager.set_carnival_proximity(0.0, 2.0)
-	assert(MusicManager.carnival_mix <= 0.05, "Carnival music should fade out when leaving Ferris Wheel: %f" % [MusicManager.carnival_mix])
+	var mm = root.get_node("MusicManager")
+	mm.set_carnival_proximity(1.0, 2.0)
+	assert(mm.carnival_mix >= 0.9, "Carnival music should crossfade in near Ferris Wheel: %f" % [mm.carnival_mix])
+	mm.set_carnival_proximity(0.0, 2.0)
+	assert(mm.carnival_mix <= 0.05, "Carnival music should fade out when leaving Ferris Wheel: %f" % [mm.carnival_mix])
 
 	# 32. Verify Milestone 10 Playable Siren Bay Boating Level & All 6 Unique Rescue Boats
 	var boats: Array = g.gm.get_boat_vehicles()
