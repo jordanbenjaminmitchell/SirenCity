@@ -195,7 +195,18 @@ func go():
 	await physics_frame
 	assert(absf(c.squash) > 0.001, "Squash-and-stretch spring did not respond")
 
-	print("All 20 Siren City 2.0 physics, collision, visual & animation regression checks PASSED!")
+	# 21. Verify Unified Cel/Toon Shading & Rigged Skeletal AnimationPlayer Characters/Wildlife
+	var sample_mat: StandardMaterial3D = g.toys.get_mat("ff3935")
+	assert(sample_mat.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON and sample_mat.specular_mode == BaseMaterial3D.SPECULAR_TOON, "Vehicle toon shading not active")
+	var rig0 = g.walker_rigs[0]
+	assert(rig0.use_glb and rig0.anim_player != null and rig0.anim_player.get_animation_list().size() >= 10, "Rigged GLB walker AnimationPlayer missing")
+	var anim_animals: int = 0
+	for an in g.zones.animals:
+		if an.get("anim", null) != null:
+			anim_animals += 1
+	assert(anim_animals >= 10, "Expected >= 10 rigged animated animals across world, found: %d" % [anim_animals])
+
+	print("All 21 Siren City 2.0.1 physics, collision, visual & skeletal animation regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
