@@ -1,3 +1,11 @@
-3D Models in this folder are from Kenney (https://kenney.nl) asset packs:
-City Kit (Commercial), City Kit (Suburban), City Kit (Industrial), Car Kit, and Nature Kit.
+3D Models in this folder are CC0 1.0 Universal (Public Domain):
+
+- Kenney (https://kenney.nl):
+  City Kit (Commercial), City Kit (Suburban), City Kit (Industrial), Car Kit,
+  Nature Kit, and Mini Characters 1 (rigged animated citizens).
+
+- Quaternius (https://quaternius.com):
+  Farm Animal Pack (Cow, Sheep, Pig, Pug), Cute Animated Monsters Pack (Panda, Deer),
+  and Animated Fish Pack (Dolphin).
+
 License: Creative Commons Zero (CC0 1.0 Universal) - Public Domain.
