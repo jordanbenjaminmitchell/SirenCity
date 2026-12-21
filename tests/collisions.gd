@@ -184,7 +184,18 @@ func go():
 			glb_count += 1
 	assert(glb_count >= 35, "Expected >= 35 GLB models placed across world, found: %d" % [glb_count])
 
-	print("All 19 physics, collision, polish & 3D model regression checks PASSED!")
+	# 20. Verify Siren City 2.0 lighting, 3D walkers, front-wheel steer, squash spring & CPUParticles3D
+	assert(g.cam.environment.tonemap_mode == Environment.TONE_MAPPER_ACES, "ACES tonemap not enabled")
+	assert(g.cam.environment.fog_enabled, "Horizon fog not enabled")
+	assert(g.walker_rigs.size() == g.walkers.size() and g.walker_rigs.size() >= 30, "3D walker rigs missing")
+	assert(c.steer_wheels.size() == 2, "Front steering knuckles missing on fire_truck: %d" % [c.steer_wheels.size()])
+	assert(is_instance_valid(c.ground_shadow), "Dynamic vehicle ground shadow missing")
+	assert(is_instance_valid(g.toybox.dust_particles) and is_instance_valid(g.toybox.water_spray_particles) and is_instance_valid(g.toybox.confetti_particles), "CPUParticles3D emitters missing")
+	c.pulse_squash(-3.5)
+	await physics_frame
+	assert(absf(c.squash) > 0.001, "Squash-and-stretch spring did not respond")
+
+	print("All 20 Siren City 2.0 physics, collision, visual & animation regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
