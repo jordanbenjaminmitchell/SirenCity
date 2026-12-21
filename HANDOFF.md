@@ -1,15 +1,15 @@
-# Siren City v1.9.9 — Kenney CC0 3D Asset Kit Integration
+# Siren City v2.0.0 — Full Visual & Animation Overhaul
 
-- **33 Unified CC0 3D Models (`models/`):**
-  - Added curated, self-contained GLB models (embedded colormap textures) from Kenney's CC0 3D packs (*City Kit Commercial*, *City Kit Suburban*, *City Kit Industrial*, *Car Kit*, and *Nature Kit*):
-    - 10 distinct sculpted Downtown commercial buildings (`comm_a.glb` .. `comm_l.glb`).
-    - 6 pitched-roof Suburban homes (`sub_a.glb` .. `sub_f.glb`) across Sunny Suburbs, Pinewood Cabin, and Downtown perimeter townhouses.
-    - 4 industrial/landmark models (`ind_terminal.glb`, `ind_crusher.glb`, `ind_barn.glb`, `ind_silo.glb`) for Skyport Airport, Sunstone Quarry, and Meadow Farm.
-    - 5 sculpted vehicle models (`car_sedan.glb`, `car_suv.glb`, `car_taxi.glb`, `car_hatch.glb`, `car_van.glb`) for parked cars and AI traffic.
-    - 8 sculpted nature models (`tree_oak.glb`, `tree_detailed.glb`, `tree_pine_tall.glb`, `tree_pine_round.glb`, `tent_open.glb`, `campfire_stones.glb`, `rock_a.glb`, `rock_b.glb`).
-- **Auto-Fitting Loader (`scripts/ModelKit.gd`):**
-  - Caches `PackedScene`s, measures exact mesh AABBs, centers XZ, snaps bottoms flush to `y = 0.0`, and scales every model cleanly inside its chamfered building collider footprint.
-- **Warm Daylight & Soft Shadow Polish:**
-  - Tuned directional sun tint, soft shadow blur, and sky-tinted ambient lighting so the unified 3D models pop cleanly on mobile `gl_compatibility`.
-- **Automated Verification:** Added GLB instantiation assertion (#19) to `tests/collisions.gd`.
-- **Version:** `1.9.9` (`version/code=21` in `export_presets.cfg`).
+- **Lighting, Atmosphere & Contact Grounding:**
+  - Enabled ACES Filmic tonemapping (`exposure 1.08`), warm sunlit saturation/contrast tuning, soft directional shadow blur, and dynamic weather/day-night horizon fog.
+  - Added shared procedural soft-alpha contact blob shadows beneath player vehicles (dynamically scaling with jump/helicopter altitude), AI traffic, convoy/buddy trucks, articulated 3D walkers, and all wildlife.
+  - Added crisp toy-sheen rim lighting on painted vehicle materials and raised Downtown sidewalk curbs framing the sculpted Kenney CC0 3D buildings.
+- **Articulated 3D Toy Walkers (`scripts/Walker3D.gd`):**
+  - Replaced flat 2D screen-space stick figures with depth-sorted, articulated 3D toy characters featuring swinging arms/legs, smooth directional turning, excited overhead siren waving, floating 3D pickup badges, and distance culling.
+- **Vehicle & Wildlife Animation Juice:**
+  - Added front-wheel steering knuckles (`steer_wheel`) on ground vehicles so front wheels visibly turn into corners.
+  - Added critically damped squash-and-stretch springs (`pulse_squash`) on jumps, landings, bumps, and horn honks.
+  - Upgraded Forest bears, Suburbs dogs, and Meadow Farm animals with articulated legs, ears, wagging tails, and eased leaps.
+- **Real `CPUParticles3D` Systems:**
+  - Added soft billboard wheel dust/biome spray, sparkling Fire Truck water mist stream, 3D rainbow celebration confetti bursts, and rising Pinewood campfire smoke—100% compatible with mobile `gl_compatibility`.
+- **Version:** `2.0.0` (`version/code=22` in `export_presets.cfg`).
