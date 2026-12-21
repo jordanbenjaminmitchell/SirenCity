@@ -29,6 +29,63 @@ const VEHICLE_CATALOG := {
  "helicopter":{"name":"Airlift","siren_base":450,"siren_mod":90,"horn_freq":260},
 }
 
+# Milestone 10: 6 Bespoke Playable Rescue Boats (each with unique handling & water mini-game!)
+const BOAT_CATALOG := {
+	"fire_boat": {
+		"name": "Fireboat", "color": Color(0.92, 0.16, 0.16),
+		"siren_base": 580.0, "siren_mod": 240.0, "horn_freq": 150.0,
+		"siren_source": "fire_truck", "horn_file": "02_big_air_horn.wav",
+		"speed_mult": 0.98, "turn_speed": 6.4, "drag": 4.8, "bob_amp": 0.11, "pitch_scale": 0.84,
+		"job": "fire", "tagline": "Twin Water Cannons!"
+	},
+	"police_boat": {
+		"name": "Police Boat", "color": Color(0.11, 0.24, 0.62),
+		"siren_base": 720.0, "siren_mod": 320.0, "horn_freq": 320.0,
+		"siren_source": "police_car", "horn_file": "01_classic_honk.wav",
+		"speed_mult": 1.30, "turn_speed": 9.8, "drag": 6.2, "bob_amp": 0.09, "pitch_scale": 1.18,
+		"job": "patrol", "tagline": "Turbo Interceptor!"
+	},
+	"coast_guard_boat": {
+		"name": "Coast Guard", "color": Color(0.98, 0.42, 0.14),
+		"siren_base": 620.0, "siren_mod": 190.0, "horn_freq": 240.0,
+		"siren_source": "ambulance", "horn_file": "02_big_air_horn.wav",
+		"speed_mult": 1.15, "turn_speed": 8.2, "drag": 5.4, "bob_amp": 0.14, "pitch_scale": 1.02,
+		"job": "ring", "tagline": "Life-Ring Rescuer!"
+	},
+	"tug_boat": {
+		"name": "Tugboat", "color": Color(0.96, 0.72, 0.12),
+		"siren_base": 440.0, "siren_mod": 90.0, "horn_freq": 125.0,
+		"siren_source": "tow_truck", "horn_file": "02_big_air_horn.wav",
+		"speed_mult": 0.88, "turn_speed": 5.8, "drag": 6.8, "bob_amp": 0.08, "pitch_scale": 0.72,
+		"job": "tow", "tagline": "Mighty Harbor Tow!"
+	},
+	"hovercraft": {
+		"name": "Hovercraft", "color": Color(0.16, 0.78, 0.78),
+		"siren_base": 520.0, "siren_mod": 140.0, "horn_freq": 280.0,
+		"siren_source": "mail_truck", "horn_file": "19_robot_beep.wav",
+		"speed_mult": 1.24, "turn_speed": 7.4, "drag": 2.6, "bob_amp": 0.06, "pitch_scale": 1.12,
+		"job": "slalom", "tagline": "Air-Cushion Drift!"
+	},
+	"mail_ferry": {
+		"name": "Mail Ferry", "color": Color(0.16, 0.42, 0.86),
+		"siren_base": 520.0, "siren_mod": 110.0, "horn_freq": 185.0,
+		"siren_source": "mail_truck", "horn_file": "01_classic_honk.wav",
+		"speed_mult": 0.96, "turn_speed": 6.2, "drag": 5.2, "bob_amp": 0.10, "pitch_scale": 0.88,
+		"job": "mail", "tagline": "Island Mail Ramp!"
+	},
+}
+
+func is_boat(v_type: String) -> bool:
+	return BOAT_CATALOG.has(v_type)
+
+func get_boat_vehicles() -> Array:
+	return ["fire_boat", "police_boat", "coast_guard_boat", "tug_boat", "hovercraft", "mail_ferry"]
+
+func get_vehicle_info(v_type: String) -> Dictionary:
+	if BOAT_CATALOG.has(v_type):
+		return BOAT_CATALOG[v_type]
+	return VEHICLE_CATALOG.get(v_type, VEHICLE_CATALOG["fire_truck"])
+
 func _ready() -> void:
 	load_scenarios()
 	load_profile()
@@ -67,12 +124,16 @@ func complete_current_mission() -> void:
 	if current_scenario.has("id") and not completed_ids.has(current_scenario["id"]):
 		completed_ids.append(current_scenario["id"])
 	total_stars += 1
+	if turn_taking:
+		team_rescues += 1
 	save_profile()
 	mission_completed.emit(total_stars)
 
 var kid="Ezra"
 var slot="Ezra"
 var custom_name=""
+var turn_taking:bool=false
+var team_rescues:int=0
 var profile={}
 var horns=[]
 var toppers=[]
@@ -84,6 +145,8 @@ func load_profile():
 	if FileAccess.file_exists("user://last_player.txt"):
 		var saved=FileAccess.get_file_as_string("user://last_player.txt")
 		if saved=="Liam" or (saved=="Custom" and custom_name!=""):slot=saved
+	if FileAccess.file_exists("user://turn_taking.txt"):
+		turn_taking=FileAccess.get_file_as_string("user://turn_taking.txt").strip_edges()=="1"
 	read_save()
 func read_save():
 	kid=custom_name if slot=="Custom" else slot
@@ -106,6 +169,25 @@ func save_profile():
 	if f:f.store_string(JSON.stringify(profile))
 func switch():
 	choose("Liam" if slot=="Ezra" else "Ezra")
+func get_turn_roster()->Array:
+	var roster:Array=["Ezra","Liam"]
+	if not custom_name.is_empty():
+		roster.append("Custom")
+	return roster
+func next_turn_slot()->String:
+	var roster:Array=get_turn_roster()
+	var idx:int=roster.find(slot)
+	return str(roster[(idx+1)%roster.size()])
+func next_turn_name()->String:
+	var nxt:String=next_turn_slot()
+	return custom_name if nxt=="Custom" else nxt
+func toggle_turn_taking()->void:
+	turn_taking=not turn_taking
+	var f=FileAccess.open("user://turn_taking.txt",FileAccess.WRITE)
+	if f:f.store_string("1" if turn_taking else "0")
+func advance_turn()->String:
+	choose(next_turn_slot())
+	return kid
 func choose(id):
 	if id not in ["Liam","Ezra","Custom"] or (id=="Custom" and custom_name==""):return
 	save_profile()

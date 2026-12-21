@@ -1,14 +1,15 @@
 extends Node3D
 
-## Rescue City 1.8b — Playable HQ Stations (Fire, Police, Ambulance)
-## Drive into any station bay, trigger the Station Alarm, open the roll-up door,
-## and roll out with a 2-truck flashing AI rescue convoy!
+## Siren City — Milestone 6: 5 Interactive Drive-In HQ Stations
+## Fire HQ, Police HQ, Medic HQ, Mail Depot HQ & Build Yard HQ.
+## Rounded cylindrical bay pillars for snag-free driving, slatted roll-up doors,
+## painted safety aprons, flashing dispatch beacons, cheering rigged crew, & 2-truck convoys!
 
+const ModelKit = preload("res://scripts/ModelKit.gd")
 var toys = preload("res://scripts/Toys.gd").new()
 var game = null
 var car = null
 
-# Station definitions: pos is the drive-in bay pad
 var stations: Array = []
 var active_station_idx: int = -1
 var convoy_trucks: Array = []   # Array[Node3D]
@@ -23,38 +24,70 @@ func setup(g, vehicle) -> void:
 
 func _build_stations() -> void:
 	var defs := [
-		{"name": "Fire HQ",   "pos": Vector3(-11, 0, -16.8), "exit_dir": -1.0, "color": "ef4444", "trim": "fff7db", "v_type": "fire_truck", "icon": "🚒"},
-		{"name": "Police HQ", "pos": Vector3(22, 0, -24.5),  "exit_dir":  1.0, "color": "2375ee", "trim": "fff7db", "v_type": "police_car", "icon": "🚓"},
-		{"name": "Medic HQ",  "pos": Vector3(-11, 0, 16.8),  "exit_dir":  1.0, "color": "fff7db", "trim": "ef4444", "v_type": "ambulance",  "icon": "🚑"},
+		{"name": "Fire HQ",    "pos": Vector3(-11, 0, -16.8), "exit_dir": -1.0, "color": "ef4444", "trim": "fff7db", "v_type": "fire_truck", "icon": "🚒", "crew": "char_5.glb"},
+		{"name": "Police HQ",  "pos": Vector3(22, 0, -24.5),  "exit_dir":  1.0, "color": "2375ee", "trim": "fff7db", "v_type": "police_car", "icon": "🚓", "crew": "char_1.glb"},
+		{"name": "Medic HQ",   "pos": Vector3(-11, 0, 16.8),  "exit_dir":  1.0, "color": "fff7db", "trim": "ef4444", "v_type": "ambulance",  "icon": "🚑", "crew": "char_0.glb"},
+		{"name": "Mail Depot", "pos": Vector3(11, 0, -16.8),  "exit_dir": -1.0, "color": "1d4ed8", "trim": "f7f9fc", "v_type": "mail_truck", "icon": "📦", "crew": "char_2.glb"},
+		{"name": "Build Yard", "pos": Vector3(11, 0, 16.8),   "exit_dir":  1.0, "color": "ffb421", "trim": "203354", "v_type": "bulldozer",  "icon": "🚜", "crew": "char_3.glb"},
 	]
 	for d in defs:
 		var root := Node3D.new()
 		root.position = d.pos
 		add_child(root)
 
-		# Drive-in bay frame (left pillar, right pillar, top header) with solid pillar colliders
-		toys.part(root, Vector3(-3.0, 1.8, 0), Vector3(0.6, 3.6, 2.8), d.color)
-		toys.part(root, Vector3(3.0, 1.8, 0), Vector3(0.6, 3.6, 2.8), d.color)
-		game.district.solid(d.pos + Vector3(-3.0, 1.8, 0), Vector3(0.6, 3.6, 2.8), game.district, 1, false)
-		game.district.solid(d.pos + Vector3(3.0, 1.8, 0), Vector3(0.6, 3.6, 2.8), game.district, 1, false)
-		toys.part(root, Vector3(0, 3.7, 0), Vector3(6.8, 0.7, 3.1), d.color)
-		toys.part(root, Vector3(0, 4.15, 0), Vector3(7.0, 0.25, 3.3), d.trim)
+		# Snag-free rounded cylindrical bay pillars (wide 5.6m clearance!) + sculpted bay arch header
+		for ps in [-1, 1]:
+			toys.part(root, Vector3(ps * 3.15, 1.85, 0), Vector3(0.68, 3.7, 2.75), d.color)
+			toys.part(root, Vector3(ps * 3.15, 0.36, 0), Vector3(0.80, 0.72, 2.90), "94a3b8")
+			game.district.solid_cyl(d.pos + Vector3(ps * 3.15, 1.8, 0), 0.36, 3.6, game.district, 1, false)
+		toys.part(root, Vector3(0, 3.80, 0), Vector3(7.1, 0.78, 3.15), d.color)
+		toys.part(root, Vector3(0, 4.26, 0), Vector3(7.35, 0.26, 3.35), d.trim)
+		# Recessed overhead roll-up door housing box
+		toys.part(root, Vector3(0, 3.45, 0.12), Vector3(5.6, 0.42, 0.55), "334155")
 
-		# Glowing drive-in floor pad
-		toys.part(root, Vector3(0, 0.06, 0), Vector3(5.2, 0.08, 4.2), "ffcf44")
+		# Painted Drive-In Safety Apron with Yellow Guide Stripes!
+		toys.part(root, Vector3(0, 0.055, 0), Vector3(5.6, 0.07, 4.4), "475569")
+		for gs in [-1, 1]:
+			toys.part(root, Vector3(gs * 2.25, 0.095, 0), Vector3(0.28, 0.03, 4.1), "ffcf44")
+		toys.part(root, Vector3(0, 0.095, 0), Vector3(3.4, 0.03, 2.4), "ffcf44")
 
-		# Animated Roll-Up Garage Door
-		var door = toys.part(root, Vector3(0, 1.85, 0), Vector3(5.2, 3.1, 0.22), d.trim)
+		# Warm Interior Bay Ceiling Strip Light (illuminates bay when door opens!)
+		var bay_light: MeshInstance3D = toys.part(root, Vector3(0, 3.32, 0), Vector3(3.8, 0.12, 0.45), "fff3b0")
 
-		# Flashing Alarm Beacon on top
+		# Slatted Animated Roll-Up Garage Door
+		var door := Node3D.new()
+		door.position = Vector3(0, 1.85, 0)
+		root.add_child(door)
+		toys.part(door, Vector3.ZERO, Vector3(5.45, 3.15, 0.20), d.trim)
+		for sl in 5:
+			toys.part(door, Vector3(0, -1.15 + float(sl) * 0.56, 0.11), Vector3(5.25, 0.07, 0.04), "94a3b8")
+			toys.part(door, Vector3(0, -1.15 + float(sl) * 0.56, -0.11), Vector3(5.25, 0.07, 0.04), "94a3b8")
+
+		# Twin Flashing Roof Dispatch Beacons + OmniLight3D
+		var beacon_col: String = "ffaa1d" if d.v_type in ["mail_truck", "bulldozer"] else ("2375ee" if d.v_type == "police_car" else "ff3935")
 		var lamp := OmniLight3D.new()
-		lamp.light_color = Color("ff3935" if d.v_type != "police_car" else "2375ee")
+		lamp.light_color = Color(beacon_col)
 		lamp.light_energy = 5.5
 		lamp.omni_range = 10.0
-		lamp.position = Vector3(0, 4.8, 0)
+		lamp.position = Vector3(0, 4.9, 0)
 		lamp.visible = false
 		root.add_child(lamp)
-		toys.part(root, Vector3(0, 4.45, 0), Vector3(0.6, 0.45, 0.6), "ff3935" if d.v_type != "police_car" else "2375ee", 2)
+		for bs in [-1, 1]:
+			toys.part(root, Vector3(bs * 1.9, 4.55, 0), Vector3(0.56, 0.44, 0.56), beacon_col, 2)
+
+		# Cheering Station Crew Character standing safely beside the bay pillar!
+		var crew_pos := Vector3(3.85, 0.0, float(d.exit_dir) * 1.15)
+		var crew_yaw: float = 0.0 if float(d.exit_dir) > 0.0 else PI
+		var placed_crew: Dictionary = ModelKit.place_animated(root, str(d.crew), crew_pos, 1.68, crew_yaw)
+		var crew_ap: AnimationPlayer = placed_crew.get("anim", null)
+		var crew_idle: String = ""
+		var crew_cheer: String = ""
+		if crew_ap != null:
+			ModelKit.configure_loops(crew_ap, ["idle", "emote-yes", "jump"])
+			crew_idle = ModelKit.pick_anim(crew_ap, ["idle", "static"])
+			crew_cheer = ModelKit.pick_anim(crew_ap, ["emote-yes", "jump", "idle"])
+			if crew_idle != "":
+				crew_ap.play(crew_idle)
 
 		var lbl := Label3D.new()
 		lbl.text = d.name.to_upper()
@@ -63,7 +96,7 @@ func _build_stations() -> void:
 		lbl.outline_modulate = Color("123557")
 		lbl.pixel_size = 0.02
 		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		lbl.position = Vector3(0, 5.2, 0)
+		lbl.position = Vector3(0, 5.4, 0)
 		root.add_child(lbl)
 
 		stations.append({
@@ -74,8 +107,13 @@ func _build_stations() -> void:
 			"icon": d.icon,
 			"door": door,
 			"door_open": 0.0,
+			"bay_light": bay_light,
 			"lamp": lamp,
 			"alarm_t": 0.0,
+			"crew_ap": crew_ap,
+			"crew_idle": crew_idle,
+			"crew_cheer": crew_cheer,
+			"crew_anim": crew_idle,
 		})
 
 
@@ -151,24 +189,38 @@ func tick(dt: float, clock: float) -> void:
 	active_station_idx = -1
 	for i in stations.size():
 		var st = stations[i]
-		var dist = car.position.distance_to(st.pos)
+		var dist: float = car.position.distance_to(st.pos)
 		if dist < 4.8:
 			active_station_idx = i
 
-		# Roll-up door opens smoothly when near OR during alarm
-		var want_open := 1.0 if (dist < 7.5 or st.alarm_t > 0.0) else 0.0
-		st.door_open = lerpf(st.door_open, want_open, minf(1.0, dt * 5.0))
-		st.door.position.y = lerpf(1.85, 3.45, st.door_open)
-		st.door.scale.y = lerpf(3.1, 0.25, st.door_open)
+		# Roll-up door opens smoothly when approaching OR during alarm
+		var want_open: float = 1.0 if (dist < 8.5 or st.alarm_t > 0.0) else 0.0
+		st.door_open = lerpf(st.door_open, want_open, minf(1.0, dt * 5.5))
+		st.door.position.y = lerpf(1.85, 3.38, st.door_open)
+		st.door.scale.y = lerpf(1.0, 0.08, st.door_open)
+		if is_instance_valid(st.bay_light):
+			st.bay_light.visible = st.door_open > 0.15
 
-		# Alarm beacon flash (toggle visible to skip mobile GPU light passes when off or far!)
+		# Cheering crew animation when player pulls into bay or triggers alarm!
+		var cap = st.get("crew_ap", null)
+		if cap != null and is_instance_valid(cap):
+			if dist > 45.0:
+				cap.speed_scale = 0.0
+			else:
+				var want_a: String = str(st.crew_cheer) if (dist < 8.5 or st.alarm_t > 0.0) else str(st.crew_idle)
+				if want_a != "" and want_a != str(st.crew_anim):
+					cap.play(want_a, 0.2)
+					st.crew_anim = want_a
+				cap.speed_scale = 1.25 if (dist < 8.5 or st.alarm_t > 0.0) else 1.0
+
+		# Alarm beacon flash
 		if st.alarm_t > 0.0:
 			st.alarm_t = maxf(0.0, st.alarm_t - dt)
 			st.lamp.visible = (dist < 32.0 and sin(clock * 16.0) > 0.0)
 		else:
 			st.lamp.visible = false
 
-	# Flash 2-truck Station Convoy lights (toggle visible for mobile GPU savings)
+	# Flash 2-truck Station Convoy lights
 	for tr in convoy_trucks:
 		if not is_instance_valid(tr): continue
 		var near_cam: bool = car.position.distance_squared_to(tr.position) < 900.0

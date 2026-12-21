@@ -32,11 +32,10 @@ static func _apply_toon_style(root: Node) -> void:
 						var key: int = base_mat.get_instance_id()
 						if not _toon_mat_cache.has(key):
 							var dup: BaseMaterial3D = base_mat.duplicate()
-							dup.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-							dup.specular_mode = BaseMaterial3D.SPECULAR_TOON
-							dup.roughness = clampf(dup.roughness, 0.48, 0.72)
+							dup.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+							dup.roughness = clampf(dup.roughness, 0.62, 0.85)
 							dup.rim_enabled = true
-							dup.rim = 0.28
+							dup.rim = 0.12
 							dup.rim_tint = 0.45
 							_toon_mat_cache[key] = dup
 						mi.set_surface_override_material(s, _toon_mat_cache[key])

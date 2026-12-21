@@ -122,7 +122,7 @@ func resolve_circle(pos:Vector3,vel:Vector3,radius:float)->Array:
 func valid(p,pad=2.25):
 	for rect in blocks:
 		if rect.grow(pad).has_point(Vector2(p.x,p.z)):return false
-	return abs(p.x)<130 and abs(p.z)<130
+	return p.x>-42.5 and p.x<130.5 and p.z>-42.5 and p.z<130.5
 
 func safe(p,pad=2.25):
 	if valid(p,pad):return p
@@ -159,15 +159,31 @@ func house(x,z,i):
 	if placed==null:
 		piece(p+Vector3.UP*2.2,Vector3(7.2,4.4,6.2),"e65c4f")
 	else:
-		# Subtle warm night-time glowing porch/beacon accent strips
-		for dx in [-2.0,2.0]:
-			window_batches.append(Transform3D(Basis.from_scale(Vector3(1.0,0.85,0.14)),p+Vector3(dx,2.2,3.3 if z>=0 else -3.3)))
-
-	if style==2:
-		# Clinic rooftop helipad marker above model
-		piece(p+Vector3(0,h+0.8,0),Vector3(3.8,0.14,3.8),"ffffff",2)
-		piece(p+Vector3(0,h+0.9,0),Vector3(1.8,0.12,0.55),"ef4444")
-		piece(p+Vector3(0,h+0.9,0),Vector3(0.55,0.12,1.8),"ef4444")
+		# Storybook architectural dressing: stone plinth, striped porch awning, flower boxes,
+		# stepping stones, brick chimney & warm glowing porch lanterns!
+		var fz:float=3.35 if z>=0 else -3.35
+		var sgn:float=1.0 if z>=0 else -1.0
+		var awning_cols:Array=["ef4444","0ea5e9","f59e0b","10b981","ec4899"]
+		var acol:String=awning_cols[style%awning_cols.size()]
+		# Stone porch plinth + 2 entry steps + stepping stone path
+		piece(p+Vector3(0,0.12,fz+sgn*0.35),Vector3(3.2,0.24,1.15),"d6cfc2")
+		piece(p+Vector3(0,0.06,fz+sgn*1.12),Vector3(1.8,0.10,0.62),"e7e1d5")
+		# Striped canopy awning projecting cleanly above front door
+		for ai in 5:
+			piece(p+Vector3(-1.32+float(ai)*0.66,2.45,fz+sgn*0.42),Vector3(0.64,0.16,0.92),acol if ai%2==0 else "fff8e7")
+		# Blooming terracotta window flower boxes on both sides of door
+		for dx in [-2.15,2.15]:
+			piece(p+Vector3(dx,1.12,fz+sgn*0.24),Vector3(1.38,0.34,0.44),"b86b43")
+			piece(p+Vector3(dx,1.34,fz+sgn*0.24),Vector3(1.24,0.26,0.36),"3ca363",1)
+			piece(p+Vector3(dx-0.32,1.46,fz+sgn*0.28),Vector3(0.22,0.22,0.22),"ffd440",1)
+			piece(p+Vector3(dx+0.32,1.46,fz+sgn*0.28),Vector3(0.22,0.22,0.22),"ff5978",1)
+			# Warm glowing night porch lanterns + illuminated upper windows
+			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.32,0.38,0.32)),p+Vector3(dx*0.62,2.1,fz+sgn*0.22)))
+			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.95,0.82,0.14)),p+Vector3(dx,3.25,fz)))
+		# Cozy brick chimney + cap on roof flank
+		piece(p+Vector3(2.35,h+0.45,-1.55*sgn),Vector3(0.95,1.55,0.95),"a64b3a")
+		piece(p+Vector3(2.35,h+1.26,-1.55*sgn),Vector3(1.15,0.16,1.15),"d6cfc2")
+		_build_specialty_trim(p,h,style)
 
 	var sign=Label3D.new()
 	add_child(sign)
@@ -206,9 +222,12 @@ func build(g):
 		for n in 7:
 			piece(Vector3(x-3+n,.38,z-4.8),Vector3(1.18,.78,.92),"389462",1)
 			piece(Vector3(x-3+n,.76,z-4.8),Vector3(.32,.3,.32),"ffe582" if n%2 else "ff7294",1)
+	# 2x2 Compact Super-City World Boundaries ([-44..+134] x [-44..+134])
+	solid(Vector3(-44,2,45),Vector3(2,10,180),self,16,false)
+	solid(Vector3(134,2,45),Vector3(2,10,180),self,16,false)
+	solid(Vector3(45,2,-44),Vector3(180,10,2),self,16,false)
+	solid(Vector3(45,2,134),Vector3(180,10,2),self,16,false)
 	for k in [-1,1]:
-		solid(Vector3(134*k,2,0),Vector3(2,10,270),self,16,false)
-		solid(Vector3(0,2,134*k),Vector3(270,10,2),self,16,false)
 		for z in ([-30,-11,11] if k==-1 else [-30,-11]):
 			house(k*33,z,4+int(abs(z))%5)
 		for x in [-28,-11,11,28]:
@@ -235,12 +254,7 @@ func build(g):
 		var mat=StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo=true
 		mat.vertex_color_is_srgb=true
-		mat.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON
-		mat.specular_mode=BaseMaterial3D.SPECULAR_TOON
-		mat.roughness=0.64
-		mat.rim_enabled=true
-		mat.rim=0.22
-		mat.rim_tint=0.4
+		mat.roughness=0.78
 		if mesh is PrimitiveMesh:
 			mesh.material=mat
 		elif mesh is ArrayMesh and mesh.get_surface_count()>0:
@@ -311,6 +325,8 @@ func make_batch_mesh(kind:int)->Mesh:
 func set_night(on:bool):
 	if has_node("NightWindows"):
 		get_node("NightWindows").visible=on
+	if game!=null and game.get("streetscape")!=null:
+		game.streetscape.set_night(on)
 
 # Fast 2m A* Grid (4x fewer cells = 6-8x faster on Android, returning exact world-meter Vector2i!)
 var grid=AStarGrid2D.new()
@@ -395,9 +411,16 @@ func traffic_tick(dt,player):
 		var dir=a[1]
 		var base_z=dir*1.95
 		var yielding=player.siren_active and not player.flight and player.position.distance_to(car.position)<14.0
+		var red_stop:bool=false
+		if game!=null and game.get("streetscape")!=null and game.streetscape.is_ew_red():
+			for ix in [-22.0,0.0,22.0]:
+				var to_line:float=(ix-dir*5.8-car.position.x)*dir
+				if to_line>=-0.6 and to_line<3.2:
+					red_stop=true
+					break
 		var target_z=base_z+(dir*0.75 if yielding else 0.0)
 		car.move_and_collide(Vector3(0,0,(target_z-car.position.z)*minf(1.0,dt*4.5)))
-		a[2]=move_toward(a[2],0.0 if yielding else 4.0,dt*(10 if yielding else 3))
+		a[2]=move_toward(a[2],0.0 if (yielding or red_stop) else 4.0,dt*(10 if (yielding or red_stop) else 3))
 		var advance=(player.position.x-car.position.x)*dir
 		if not player.flight and abs(player.position.z-car.position.z)<3.35 and advance>=-1 and advance<6:continue
 		if car.position.x*dir>39:

@@ -47,6 +47,7 @@ var rainbow_mat: StandardMaterial3D = null
 var rainbow_orig_mats: Dictionary = {}
 var dig_anim_t: float = 0.0
 var shove_anim_t: float = 0.0
+var mail_anim_t: float = 0.0
 var fx_puffs: Array = []             # Pooled: [MeshInstance3D, Vector3 vel, float life, float max_life]
 var puff_pool: Array = []
 var dust_particles: CPUParticles3D = null
@@ -411,8 +412,10 @@ func trigger_equipment() -> void:
 		return
 
 	if t == "mail_truck":
+		mail_anim_t = 1.0
+		car.pulse_squash(-2.8)
 		var pkg := Node3D.new()
-		pkg.position = car.position + Vector3(0, 0.33, 0) + car.transform.basis.x * 2.2
+		pkg.position = car.position + Vector3(0, 0.33, 0) - car.transform.basis.z * 2.4
 		add_child(pkg)
 		toys.part(pkg, Vector3.ZERO, Vector3(0.95, 0.65, 0.95), "d99b52")
 		toys.part(pkg, Vector3(0, 0.34, 0), Vector3(0.97, 0.08, 0.22), "fff2ce")
@@ -594,10 +597,14 @@ func tick_fx(dt: float) -> void:
 		return
 	dig_anim_t = maxf(0.0, dig_anim_t - dt * 1.6)
 	shove_anim_t = maxf(0.0, shove_anim_t - dt * 2.2)
+	mail_anim_t = maxf(0.0, mail_anim_t - dt * 1.8)
 	car.anim_state["spray"] = equip_active and car.vehicle_type == "fire_truck"
 	car.anim_state["dumped"] = (not dump_loaded) and car.vehicle_type == "dump_truck"
 	car.anim_state["dig"] = dig_anim_t
 	car.anim_state["shove"] = shove_anim_t
+	car.anim_state["mail"] = mail_anim_t
+	car.anim_state["stretcher"] = stretcher_out and car.vehicle_type == "ambulance"
+	car.anim_state["towing"] = (not attached_prop.is_empty()) and (car.vehicle_type in ["tow_truck", "crane"])
 
 	# Landing splash ring after jumping a ramp or trampoline
 	if prev_jumping > 0.0 and car.jumping <= 0.0 and not car.flight:
