@@ -100,6 +100,8 @@ func trigger_station_alarm() -> void:
 		car.toggle_siren()
 	car.sound("20_trumpet_charge.wav")
 	VoiceManager.named("Roll out, {kid}! Your rescue team is right behind you!")
+	if game and game.toybox:
+		game.toybox.spawn_confetti_3d(st.pos + Vector3(0, 2.8, 0))
 	_spawn_station_convoy(st)
 
 
@@ -120,6 +122,7 @@ func _spawn_station_convoy(st: Dictionary) -> void:
 		col.position.y = 0.9
 		truck.add_child(col)
 		add_child(truck)
+		toys.add_shadow(truck, 2.6, 4.4, 0.05)
 		toys.truck(truck, st.v_type, GameManager.skin(st.v_type))
 		var desired_pos: Vector3 = st.pos + Vector3((i * 2 - 1) * 2.2, 0.0, z_dir * (3.8 + i * 2.6))
 		truck.position = game.district.safe(desired_pos, 1.6)

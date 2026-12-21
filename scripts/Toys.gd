@@ -10,6 +10,45 @@ var mats={}
 static var _shared_box:BoxMesh
 static var _shared_sphere:SphereMesh
 static var _shared_cyl:CylinderMesh
+static var _shared_quad:PlaneMesh
+static var _shadow_mat:StandardMaterial3D
+static var _puff_tex:ImageTexture
+
+func get_soft_circle_tex()->ImageTexture:
+	if _puff_tex!=null:return _puff_tex
+	var sz:=64
+	var img:=Image.create(sz,sz,false,Image.FORMAT_RGBA8)
+	for y in sz:
+		for x in sz:
+			var dx:float=(float(x)-31.5)/31.5
+			var dy:float=(float(y)-31.5)/31.5
+			var d:float=sqrt(dx*dx+dy*dy)
+			var a:float=clampf(1.0-smoothstep(0.15,1.0,d),0.0,1.0)
+			img.set_pixel(x,y,Color(1.0,1.0,1.0,a*a))
+	_puff_tex=ImageTexture.create_from_image(img)
+	return _puff_tex
+
+func add_shadow(parent:Node3D,sx:float,sz:float,y_off:float=0.045)->MeshInstance3D:
+	if _shared_quad==null:
+		_shared_quad=PlaneMesh.new()
+		_shared_quad.size=Vector2(1.0,1.0)
+	if _shadow_mat==null:
+		_shadow_mat=StandardMaterial3D.new()
+		_shadow_mat.albedo_color=Color(0.05,0.11,0.18,0.42)
+		_shadow_mat.albedo_texture=get_soft_circle_tex()
+		_shadow_mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shadow_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shadow_mat.depth_draw_mode=BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var mi:=MeshInstance3D.new()
+	mi.name="BlobShadow"
+	mi.mesh=_shared_quad
+	mi.material_override=_shadow_mat
+	mi.scale=Vector3(sx,1.0,sz)
+	mi.position=Vector3(0.0,y_off,0.0)
+	mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
 func _get_shared_mesh(roundness:int)->Mesh:
 	if roundness==1:
 		if _shared_sphere==null:
@@ -30,7 +69,11 @@ func get_mat(c:String)->StandardMaterial3D:
 	if not mats.has(c):
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(c)
-		mat.roughness=0.68
+		mat.roughness=0.48
+		mat.metallic=0.06
+		mat.rim_enabled=true
+		mat.rim=0.35
+		mat.rim_tint=0.55
 		mats[c]=mat
 	return mats[c]
 func part(parent,pos,size,c,roundness=0):
@@ -46,11 +89,18 @@ func rod(p,a,b,w,c):
 	var n=part(p,(a+b)/2,Vector3(w,d.length(),w),c)
 	n.quaternion=Quaternion(Vector3.UP,d.normalized())
 	return n
-func wheel(p, x, z, r, rim_color = gray):
+func wheel(p, x, z, r, rim_color = gray, steerable: bool = false):
 	for s in [-1, 1]:
-		var n = part(p, Vector3(s * x, r, z), Vector3(r * 2, 0.35, r * 2), ink, 2)
+		var pivot := Node3D.new()
+		pivot.position = Vector3(s * x, r, z)
+		if steerable:
+			pivot.set_meta("steer_wheel", true)
+		p.add_child(pivot)
+		var n = part(pivot, Vector3.ZERO, Vector3(r * 2, 0.35, r * 2), ink, 2)
 		n.rotation.z = PI / 2
-		part(p, Vector3(s * (x + 0.18), r, z), Vector3(r, r, r), rim_color, 1).set_meta("hub",true)
+		var hub = part(pivot, Vector3(s * 0.18, 0.0, 0.0), Vector3(r, r, r), rim_color, 1)
+		hub.set_meta("hub", true)
+		hub.set_meta("hub_side", float(s))
 
 
 func truck(p,t,skin: Dictionary = {}):
@@ -158,7 +208,11 @@ func get_pattern_texture(pname:String)->ImageTexture:
 	return tex
 func paint_piece(mesh,color):
 	var mat=StandardMaterial3D.new()
-	mat.roughness=0.68
+	mat.roughness=0.45
+	mat.metallic=0.08
+	mat.rim_enabled=true
+	mat.rim=0.38
+	mat.rim_tint=0.55
 	var s:=str(color)
 	if s.begins_with("pat:"):
 		mat.albedo_texture=get_pattern_texture(s.substr(4))
@@ -210,7 +264,7 @@ func _build_truck(p, t, skin: Dictionary = {}):
 			part(p, Vector3(s * 0.39, top + 0.18, z), Vector3(0.74, 0.25, 0.35), red if s == 1 else blue)
 
 	for a in [-1.21, 1.21]:
-		wheel(p, 0.92, a, 0.48, rim)
+		wheel(p, 0.92, a, 0.48, rim, a > 0.0 and not (t in ["excavator", "bulldozer"]))
 	if t in ["excavator", "bulldozer"]:
 		for s in [-1, 1]:
 			part(p, Vector3(s * 0.92, 0.44, 0), Vector3(0.35, 0.85, 2.48), ink)

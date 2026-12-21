@@ -24,15 +24,26 @@ const mint="6df3c8"
 func _ready():
 	light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-50,-28,0)
-	light.light_color=Color("fff6e5")
-	light.light_energy=0.84
+	light.light_color=Color("fff5e0")
+	light.light_energy=0.88
 	light.shadow_enabled=true
-	light.shadow_blur=1.8
+	light.shadow_bias=0.06
+	light.shadow_normal_bias=1.2
+	light.shadow_blur=2.0
+	light.directional_shadow_max_distance=95.0
 	add_child(light)
 	var env=Environment.new()
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("eaf4ff")
-	env.ambient_light_energy=0.42
+	env.ambient_light_color=Color("e6f3ff")
+	env.ambient_light_energy=0.44
+	env.tonemap_mode=Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure=1.08
+	env.adjustment_enabled=true
+	env.adjustment_saturation=1.12
+	env.adjustment_contrast=1.05
+	env.fog_enabled=true
+	env.fog_light_color=Color("d6ecff")
+	env.fog_density=0.0038
 	cam.environment=env
 	add_child(cam)
 	cam.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -221,6 +232,8 @@ var toy_btn
 var gm=GameManager
 var train_x=50.0
 var walkers=[]
+var walker_rigs=[]
+var walker_root=Node3D.new()
 var camera_focus=Vector3.ZERO
 var cam_lead=Vector3.ZERO
 var album_tex:ImageTexture
@@ -229,6 +242,7 @@ var photo_note=0.0
 var props=preload("res://scripts/JobProps.gd").new()
 var crossings=preload("res://scripts/Crossings.gd").new()
 const Walker=preload("res://scripts/Sidewalk.gd")
+const Walker3D=preload("res://scripts/Walker3D.gd")
 var trail=[]
 var ball_node
 var ball_pos=Vector3(5.0,1.1,5.0)
@@ -947,10 +961,13 @@ func setup_town():
 		cone_nodes.append([cn,cp,0.0])
 func set_weather(i):
 	weather=i
-	light.light_energy=[0.48,0.34,0.45,0.08,0.52][i]
-	cam.environment.ambient_light_energy=[0.24,0.28,0.36,0.17,0.32][i]
-	var amb_cols=["fff5ed","cfe4ff","eef7ff","768aff","fff0d4"]
+	light.light_energy=[0.78,0.46,0.62,0.14,0.82][i]
+	cam.environment.ambient_light_energy=[0.42,0.34,0.44,0.22,0.44][i]
+	var amb_cols=["e6f3ff","c5ddf5","eef7ff","768aff","fff0d4"]
+	var fog_cols=["d6ecff","9ab6cc","e6f2ff","2b3c6e","ffe4c4"]
 	cam.environment.ambient_light_color=Color(amb_cols[i])
+	cam.environment.fog_light_color=Color(fog_cols[i])
+	cam.environment.fog_density=[0.0038,0.0062,0.0055,0.0068,0.0034][i]
 	car.headlights.visible=(i==3)
 	district.set_night(i==3)
 var sky_button
@@ -982,6 +999,7 @@ func convoy():
 		buddy.collision_mask=1|8|16
 		buddy.safe_margin=0.04
 		town.add_child(buddy)
+		toys.add_shadow(buddy,2.6,4.4,0.05)
 		toys.truck(buddy,"fire_truck" if car.vehicle_type=="police_car" else "police_car")
 		buddy.position=district.safe(car.position-car.transform.basis.z*5)
 		buddy.reset_physics_interpolation()
@@ -1002,6 +1020,9 @@ func convoy():
 func clear_event():
 	props.hide()
 	hospital_time=0
+	for p_item in people:
+		if p_item.size()>3 and is_instance_valid(p_item[3]):
+			p_item[3].queue_free()
 	people.clear()
 	passengers.clear()
 	nearby=-1
@@ -1026,7 +1047,12 @@ func spawn_person(first=false):
 	elif people.size()==2:pos=car.position+Vector3(9,0,4)
 	pos=district.safe(pos,1.4)
 	var face=faces[randi()%faces.length()]
-	people.append([pos,face,Walker.new(pos,face,people.size(),true)])
+	var w=Walker.new(pos,face,people.size(),true)
+	var rig=Walker3D.new()
+	walker_root.add_child(rig)
+	rig.setup(toys,w,true)
+	rig.position=Vector3(pos.x,0.0,pos.z)
+	people.append([pos,face,w,rig])
 func spawn_event():
 	var t=car.vehicle_type
 	for i in 20:
@@ -1044,7 +1070,10 @@ func do_event():
 	if stage!="drive":return
 	if car.vehicle_type in ["police_car","ambulance"]:
 		if nearby<0 or nearby>=people.size():return
-		passengers.append(people.pop_at(nearby)[1])
+		var picked=people.pop_at(nearby)
+		passengers.append(picked[1])
+		if picked.size()>3 and is_instance_valid(picked[3]):
+			picked[3].queue_free()
 		nearby=-1
 		if respawn<=0:respawn=2.5
 		if car.vehicle_type=="police_car":
@@ -1071,10 +1100,12 @@ func pop_sound(t):
 	burst.play()
 func reward(line="Great work, {kid}!"):
 	pop_sound(car.vehicle_type)
+	toybox.spawn_confetti_3d(car.position+Vector3(0,1.8,0))
 	gm.total_stars+=1
 	gm.save_profile()
 	VoiceManager.named(line)
 func build_walkers():
+	town.add_child(walker_root)
 	for i in 30:
 		var axis=i%2
 		var lane=[-26.2,-17.7,-4.3,4.3,17.7,26.2][(i/2)%6]
@@ -1083,28 +1114,50 @@ func build_walkers():
 			lane=[-4.3,4.3,-4.3,4.3][i]
 			along=[-4.5,6.0,6.4,-7.0][i]
 		var at=Vector3(lane,0,along) if axis else Vector3(along,0,lane)
-		walkers.append(Walker.new(district.safe(at,.68),faces[i%faces.length()],i))
+		var w=Walker.new(district.safe(at,.68),faces[i%faces.length()],i)
+		walkers.append(w)
+		var rig=Walker3D.new()
+		walker_root.add_child(rig)
+		rig.setup(toys,w,false)
+		rig.visible=false
+		walker_rigs.append(rig)
 	for x in [-90,0,90]:
 		for z in [-90,0,90]:
 			if x==0 and z==0:continue
 			for i in 6:
 				var at=Vector3(x+[-9,4,12,-6,7,-15][i],0,z+[-5,5,-4,6,-6,4][i])
-				walkers.append(Walker.new(district.safe(at,.8),faces[(i+abs(x+z))%faces.length()],i))
+				var w=Walker.new(district.safe(at,.8),faces[(i+abs(x+z))%faces.length()],i)
+				walkers.append(w)
+				var rig=Walker3D.new()
+				walker_root.add_child(rig)
+				rig.setup(toys,w,false)
+				rig.visible=false
+				walker_rigs.append(rig)
 func walk_tick(dt):
-	for w in walkers:
-		if w.pos.distance_squared_to(car.position)<625:w.tick(dt,clock,car,district)
+	var hide_even:bool=(mode==2 and car.vehicle_type=="police_car")
+	var is_amb:bool=(car.vehicle_type=="ambulance")
+	for i in walkers.size():
+		var w=walkers[i]
+		var rig=walker_rigs[i]
+		var d2:float=w.pos.distance_squared_to(car.position)
+		if d2<625.0:
+			w.tick(dt,clock,car,district)
+			rig.visible=not (hide_even and i%2==0)
+			if rig.visible:
+				rig.sync_walker(w,dt,clock,false,car.position)
+		else:
+			rig.visible=false
 	for rider in people:
 		var w=rider[2]
-		if w.pos.distance_squared_to(car.position)<625:
+		var d2:float=w.pos.distance_squared_to(car.position)
+		if d2<625.0:
 			w.tick(dt,clock,car,district)
 			rider[0]=w.pos
+		if rider.size()>3 and is_instance_valid(rider[3]):
+			rider[3].visible=d2<900.0
+			if rider[3].visible:
+				rider[3].sync_walker(w,dt,clock,is_amb,car.position)
 func paint_walkers():
-	for i in walkers.size():
-		if mode==2 and car.vehicle_type=="police_car" and i%2==0:continue
-		var w=walkers[i]
-		if w.pos.distance_squared_to(car.position)>400:continue
-		var a=cam.unproject_position(w.pos)
-		if a.x> -30 and a.x<1310 and a.y>0 and a.y<800:draw_walker(a,w)
 	if car.bump>0:confetti(cam.unproject_position(car.position),1-car.bump/.34)
 func draw_walker(a,w):
 	var face=w.face
@@ -1228,6 +1281,7 @@ func drive_tick(dt):
 		for pos in ramps:
 			if car.position.distance_to(pos)<2.3 and car.jumping<=0 and car.velocity.length()>3:
 				car.jumping=1
+				car.pulse_squash(-4.5)
 				car.sound("08_boing_spring.wav")
 	fx=maxf(0,fx-dt)
 	props.refresh(car.vehicle_type,target,car.position,clock,fx,active)
@@ -1299,17 +1353,6 @@ func paint_free():
 				var tip=Vector2(640,360)+delta_pos.normalized()*200
 				ui.draw_circle(tip,38,Color("7de055" if is_amb else yellow))
 				pic("❤" if is_amb else "👥",tip.x,tip.y,54)
-		for p in people:
-			var a=cam.unproject_position(p[0])
-			if a.x>0 and a.x<1280 and a.y>0 and a.y<790:
-				draw_walker(a,p[2])
-				if is_amb:
-					ui.draw_circle(a+Vector2(0,-56),24,Color("6be04cdd"))
-					ui.draw_arc(a,30,0,TAU,30,Color("6be04c"),5)
-					pic("❤",a.x,a.y-107+sin(clock*4)*5,31)
-				else:
-					ui.draw_arc(a,30,0,TAU,30,Color(yellow),5)
-					pic("⭐",a.x,a.y-107+sin(clock*4)*5,31)
 		if is_amb:
 			label(("To hospital   •   %d aboard"%passengers.size()) if active else ("Rescue green face   •   Healed %d"%int(gm.profile.get("healed",0))),390,73,500,24)
 		else:

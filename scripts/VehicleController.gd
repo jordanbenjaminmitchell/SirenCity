@@ -79,6 +79,11 @@ var lift=0.0
 var spring=0.0
 var distance=0.0
 var wheel_marks=[]
+var steer_wheels=[]
+var steer_angle:float=0.0
+var squash:float=0.0
+var squash_vel:float=0.0
+var ground_shadow:MeshInstance3D
 var bump=0.0
 var engine_base_pitch=1.0
 var kick=Vector3.ZERO
@@ -109,6 +114,7 @@ func _ready():
 	headlights.spot_range=13
 	headlights.light_energy=5
 	headlights.hide()
+	ground_shadow=toys.add_shadow(self,2.8,4.6,0.055)
 	_build_toy_vehicle_mesh()
 	_setup_procedural_audio()
 
@@ -131,17 +137,21 @@ func configure_vehicle(v_type: String) -> void:
 	pitch_rate=0
 	spring=0
 	lift=0
+	squash=0.0
+	squash_vel=0.0
+	steer_angle=0.0
 	wheel_marks.clear()
-	for node in model.get_children():
-		if node.has_meta("hub"):
-			var cap=toys.part(node,Vector3(.455*signf(node.position.x),.14,0),Vector3(.13,.15,.51),"344561")
-			wheel_marks.append(node)
+	steer_wheels.clear()
+	_collect_wheel_nodes(model)
 	jumping=0
 	flight=v_type.ends_with("helicopter")
 	landed=false
 	collision_layer=0 if flight else LAYER_PLAYER
 	collision_mask=LAYER_BOUNDS if flight else (LAYER_SOLIDS|LAYER_TRAFFIC|LAYER_WATER|LAYER_BOUNDS)
 	model.position.y=5.8 if flight else 0.0
+	model.scale=Vector3.ONE
+	if is_instance_valid(ground_shadow):
+		ground_shadow.scale=Vector3(3.1,1.0,4.6) if flight else Vector3(2.8,1.0,4.6)
 	bump=0
 	kick=Vector3.ZERO
 	wall_contact_t=0.0
@@ -231,8 +241,23 @@ func toggle_siren() -> void:
 		light_left.visible = false
 		light_right.visible = false
 
+func _collect_wheel_nodes(node:Node)->void:
+	for ch in node.get_children():
+		if ch.has_meta("steer_wheel"):
+			steer_wheels.append(ch)
+		if ch.has_meta("hub"):
+			var side_sign:float=float(ch.get_meta("hub_side",signf(ch.position.x)))
+			if side_sign==0.0:side_sign=1.0
+			toys.part(ch,Vector3(.455*side_sign,.14,0),Vector3(.13,.15,.51),"344561")
+			wheel_marks.append(ch)
+		_collect_wheel_nodes(ch)
+
+func pulse_squash(impulse:float)->void:
+	squash_vel+=impulse
+
 func play_horn() -> void:
 	GameManager.haptic(22)
+	pulse_squash(-3.2)
 	var i=int(GameManager.item(vehicle_type).horn)
 	if i>=0 and i<GameManager.horns.size() and GameManager.unlocked(GameManager.horns[i]):
 		sound(GameManager.horns[i].file)
@@ -277,12 +302,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		smooth_steer = Vector3.ZERO
 
+	var target_steer:float=0.0
 	if move_dir != Vector3.ZERO:
 		var speed_cap=minf(max_speed,3.2) if (crossing_slow and not flight) else max_speed
 		var desired=move_dir*speed_cap*power
 		var response=4.4 if flight else 7.6
 		velocity=velocity.lerp(desired,1-exp(-response*delta))
 		var target_angle=atan2(move_dir.x,move_dir.z)
+		target_steer=clampf(angle_difference(rotation.y,target_angle)*1.4,-0.44,0.44)
 		var new_yaw=lerp_angle(rotation.y,target_angle,1-exp(-turn_speed*delta))
 		if flight:
 			rotation.y=new_yaw
@@ -291,6 +318,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity=velocity.lerp(Vector3.ZERO,1-exp(-delta*(5.0 if flight else 10.8)))
 		if velocity.length()<.08:velocity=Vector3.ZERO
+	steer_angle=lerpf(steer_angle,target_steer,1.0-exp(-delta*14.0))
+	for sw in steer_wheels:
+		if is_instance_valid(sw):sw.rotation.y=steer_angle
 
 	var incoming=velocity
 	bump=maxf(0,bump-delta)
@@ -318,6 +348,7 @@ func _physics_process(delta: float) -> void:
 			bump=.26
 			spring=minf(4.5,max_strength*.42)
 			pitch_rate=-1.15
+			pulse_squash(3.4)
 			GameManager.haptic(24)
 			if not bump_sfx.playing:
 				bump_sfx.play()
@@ -352,12 +383,23 @@ func _physics_process(delta: float) -> void:
 	else:
 		var before=jumping
 		jumping=maxf(0,jumping-delta)
-		if before>0 and jumping==0:spring=-2.1
+		if before>0 and jumping==0:
+			spring=-2.1
+			pulse_squash(5.2)
 		spring+=(-132*lift-11*spring)*delta
 		lift+=spring*delta
 		var idle_bob:=sin(Time.get_ticks_msec()*0.007)*0.022 if spd<0.25 else 0.0
 		model.position.y=12*jumping*(1-jumping)+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)+idle_bob
 		model.rotation.x=pitch-sin(jumping*TAU)*.19
+	# Critically damped squash-and-stretch spring for silky toy-vehicle feel
+	squash_vel+=(-180.0*squash-19.0*squash_vel)*delta
+	squash=clampf(squash+squash_vel*delta,-0.25,0.28)
+	model.scale=Vector3(1.0+squash*0.16,1.0-squash*0.24,1.0+squash*0.16)
+	# Dynamic ground shadow scales with jump height / helicopter altitude
+	if is_instance_valid(ground_shadow):
+		var alt:float=maxf(0.0,model.position.y)
+		var sh_scale:float=clampf(1.0-alt*0.07,0.52,1.0)
+		ground_shadow.scale=Vector3(2.8*sh_scale,1.0,4.6*sh_scale)
 	_animate_siren_lights(delta)
 	audio_player.pitch_scale=lerpf(audio_player.pitch_scale,engine_base_pitch+velocity.length()*.062,1-exp(-delta*7))
 

@@ -33,6 +33,7 @@ var ferris_wheel: Node3D = null
 var carousel: Node3D = null
 var cable_car: Node3D = null
 var farm_windmill: Node3D = null
+var campfire_smoke: CPUParticles3D = null
 var boats: Array = []          # [Node3D, base_pos, phase]
 var dolphins: Array = []       # [Node3D, base_pos, phase, excited]
 var animals: Array = []        # {"node": Node3D, "home": Vector3, "angle": float, "speed": float, "radius": float, ...}
@@ -223,25 +224,58 @@ func _build_forest(c: Vector3) -> void:
 		game.district.solid_building(tp + Vector3(0, 1.2, 0), Vector3(3.4, 2.4, 3.6), 0.55)
 		if ModelKit.place(self, "tent_open.glb", tp, Vector3(3.5, 2.8, 3.5), 0.0, true) == null:
 			_wz_part(tp + Vector3(0, 1.35, 0), Vector3(3.6, 2.6, 3.8), "ff595e", 3)
-	# Sculpted Stone Campfire Ring + Flame
+	# Sculpted Stone Campfire Ring + Flame + Rising Campfire Smoke Particles
 	game.district.solid_cyl(c + Vector3(-14, 0.8, -10), 0.95, 1.6, game.district, 1, false)
 	ModelKit.place(self, "campfire_stones.glb", c + Vector3(-14, 0.0, -10), Vector3(2.4, 1.0, 2.4), 0.0, true)
 	_wz_part(c + Vector3(-14, 0.9, -10), Vector3(0.95, 1.3, 0.95), "ff7925", 1)
 	_wz_part(c + Vector3(-14, 1.4, -10), Vector3(0.55, 0.8, 0.55), "ffd440", 1)
+	campfire_smoke = CPUParticles3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(1.1, 1.1)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = toys.get_soft_circle_tex()
+	sm.albedo_color = Color("f1f5f999")
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sq.material = sm
+	campfire_smoke.mesh = sq
+	campfire_smoke.amount = 14
+	campfire_smoke.lifetime = 2.0
+	campfire_smoke.direction = Vector3(0, 1, 0)
+	campfire_smoke.spread = 18.0
+	campfire_smoke.gravity = Vector3(0, 0.4, 0)
+	campfire_smoke.initial_velocity_min = 1.6
+	campfire_smoke.initial_velocity_max = 2.6
+	campfire_smoke.scale_amount_min = 0.45
+	campfire_smoke.scale_amount_max = 1.35
+	campfire_smoke.position = c + Vector3(-14, 1.7, -10)
+	add_child(campfire_smoke)
 	# Sculpted Cozy Forest Cabin (sub_d.glb)
 	var cab := c + Vector3(20, 0, 18)
 	game.district.solid_building(cab + Vector3(0, 2.2, 0), Vector3(9.5, 4.4, 7.5), 0.85)
 	if ModelKit.place(self, "sub_d.glb", cab, Vector3(9.4, 7.5, 7.4), PI, true) == null:
 		_wz_part(cab + Vector3(0, 2.2, 0), Vector3(9.4, 4.4, 7.2), "8f5633")
-	# Wandering Forest Bears
+	# Articulated Wandering Forest Bears (with legs, ears & contact shadows!)
 	for i in 2:
 		var bear := Node3D.new()
-		var home := c + Vector3(-18 + i * 36, 0.7, 16)
+		var home := c + Vector3(-18 + i * 36, 0.0, 16)
 		bear.position = home
 		add_child(bear)
-		toys.part(bear, Vector3(0, 0.3, 0), Vector3(1.4, 1.1, 1.8), "6e4228", 1)
-		toys.part(bear, Vector3(0, 0.9, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
-		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0, "kind": "bear", "sfx": "13_dino_roar.wav", "excited": 0.0})
+		toys.add_shadow(bear, 1.9, 2.2, 0.05)
+		toys.part(bear, Vector3(0, 0.85, 0), Vector3(1.4, 1.05, 1.8), "6e4228", 1)
+		toys.part(bear, Vector3(0, 1.4, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
+		for es in [-1, 1]:
+			toys.part(bear, Vector3(es * 0.36, 1.82, 0.72), Vector3(0.28, 0.28, 0.24), "54321e", 1)
+		var b_legs: Array = []
+		for lx in [-0.42, 0.42]:
+			for lz in [-0.52, 0.52]:
+				var lg := Node3D.new()
+				lg.position = Vector3(lx, 0.52, lz)
+				bear.add_child(lg)
+				toys.part(lg, Vector3(0, -0.24, 0), Vector3(0.32, 0.52, 0.32), "54321e", 2)
+				b_legs.append(lg)
+		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0, "kind": "bear", "sfx": "13_dino_roar.wav", "excited": 0.0, "legs": b_legs, "tail": null})
 	_zone_sign(c + Vector3(0, 7.5, -18), "PINEWOOD FOREST", "9bdd43")
 
 
@@ -283,15 +317,31 @@ func _build_suburbs(c: Vector3) -> void:
 		if i % 2 == 0:
 			_wz_part(hp + Vector3(0, 0.08, -6.5), Vector3(5.5, 0.12, 3.5), "38bbec")
 			_wz_part(hp + Vector3(0, 0.06, -6.5), Vector3(6.2, 0.08, 4.2), "fff7db")
-	# Friendly neighborhood dogs
+	# Articulated Friendly Neighborhood Dogs (legs, floppy ears, wagging tail & shadow!)
 	for i in 3:
 		var dog := Node3D.new()
-		var home := c + Vector3(-14 + i * 14, 0.5, 11)
+		var home := c + Vector3(-14 + i * 14, 0.0, 11)
 		dog.position = home
 		add_child(dog)
-		toys.part(dog, Vector3(0, 0.25, 0), Vector3(0.75, 0.65, 1.2), ["d99b52", "fff7db", "8d5b34"][i], 1)
-		toys.part(dog, Vector3(0, 0.65, 0.55), Vector3(0.55, 0.55, 0.55), ["d99b52", "fff7db", "8d5b34"][i], 1)
-		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5, "kind": "dog", "sfx": "08_boing_spring.wav", "excited": 0.0})
+		var dc: String = ["d99b52", "fff7db", "8d5b34"][i]
+		toys.add_shadow(dog, 1.1, 1.5, 0.05)
+		toys.part(dog, Vector3(0, 0.6, 0), Vector3(0.72, 0.58, 1.15), dc, 1)
+		toys.part(dog, Vector3(0, 0.98, 0.52), Vector3(0.54, 0.52, 0.56), dc, 1)
+		for es in [-1, 1]:
+			toys.part(dog, Vector3(es * 0.28, 1.02, 0.42), Vector3(0.14, 0.34, 0.22), "5c3d2e", 1)
+		var d_tail := Node3D.new()
+		d_tail.position = Vector3(0, 0.78, -0.56)
+		dog.add_child(d_tail)
+		toys.part(d_tail, Vector3(0, 0.22, -0.08), Vector3(0.14, 0.46, 0.14), dc, 2)
+		var d_legs: Array = []
+		for lx in [-0.22, 0.22]:
+			for lz in [-0.34, 0.34]:
+				var lg := Node3D.new()
+				lg.position = Vector3(lx, 0.38, lz)
+				dog.add_child(lg)
+				toys.part(lg, Vector3(0, -0.18, 0), Vector3(0.18, 0.38, 0.18), dc, 2)
+				d_legs.append(lg)
+		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5, "kind": "dog", "sfx": "08_boing_spring.wav", "excited": 0.0, "legs": d_legs, "tail": d_tail})
 	_zone_sign(c + Vector3(0, 7.5, -22), "SUNNY SUBURBS", "ff9ebb")
 
 
@@ -392,16 +442,30 @@ func _build_farm(c: Vector3) -> void:
 	for i in 4:
 		var blade = toys.part(farm_windmill, Vector3.ZERO, Vector3(5.2, 0.45, 0.14), "fff7db")
 		blade.rotation.z = i * PI / 4.0
-	# Escaped Farm Animals
+	# Articulated Farm Animals (legs, ears, tail & shadows!)
 	var a_cols := ["ffffff", "fff7db", "ff9ebb", "ffffff", "ff9ebb"]
 	for i in 5:
 		var an := Node3D.new()
-		var home := c + Vector3(-16 + i * 8, 0.55, -8 + (i % 2) * 18)
+		var home := c + Vector3(-16 + i * 8, 0.0, -8 + (i % 2) * 18)
 		an.position = home
 		add_child(an)
-		toys.part(an, Vector3(0, 0.25, 0), Vector3(1.1, 0.85, 1.4), a_cols[i], 1)
-		toys.part(an, Vector3(0, 0.55, 0.72), Vector3(0.65, 0.6, 0.65), "203354" if i % 2 == 0 else a_cols[i], 1)
-		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5, "kind": "farm", "sfx": "12_cow_moo.wav", "excited": 0.0})
+		toys.add_shadow(an, 1.4, 1.7, 0.05)
+		toys.part(an, Vector3(0, 0.72, 0), Vector3(1.1, 0.8, 1.4), a_cols[i], 1)
+		var hc: String = "203354" if i % 2 == 0 else a_cols[i]
+		toys.part(an, Vector3(0, 1.02, 0.72), Vector3(0.64, 0.58, 0.64), hc, 1)
+		var f_tail := Node3D.new()
+		f_tail.position = Vector3(0, 0.8, -0.68)
+		an.add_child(f_tail)
+		toys.part(f_tail, Vector3(0, -0.1, -0.06), Vector3(0.14, 0.34, 0.14), hc, 2)
+		var f_legs: Array = []
+		for lx in [-0.32, 0.32]:
+			for lz in [-0.42, 0.42]:
+				var lg := Node3D.new()
+				lg.position = Vector3(lx, 0.42, lz)
+				an.add_child(lg)
+				toys.part(lg, Vector3(0, -0.2, 0), Vector3(0.2, 0.42, 0.2), hc, 2)
+				f_legs.append(lg)
+		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5, "kind": "farm", "sfx": "12_cow_moo.wav", "excited": 0.0, "legs": f_legs, "tail": f_tail})
 	_zone_sign(bp + Vector3(0, 10.2, 0), "MEADOW FARM", "ffcf44")
 
 
@@ -614,6 +678,9 @@ func tick(dt: float, clock: float) -> void:
 		dl[0].rotation.x = -cos(clock * 2.5 + float(dl[2])) * 0.6
 		dl[0].rotation.z = float(dl[3]) * TAU if float(dl[3]) > 0.0 else 0.0
 
+	if is_instance_valid(campfire_smoke):
+		campfire_smoke.emitting = cp.distance_squared_to(campfire_smoke.position) < 3025.0
+
 	for an in animals:
 		if cp.distance_squared_to(an.home) >= CULL_SQ: continue
 		var exc: float = maxf(0.0, float(an.get("excited", 0.0)) - dt)
@@ -625,9 +692,17 @@ func tick(dt: float, clock: float) -> void:
 		if exc > 0.0:
 			an.node.rotation.y += dt * 9.5
 		elif dir.length() > 0.05:
-			an.node.rotation.y = atan2(dir.x, dir.z)
-		var hop: float = absf(sin(clock * 12.0 + float(an.angle))) * 1.45 if exc > 0.0 else absf(sin(clock * 8.0 + float(an.angle))) * 0.25
-		an.node.position = Vector3(target_p.x, an.home.y + hop, target_p.z)
+			an.node.rotation.y = lerp_angle(an.node.rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 8.0))
+		var hop: float = pow(absf(sin(clock * 7.5 + float(an.angle))), 0.75) * 1.45 if exc > 0.0 else absf(sin(clock * 8.0 + float(an.angle))) * 0.16
+		an.node.position = Vector3(target_p.x, hop, target_p.z)
+		var legs: Array = an.get("legs", [])
+		for li in legs.size():
+			var lg: Node3D = legs[li]
+			var sgn: float = 1.0 if (li == 0 or li == 3) else -1.0
+			lg.rotation.x = sin(clock * (14.0 if exc > 0.0 else 8.0) + float(an.angle)) * 0.55 * sgn
+		var tl = an.get("tail", null)
+		if tl != null and is_instance_valid(tl):
+			tl.rotation.z = sin(clock * (22.0 if exc > 0.0 else 9.0)) * (0.65 if exc > 0.0 else 0.3)
 
 	zone_clock += dt
 	animal_sfx_cd = maxf(0.0, animal_sfx_cd - dt)
@@ -674,6 +749,7 @@ func tick(dt: float, clock: float) -> void:
 			GameManager.total_stars += 1
 			GameManager.save_profile()
 			GameManager.haptic(35)
+			if game and game.toybox: game.toybox.spawn_confetti_3d(c.pos + Vector3(0, 1.2, 0))
 			car.sound("07_party_kazoo.wav" if secrets_found >= 9 else "20_trumpet_charge.wav")
 			VoiceManager.named("Great work, {kid}!")
 
@@ -717,6 +793,7 @@ func tick(dt: float, clock: float) -> void:
 				ec.cd = 30.0
 				GameManager.total_stars += 1
 				GameManager.save_profile()
+				if game and game.toybox: game.toybox.spawn_confetti_3d(ec.pos_b + Vector3(0, 1.5, 0))
 				car.sound("20_trumpet_charge.wav")
 				GameManager.haptic(35)
 				VoiceManager.named("Great work, {kid}!")
@@ -734,14 +811,17 @@ func update_sky(dt):
 		game.cam.environment.ambient_light_energy = lerpf(0.16, 0.36, clampf((sun_h + 0.3) / 1.3, 0.0, 1.0))
 		if sun_h < -0.15:
 			game.cam.environment.ambient_light_color = Color("768aff")
+			game.cam.environment.fog_light_color = Color("2b3c6e")
 			car.headlights.visible = true
 			game.district.set_night(true)
 		elif sun_h < 0.25:
 			game.cam.environment.ambient_light_color = Color("ffbe86")
+			game.cam.environment.fog_light_color = Color("ffcf9e")
 			car.headlights.visible = false
 			game.district.set_night(false)
 		else:
-			game.cam.environment.ambient_light_color = Color("fff5ed")
+			game.cam.environment.ambient_light_color = Color("eaf4ff")
+			game.cam.environment.fog_light_color = Color("d8eeff")
 			car.headlights.visible = false
 			game.district.set_night(false)
 

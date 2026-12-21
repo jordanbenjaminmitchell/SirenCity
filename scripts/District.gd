@@ -192,7 +192,11 @@ func build(g):
 	for i in 4:
 		var x=11 if i%2 else -11
 		var z=11 if i>=2 else -11
-		piece(Vector3(x,.025,z),Vector3(15,.08,15),"d4dfd6")
+		piece(Vector3(x,.03,z),Vector3(15.2,.1,15.2),"dfe7e0")
+		# Warm raised sidewalk curb border framing each Downtown block
+		for s in [-1,1]:
+			piece(Vector3(x,.09,z+s*7.48),Vector3(15.2,.14,.28),"e8efe9")
+			piece(Vector3(x+s*7.48,.09,z),Vector3(.28,.14,15.2),"e8efe9")
 		piece(Vector3(x,.086,z),Vector3(12,.06,12),"86cb80")
 		house(x,z,i)
 		# Place yard trees on open left edge (eliminates U-shaped trap behind parked car!)
@@ -363,6 +367,7 @@ func traffic_init():
 		body.collision_layer=4
 		body.collision_mask=1|2|4
 		add_child(body)
+		toys.add_shadow(body,2.5,4.4,0.05)
 		body.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
 		var shape=CollisionShape3D.new()
 		shape.shape=BoxShape3D.new()

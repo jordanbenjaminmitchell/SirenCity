@@ -49,6 +49,9 @@ var dig_anim_t: float = 0.0
 var shove_anim_t: float = 0.0
 var fx_puffs: Array = []             # Pooled: [MeshInstance3D, Vector3 vel, float life, float max_life]
 var puff_pool: Array = []
+var dust_particles: CPUParticles3D = null
+var water_spray_particles: CPUParticles3D = null
+var confetti_particles: CPUParticles3D = null
 var dust_t: float = 0.0
 var prev_jumping: float = 0.0
 
@@ -179,6 +182,92 @@ func _build_toy_world() -> void:
 		mn.visible = false
 		mud_pool.append(mn)
 
+	# 11. Real CPUParticles3D Systems (soft alpha billboard puffs, water mist & 3D confetti!)
+	_build_particles()
+
+
+func _make_particle_quad(col: Color, size: float, use_vertex_col: bool = false) -> QuadMesh:
+	var qm := QuadMesh.new()
+	qm.size = Vector2(size, size)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_texture = toys.get_soft_circle_tex()
+	pm.albedo_color = col
+	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	pm.vertex_color_use_as_albedo = use_vertex_col
+	qm.material = pm
+	return qm
+
+
+func _build_particles() -> void:
+	# Continuous biome wheel dust/spray ribbon
+	dust_particles = CPUParticles3D.new()
+	dust_particles.mesh = _make_particle_quad(Color.WHITE, 0.85, true)
+	dust_particles.amount = 28
+	dust_particles.lifetime = 0.55
+	dust_particles.emitting = false
+	dust_particles.local_coords = false
+	dust_particles.direction = Vector3(0, 1, 0)
+	dust_particles.spread = 45.0
+	dust_particles.gravity = Vector3(0, -2.5, 0)
+	dust_particles.initial_velocity_min = 1.0
+	dust_particles.initial_velocity_max = 2.6
+	dust_particles.scale_amount_min = 0.5
+	dust_particles.scale_amount_max = 1.25
+	dust_particles.color = Color("e5edf5cc")
+	add_child(dust_particles)
+
+	# Sparkling water cannon mist stream
+	water_spray_particles = CPUParticles3D.new()
+	water_spray_particles.mesh = _make_particle_quad(Color("8ce6ff"), 0.72, false)
+	water_spray_particles.amount = 36
+	water_spray_particles.lifetime = 0.72
+	water_spray_particles.emitting = false
+	water_spray_particles.local_coords = false
+	water_spray_particles.direction = Vector3(0, 0.25, 1)
+	water_spray_particles.spread = 11.0
+	water_spray_particles.gravity = Vector3(0, -12.5, 0)
+	water_spray_particles.initial_velocity_min = 15.0
+	water_spray_particles.initial_velocity_max = 19.5
+	water_spray_particles.scale_amount_min = 0.65
+	water_spray_particles.scale_amount_max = 1.3
+	add_child(water_spray_particles)
+
+	# 3D celebration confetti burst
+	confetti_particles = CPUParticles3D.new()
+	var cm := BoxMesh.new()
+	cm.size = Vector3(0.32, 0.08, 0.32)
+	var cmat := StandardMaterial3D.new()
+	cmat.vertex_color_use_as_albedo = true
+	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.material = cmat
+	confetti_particles.mesh = cm
+	confetti_particles.amount = 36
+	confetti_particles.lifetime = 1.15
+	confetti_particles.one_shot = true
+	confetti_particles.explosiveness = 0.92
+	confetti_particles.emitting = false
+	confetti_particles.local_coords = false
+	confetti_particles.direction = Vector3(0, 1, 0)
+	confetti_particles.spread = 65.0
+	confetti_particles.gravity = Vector3(0, -9.5, 0)
+	confetti_particles.initial_velocity_min = 6.5
+	confetti_particles.initial_velocity_max = 12.0
+	confetti_particles.angular_velocity_min = -360.0
+	confetti_particles.angular_velocity_max = 360.0
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color("ff424b"), Color("ffd440"), Color("6df3c8"), Color("27b3ff"), Color("ff66b2")])
+	confetti_particles.color_initial_ramp = grad
+	add_child(confetti_particles)
+
+
+func spawn_confetti_3d(origin: Vector3) -> void:
+	if is_instance_valid(confetti_particles):
+		confetti_particles.position = origin
+		confetti_particles.restart()
+		confetti_particles.emitting = true
+
 
 func reset_vehicle_state() -> void:
 	equip_active = false
@@ -218,6 +307,9 @@ func clear_ephemeral() -> void:
 			pf[0].visible = false
 			puff_pool.append(pf[0])
 	fx_puffs.clear()
+	if is_instance_valid(dust_particles): dust_particles.emitting = false
+	if is_instance_valid(water_spray_particles): water_spray_particles.emitting = false
+	if is_instance_valid(confetti_particles): confetti_particles.emitting = false
 	getaway_active = false
 	if is_instance_valid(getaway_node):
 		getaway_node.queue_free()
@@ -510,7 +602,33 @@ func tick_fx(dt: float) -> void:
 	# Landing splash ring after jumping a ramp or trampoline
 	if prev_jumping > 0.0 and car.jumping <= 0.0 and not car.flight:
 		spawn_splash(car.position, "eef7ff", 6)
+		spawn_confetti_3d(car.position + Vector3(0, 1.5, 0))
 	prev_jumping = car.jumping
+
+	# Drive continuous CPUParticles3D wheel dust & water mist!
+	if is_instance_valid(dust_particles):
+		var moving_ground: bool = (not car.flight and car.jumping <= 0.0 and car.velocity.length() > 3.0)
+		dust_particles.emitting = moving_ground
+		if moving_ground:
+			dust_particles.position = car.position - car.transform.basis.z * 1.65 + Vector3(0, 0.28, 0)
+			var dcol := "e5edf5"
+			if game and game.weather == 1: dcol = "b2e6ff"
+			elif game and game.weather == 2: dcol = "ffffff"
+			elif mud_timer > 0.0: dcol = "8d5b34"
+			elif game and game.zones:
+				match str(game.zones.get_zone_at(car.position).id):
+					"quarry": dcol = "d9a16c"
+					"beach": dcol = "f5d782"
+					"mountains": dcol = "eef7ff"
+					"farm": dcol = "c8a96e"
+					"forest": dcol = "6db86a"
+			dust_particles.color = Color(dcol + "cc")
+	if is_instance_valid(water_spray_particles):
+		var spraying: bool = (equip_active and car.vehicle_type == "fire_truck")
+		water_spray_particles.emitting = spraying
+		if spraying:
+			water_spray_particles.position = car.position + Vector3(0, 2.45, 0) + car.transform.basis.z * 1.4
+			water_spray_particles.rotation.y = car.rotation.y
 
 	# Biome-colored wheel dust puffs & weather spray behind rear wheels (pooled!)
 	if not car.flight and car.jumping <= 0.0 and car.velocity.length() > 3.2:
@@ -717,6 +835,7 @@ func tick(dt: float, clock: float) -> void:
 		for tp in trampolines:
 			if car.position.distance_to(tp) < 2.6 and car.jumping <= 0.0:
 				car.jumping = 1.0
+				car.pulse_squash(-4.5)
 				car.sound("08_boing_spring.wav")
 				GameManager.haptic(30)
 
