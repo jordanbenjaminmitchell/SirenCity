@@ -69,6 +69,8 @@ func get_mat(c:String)->StandardMaterial3D:
 	if not mats.has(c):
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(c)
+		mat.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON
+		mat.specular_mode=BaseMaterial3D.SPECULAR_TOON
 		mat.roughness=0.48
 		mat.metallic=0.06
 		mat.rim_enabled=true
@@ -208,6 +210,8 @@ func get_pattern_texture(pname:String)->ImageTexture:
 	return tex
 func paint_piece(mesh,color):
 	var mat=StandardMaterial3D.new()
+	mat.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON
+	mat.specular_mode=BaseMaterial3D.SPECULAR_TOON
 	mat.roughness=0.45
 	mat.metallic=0.08
 	mat.rim_enabled=true

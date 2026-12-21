@@ -92,7 +92,12 @@ func _wz_flush_batches() -> void:
 		var mat := StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
+		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+		mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
 		mat.roughness = 0.65
+		mat.rim_enabled = true
+		mat.rim = 0.22
+		mat.rim_tint = 0.4
 		if mesh is PrimitiveMesh:
 			mesh.material = mat
 		elif mesh is ArrayMesh and mesh.get_surface_count() > 0:
@@ -256,26 +261,40 @@ func _build_forest(c: Vector3) -> void:
 	game.district.solid_building(cab + Vector3(0, 2.2, 0), Vector3(9.5, 4.4, 7.5), 0.85)
 	if ModelKit.place(self, "sub_d.glb", cab, Vector3(9.4, 7.5, 7.4), PI, true) == null:
 		_wz_part(cab + Vector3(0, 2.2, 0), Vector3(9.4, 4.4, 7.2), "8f5633")
-	# Articulated Wandering Forest Bears (with legs, ears & contact shadows!)
-	for i in 2:
+	# Rigged Animated Forest Wildlife (Panda Bear & Forest Deer with real AnimationPlayer!)
+	var forest_specs := [
+		{"file": "anim_panda.glb", "h": 2.1, "sfx": "13_dino_roar.wav", "sx": 1.9, "sz": 2.0},
+		{"file": "anim_deer.glb",  "h": 2.25, "sfx": "08_boing_spring.wav", "sx": 1.7, "sz": 1.9},
+	]
+	for i in forest_specs.size():
+		var fs: Dictionary = forest_specs[i]
 		var bear := Node3D.new()
 		var home := c + Vector3(-18 + i * 36, 0.0, 16)
 		bear.position = home
 		add_child(bear)
-		toys.add_shadow(bear, 1.9, 2.2, 0.05)
-		toys.part(bear, Vector3(0, 0.85, 0), Vector3(1.4, 1.05, 1.8), "6e4228", 1)
-		toys.part(bear, Vector3(0, 1.4, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
-		for es in [-1, 1]:
-			toys.part(bear, Vector3(es * 0.36, 1.82, 0.72), Vector3(0.28, 0.28, 0.24), "54321e", 1)
+		toys.add_shadow(bear, float(fs.sx), float(fs.sz), 0.05)
+		var placed: Dictionary = ModelKit.place_animated(bear, str(fs.file), Vector3.ZERO, float(fs.h), 0.0)
+		var ap: AnimationPlayer = placed.get("anim", null)
 		var b_legs: Array = []
-		for lx in [-0.42, 0.42]:
-			for lz in [-0.52, 0.52]:
-				var lg := Node3D.new()
-				lg.position = Vector3(lx, 0.52, lz)
-				bear.add_child(lg)
-				toys.part(lg, Vector3(0, -0.24, 0), Vector3(0.32, 0.52, 0.32), "54321e", 2)
-				b_legs.append(lg)
-		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.7, "radius": 6.0, "kind": "bear", "sfx": "13_dino_roar.wav", "excited": 0.0, "legs": b_legs, "tail": null})
+		var walk_c: String = ""
+		var exc_c: String = ""
+		if ap != null:
+			ModelKit.configure_loops(ap, ["walk", "run", "idle", "dance", "jump", "yes"])
+			walk_c = ModelKit.pick_anim(ap, ["Walk", "walk", "Idle"])
+			exc_c = ModelKit.pick_anim(ap, ["Dance", "Jump", "Yes", "Walk"])
+			if walk_c != "":
+				ap.play(walk_c)
+		else:
+			toys.part(bear, Vector3(0, 0.85, 0), Vector3(1.4, 1.05, 1.8), "6e4228", 1)
+			toys.part(bear, Vector3(0, 1.4, 0.85), Vector3(0.95, 0.85, 0.9), "6e4228", 1)
+			for lx in [-0.42, 0.42]:
+				for lz in [-0.52, 0.52]:
+					var lg := Node3D.new()
+					lg.position = Vector3(lx, 0.52, lz)
+					bear.add_child(lg)
+					toys.part(lg, Vector3(0, -0.24, 0), Vector3(0.32, 0.52, 0.32), "54321e", 2)
+					b_legs.append(lg)
+		animals.append({"node": bear, "home": home, "angle": i * 2.1, "speed": 0.72, "radius": 6.0, "kind": "bear", "sfx": str(fs.sfx), "excited": 0.0, "legs": b_legs, "tail": null, "anim": ap, "walk_clip": walk_c, "exc_clip": exc_c, "cur_anim": walk_c})
 	_zone_sign(c + Vector3(0, 7.5, -18), "PINEWOOD FOREST", "9bdd43")
 
 
@@ -317,31 +336,43 @@ func _build_suburbs(c: Vector3) -> void:
 		if i % 2 == 0:
 			_wz_part(hp + Vector3(0, 0.08, -6.5), Vector3(5.5, 0.12, 3.5), "38bbec")
 			_wz_part(hp + Vector3(0, 0.06, -6.5), Vector3(6.2, 0.08, 4.2), "fff7db")
-	# Articulated Friendly Neighborhood Dogs (legs, floppy ears, wagging tail & shadow!)
+	# Rigged Animated Neighborhood Dogs (real skeletal AnimationPlayer + shadows!)
+	var dog_heights := [1.05, 1.15, 0.94]
 	for i in 3:
 		var dog := Node3D.new()
 		var home := c + Vector3(-14 + i * 14, 0.0, 11)
 		dog.position = home
 		add_child(dog)
-		var dc: String = ["d99b52", "fff7db", "8d5b34"][i]
-		toys.add_shadow(dog, 1.1, 1.5, 0.05)
-		toys.part(dog, Vector3(0, 0.6, 0), Vector3(0.72, 0.58, 1.15), dc, 1)
-		toys.part(dog, Vector3(0, 0.98, 0.52), Vector3(0.54, 0.52, 0.56), dc, 1)
-		for es in [-1, 1]:
-			toys.part(dog, Vector3(es * 0.28, 1.02, 0.42), Vector3(0.14, 0.34, 0.22), "5c3d2e", 1)
-		var d_tail := Node3D.new()
-		d_tail.position = Vector3(0, 0.78, -0.56)
-		dog.add_child(d_tail)
-		toys.part(d_tail, Vector3(0, 0.22, -0.08), Vector3(0.14, 0.46, 0.14), dc, 2)
+		toys.add_shadow(dog, 1.15, 1.45, 0.05)
+		var placed: Dictionary = ModelKit.place_animated(dog, "anim_dog.glb", Vector3.ZERO, float(dog_heights[i]), 0.0)
+		var ap: AnimationPlayer = placed.get("anim", null)
 		var d_legs: Array = []
-		for lx in [-0.22, 0.22]:
-			for lz in [-0.34, 0.34]:
-				var lg := Node3D.new()
-				lg.position = Vector3(lx, 0.38, lz)
-				dog.add_child(lg)
-				toys.part(lg, Vector3(0, -0.18, 0), Vector3(0.18, 0.38, 0.18), dc, 2)
-				d_legs.append(lg)
-		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.4, "radius": 4.5, "kind": "dog", "sfx": "08_boing_spring.wav", "excited": 0.0, "legs": d_legs, "tail": d_tail})
+		var d_tail: Node3D = null
+		var walk_c: String = ""
+		var exc_c: String = ""
+		if ap != null:
+			ModelKit.configure_loops(ap, ["walk", "run", "idle", "jump"])
+			walk_c = ModelKit.pick_anim(ap, ["Walk", "WalkSlow", "Idle"])
+			exc_c = ModelKit.pick_anim(ap, ["Jump", "Run", "Walk"])
+			if walk_c != "":
+				ap.play(walk_c)
+				ap.seek(i * 0.25, true)
+		else:
+			var dc: String = ["d99b52", "fff7db", "8d5b34"][i]
+			toys.part(dog, Vector3(0, 0.6, 0), Vector3(0.72, 0.58, 1.15), dc, 1)
+			toys.part(dog, Vector3(0, 0.98, 0.52), Vector3(0.54, 0.52, 0.56), dc, 1)
+			d_tail = Node3D.new()
+			d_tail.position = Vector3(0, 0.78, -0.56)
+			dog.add_child(d_tail)
+			toys.part(d_tail, Vector3(0, 0.22, -0.08), Vector3(0.14, 0.46, 0.14), dc, 2)
+			for lx in [-0.22, 0.22]:
+				for lz in [-0.34, 0.34]:
+					var lg := Node3D.new()
+					lg.position = Vector3(lx, 0.38, lz)
+					dog.add_child(lg)
+					toys.part(lg, Vector3(0, -0.18, 0), Vector3(0.18, 0.38, 0.18), dc, 2)
+					d_legs.append(lg)
+		animals.append({"node": dog, "home": home, "angle": i * 1.8, "speed": 1.35, "radius": 4.5, "kind": "dog", "sfx": "08_boing_spring.wav", "excited": 0.0, "legs": d_legs, "tail": d_tail, "anim": ap, "walk_clip": walk_c, "exc_clip": exc_c, "cur_anim": walk_c})
 	_zone_sign(c + Vector3(0, 7.5, -22), "SUNNY SUBURBS", "ff9ebb")
 
 
@@ -383,13 +414,21 @@ func _build_beach(c: Vector3) -> void:
 		toys.part(bt, Vector3(0, 2.3, 0), Vector3(0.18, 3.8, 0.18), "fff7db", 2)
 		toys.part(bt, Vector3(0, 2.4, 0.8), Vector3(0.14, 2.8, 2.2), "ffffff")
 		boats.append([bt, bp, i * 1.9])
-	# Leaping Dolphins
+	# Leaping Rigged Dolphins (real skeletal Swim animation!)
 	for i in 2:
 		var dl := Node3D.new()
 		var dp := c + Vector3(32, 0.2, 10 + i * 14)
 		dl.position = dp
 		add_child(dl)
-		toys.part(dl, Vector3.ZERO, Vector3(0.9, 0.8, 2.6), "4cc9f0", 1)
+		var placed_d: Dictionary = ModelKit.place_animated(dl, "anim_dolphin.glb", Vector3.ZERO, 1.15, 0.0)
+		var dap: AnimationPlayer = placed_d.get("anim", null)
+		if dap != null:
+			ModelKit.configure_loops(dap, ["swim"])
+			var sc_d: String = ModelKit.pick_anim(dap, ["Swim"])
+			if sc_d != "":
+				dap.play(sc_d)
+		else:
+			toys.part(dl, Vector3.ZERO, Vector3(0.9, 0.8, 2.6), "4cc9f0", 1)
 		dolphins.append([dl, dp, i * 3.1, 0.0])
 	_zone_sign(c + Vector3(28, 15.0, -26), "TURQUOISE BEACH", "72e1ff")
 
@@ -442,30 +481,45 @@ func _build_farm(c: Vector3) -> void:
 	for i in 4:
 		var blade = toys.part(farm_windmill, Vector3.ZERO, Vector3(5.2, 0.45, 0.14), "fff7db")
 		blade.rotation.z = i * PI / 4.0
-	# Articulated Farm Animals (legs, ears, tail & shadows!)
-	var a_cols := ["ffffff", "fff7db", "ff9ebb", "ffffff", "ff9ebb"]
-	for i in 5:
+	# Rigged Animated Farm Animals (Cows, Sheep & Pigs with real AnimationPlayer!)
+	var farm_specs := [
+		{"file": "anim_cow.glb",   "h": 1.85, "sx": 1.6, "sz": 2.2, "sfx": "12_cow_moo.wav"},
+		{"file": "anim_sheep.glb", "h": 1.32, "sx": 1.3, "sz": 1.6, "sfx": "12_cow_moo.wav"},
+		{"file": "anim_pig.glb",   "h": 1.22, "sx": 1.3, "sz": 1.8, "sfx": "08_boing_spring.wav"},
+		{"file": "anim_cow.glb",   "h": 1.76, "sx": 1.6, "sz": 2.1, "sfx": "12_cow_moo.wav"},
+		{"file": "anim_sheep.glb", "h": 1.26, "sx": 1.3, "sz": 1.6, "sfx": "12_cow_moo.wav"},
+	]
+	for i in farm_specs.size():
+		var fsp: Dictionary = farm_specs[i]
 		var an := Node3D.new()
 		var home := c + Vector3(-16 + i * 8, 0.0, -8 + (i % 2) * 18)
 		an.position = home
 		add_child(an)
-		toys.add_shadow(an, 1.4, 1.7, 0.05)
-		toys.part(an, Vector3(0, 0.72, 0), Vector3(1.1, 0.8, 1.4), a_cols[i], 1)
-		var hc: String = "203354" if i % 2 == 0 else a_cols[i]
-		toys.part(an, Vector3(0, 1.02, 0.72), Vector3(0.64, 0.58, 0.64), hc, 1)
-		var f_tail := Node3D.new()
-		f_tail.position = Vector3(0, 0.8, -0.68)
-		an.add_child(f_tail)
-		toys.part(f_tail, Vector3(0, -0.1, -0.06), Vector3(0.14, 0.34, 0.14), hc, 2)
+		toys.add_shadow(an, float(fsp.sx), float(fsp.sz), 0.05)
+		var placed: Dictionary = ModelKit.place_animated(an, str(fsp.file), Vector3.ZERO, float(fsp.h), 0.0)
+		var ap: AnimationPlayer = placed.get("anim", null)
 		var f_legs: Array = []
-		for lx in [-0.32, 0.32]:
-			for lz in [-0.42, 0.42]:
-				var lg := Node3D.new()
-				lg.position = Vector3(lx, 0.42, lz)
-				an.add_child(lg)
-				toys.part(lg, Vector3(0, -0.2, 0), Vector3(0.2, 0.42, 0.2), hc, 2)
-				f_legs.append(lg)
-		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.1, "radius": 5.5, "kind": "farm", "sfx": "12_cow_moo.wav", "excited": 0.0, "legs": f_legs, "tail": f_tail})
+		var f_tail: Node3D = null
+		var walk_c: String = ""
+		var exc_c: String = ""
+		if ap != null:
+			ModelKit.configure_loops(ap, ["walk", "run", "idle", "jump"])
+			walk_c = ModelKit.pick_anim(ap, ["Walk", "WalkSlow", "Idle"])
+			exc_c = ModelKit.pick_anim(ap, ["Jump", "Run", "Walk"])
+			if walk_c != "":
+				ap.play(walk_c)
+				ap.seek(i * 0.22, true)
+		else:
+			toys.part(an, Vector3(0, 0.72, 0), Vector3(1.1, 0.8, 1.4), "ffffff", 1)
+			toys.part(an, Vector3(0, 1.02, 0.72), Vector3(0.64, 0.58, 0.64), "203354", 1)
+			for lx in [-0.32, 0.32]:
+				for lz in [-0.42, 0.42]:
+					var lg := Node3D.new()
+					lg.position = Vector3(lx, 0.42, lz)
+					an.add_child(lg)
+					toys.part(lg, Vector3(0, -0.2, 0), Vector3(0.2, 0.42, 0.2), "203354", 2)
+					f_legs.append(lg)
+		animals.append({"node": an, "home": home, "angle": i * 1.2, "speed": 1.05, "radius": 5.5, "kind": "farm", "sfx": str(fsp.sfx), "excited": 0.0, "legs": f_legs, "tail": f_tail, "anim": ap, "walk_clip": walk_c, "exc_clip": exc_c, "cur_anim": walk_c})
 	_zone_sign(bp + Vector3(0, 10.2, 0), "MEADOW FARM", "ffcf44")
 
 
@@ -682,7 +736,11 @@ func tick(dt: float, clock: float) -> void:
 		campfire_smoke.emitting = cp.distance_squared_to(campfire_smoke.position) < 3025.0
 
 	for an in animals:
-		if cp.distance_squared_to(an.home) >= CULL_SQ: continue
+		var ap = an.get("anim", null)
+		if cp.distance_squared_to(an.home) >= CULL_SQ:
+			if ap != null and is_instance_valid(ap):
+				ap.speed_scale = 0.0
+			continue
 		var exc: float = maxf(0.0, float(an.get("excited", 0.0)) - dt)
 		an["excited"] = exc
 		an.angle += dt * float(an.speed) * (1.8 if exc > 0.0 else 1.0)
@@ -690,19 +748,28 @@ func tick(dt: float, clock: float) -> void:
 		var dir: Vector3 = target_p - an.node.position
 		dir.y = 0
 		if exc > 0.0:
-			an.node.rotation.y += dt * 9.5
+			an.node.rotation.y += dt * 7.5
 		elif dir.length() > 0.05:
 			an.node.rotation.y = lerp_angle(an.node.rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 8.0))
-		var hop: float = pow(absf(sin(clock * 7.5 + float(an.angle))), 0.75) * 1.45 if exc > 0.0 else absf(sin(clock * 8.0 + float(an.angle))) * 0.16
-		an.node.position = Vector3(target_p.x, hop, target_p.z)
-		var legs: Array = an.get("legs", [])
-		for li in legs.size():
-			var lg: Node3D = legs[li]
-			var sgn: float = 1.0 if (li == 0 or li == 3) else -1.0
-			lg.rotation.x = sin(clock * (14.0 if exc > 0.0 else 8.0) + float(an.angle)) * 0.55 * sgn
-		var tl = an.get("tail", null)
-		if tl != null and is_instance_valid(tl):
-			tl.rotation.z = sin(clock * (22.0 if exc > 0.0 else 9.0)) * (0.65 if exc > 0.0 else 0.3)
+		if ap != null and is_instance_valid(ap):
+			var hop: float = pow(absf(sin(clock * 6.5 + float(an.angle))), 0.75) * 0.95 if exc > 0.0 else 0.0
+			an.node.position = Vector3(target_p.x, hop, target_p.z)
+			var want_c: String = str(an.get("exc_clip", "")) if exc > 0.0 else str(an.get("walk_clip", ""))
+			if want_c != "" and want_c != str(an.get("cur_anim", "")):
+				ap.play(want_c, 0.2)
+				an["cur_anim"] = want_c
+			ap.speed_scale = 1.45 if exc > 0.0 else 1.0
+		else:
+			var hop: float = pow(absf(sin(clock * 7.5 + float(an.angle))), 0.75) * 1.45 if exc > 0.0 else absf(sin(clock * 8.0 + float(an.angle))) * 0.16
+			an.node.position = Vector3(target_p.x, hop, target_p.z)
+			var legs: Array = an.get("legs", [])
+			for li in legs.size():
+				var lg: Node3D = legs[li]
+				var sgn: float = 1.0 if (li == 0 or li == 3) else -1.0
+				lg.rotation.x = sin(clock * (14.0 if exc > 0.0 else 8.0) + float(an.angle)) * 0.55 * sgn
+			var tl = an.get("tail", null)
+			if tl != null and is_instance_valid(tl):
+				tl.rotation.z = sin(clock * (22.0 if exc > 0.0 else 9.0)) * (0.65 if exc > 0.0 else 0.3)
 
 	zone_clock += dt
 	animal_sfx_cd = maxf(0.0, animal_sfx_cd - dt)

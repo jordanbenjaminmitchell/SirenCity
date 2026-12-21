@@ -235,7 +235,12 @@ func build(g):
 		var mat=StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo=true
 		mat.vertex_color_is_srgb=true
+		mat.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON
+		mat.specular_mode=BaseMaterial3D.SPECULAR_TOON
 		mat.roughness=0.64
+		mat.rim_enabled=true
+		mat.rim=0.22
+		mat.rim_tint=0.4
 		if mesh is PrimitiveMesh:
 			mesh.material=mat
 		elif mesh is ArrayMesh and mesh.get_surface_count()>0:
