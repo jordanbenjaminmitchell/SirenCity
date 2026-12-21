@@ -31,6 +31,9 @@ cf4f5be94e5363857e075545d26fa4b9.mp3,system,"Patient on board, Ezra! Follow the 
 e99e22bda8673e135203f69b1a75ffbd.mp3,system,"Choose a vehicle to paint, Ezra!"
 f3b23ff4b08c1ea56b618eaf6cd9c5dd.mp3,system,"Nice pickup, Ezra! Follow the bars to the jail."
 04b5d8b4d16f8b7803bdd77e8ca154f6.mp3,system,"Welcome, Ezra!"
+73a79d302ccd5fae94015622cf149a24.mp3,system,Pass the phone to Ezra!
+52961523a04952f561f119cc9e8085ad.mp3,system,"Ahoy, Ezra! Pick a rescue boat and sail Siren Bay!"
+6e607f589e3e5af3aeb302097fd29fb4.mp3,system,"Set sail, Ezra! Touch the water to steer your boat!"
 bff68b78a7f30291b08bcb015f7fd9ec.mp3,dispatch,Calling Ezra! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 256bbf1f49c9afc87d1f21a4bfbc340e.mp3,wrong_vehicle,Good try! We need a tall ladder to reach that kitty up in the tree! Try the Fire Truck!
 9d30053950ebb38dd18c26c6099616b1.mp3,celebration,"You did it, Ezra! Meow! Kitty is safe on the ground! Great job!"
@@ -411,6 +414,30 @@ b38392fcda78a15595158a1ac7010963.mp3,dispatch,Calling Ezra! A giant party balloo
 769637cefd1959631392d8e12e5675d6.mp3,dispatch,Calling Ezra! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
 e067cfb3f166da85853683b778c60d7a.mp3,wrong_vehicle,Send the Ambulance to Funfair Park for a quick checkup! Try the Ambulance!
 2309bb998d1f69a323c0e52dc2bf4ce8.mp3,celebration,"You did it, Ezra! No more wobbles! Ready for cotton candy!"
+11b3587d5a52e2d65995bd069023b309.mp3,dispatch,Calling Ezra! Post Office calling! Sunny Suburbs needs a stack of happy birthday cards delivered right away!
+ac95c658f3f6df970983dc28d1ffad4e.mp3,wrong_vehicle,Send the Mail Truck to deliver the birthday cards! Try the Mail Truck!
+7257cebc8b8521094ebb30bfd56fdf73.mp3,celebration,"You did it, Ezra! Ding-dong! Happy mail delivered to Sunny Suburbs!"
+2f7ba07f0594d8abff5f79bb84d7769e.mp3,action_prompt,hold to deliver mail!
+f0c1ab77f0ed3ac78494a1ce86a85db5.mp3,dispatch,Calling Ezra! A big bag of postcards just arrived at Skyport Airport! Zoom over and pick it up!
+df0824c217ef444590b1247513ff3afd.mp3,wrong_vehicle,Send the Mail Truck to Skyport Airport for the air-mail! Try the Mail Truck!
+c2fc601ac00db6570a4a787d369706dc.mp3,celebration,"You did it, Ezra! Awesome! Every postcard is on its way!"
+5465486a13cd43b9fe9a0af780736fef.mp3,action_prompt,hold to load air-mail!
+2a4d50416957d344391954ef2492870b.mp3,dispatch,Calling Ezra! The campers in Pinewood Forest ordered a box of cozy marshmallows! Deliver it by the tents!
+d3cb8b4cf258b9c440778522812f5742.mp3,wrong_vehicle,We need the Mail Truck to drop off the marshmallow box! Try the Mail Truck!
+72829f74b6f443bea24bcd25046bb4ad.mp3,celebration,"You did it, Ezra! Yay! S'mores time in Pinewood Forest!"
+4d105c0c51f96a1ec79218b1600c533b.mp3,action_prompt,hold to drop box!
+b78497d7e95a21abcff5e30c280b5b76.mp3,dispatch,Calling Ezra! The lighthouse keeper at Turquoise Beach is waiting for a big sunny postcard!
+b09f32fdaef8d678d32a41aced89a71f.mp3,wrong_vehicle,Drive the Mail Truck out to Turquoise Beach! Try the Mail Truck!
+0e53b0721bf886e78a6b3199a1ef9b03.mp3,celebration,"You did it, Ezra! Woohoo! Special delivery at the beach!"
+e952bf16b92d6afd37fda8eca7323306.mp3,action_prompt,hold to deliver card!
+9cd8b428bae37ab28126a2c7d3c67b06.mp3,dispatch,Calling Ezra! Meadow Farm ordered a shiny new bell for the red barn! Drop it off by the silo!
+f6e397b3e8ecf60d299d8900dce066af.mp3,wrong_vehicle,Send the Mail Truck to Meadow Farm! Try the Mail Truck!
+7cb4056e651036368cb226b734f5f1b5.mp3,celebration,"You did it, Ezra! Ding-ding! Thank you, Mail Truck!"
+64888130b9bdc24284928d1035e72d86.mp3,action_prompt,hold to deliver bell!
+60a0b7bd5235510bee473c5f07b259dd.mp3,dispatch,Calling Ezra! The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!
+723c835a474b0725fab3ca03c09e8f78.mp3,wrong_vehicle,Send the Mail Truck to Funfair Park! Try the Mail Truck!
+b551b3a750f21c5d2a53729f1abe0ce7.mp3,celebration,"You did it, Ezra! Hooray! Everyone got their party invite!"
+910130914cba4c4ad09e41efdcf4b6a3.mp3,action_prompt,hold to drop invites!
 f225bc96f3a759a6b26c1324da6c1855.mp3,system,"Roll out, Liam! Your rescue team is right behind you!"
 b41792ed647a6a03b161cded680999ae.mp3,system,"Patient on board, Liam! Follow the cross to the hospital."
 6be882d559e63bd1226a56a52aa456f8.mp3,system,"You made it, Liam! The doctors will take care of them."
@@ -422,6 +449,9 @@ eeb0dbf08641a8b49b30db7d8358d63a.mp3,system,"Have fun, Liam! Touch the grass or 
 149934d1e20fef28adc15d5578c1d1b9.mp3,system,"Choose a vehicle to paint, Liam!"
 64fe6bd183571de8d4114f160a8581c8.mp3,system,"Nice pickup, Liam! Follow the bars to the jail."
 961aebeef9b0e8979aaf2c2991af388d.mp3,system,"Welcome, Liam!"
+2e982ec42f01a9f1bbb3d9b105d4ef1b.mp3,system,Pass the phone to Liam!
+40223ecf2d9bf597edf6dc522eb7111b.mp3,system,"Ahoy, Liam! Pick a rescue boat and sail Siren Bay!"
+a670b6d4f2af8d52ae7aee8a8c7d25c0.mp3,system,"Set sail, Liam! Touch the water to steer your boat!"
 6659b70593bcbc67242ad68f56f204c7.mp3,dispatch,Calling Liam! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 1ce834add195f5d3a7fb25c2b169d78b.mp3,celebration,"You did it, Liam! Meow! Kitty is safe on the ground! Great job!"
 4c4fdb670f113877bb4f3d2fa15a8825.mp3,dispatch,Calling Liam! Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!
@@ -620,6 +650,18 @@ fda55b6291a4fdef304a7c8441a0c06f.mp3,dispatch,Calling Liam! The Funfair Park car
 36d1e1cbc490e699f05787994ddcd5f0.mp3,celebration,"You did it, Liam! Boom-crash! Best carnival parade ever!"
 f2e45109a2b99519eb74fad09488d10a.mp3,dispatch,Calling Liam! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
 6e8f20bee8bfeee67528c0b55b2cd81d.mp3,celebration,"You did it, Liam! No more wobbles! Ready for cotton candy!"
+c7f6ffc9f2f8480be6f8d1d025568309.mp3,dispatch,Calling Liam! Post Office calling! Sunny Suburbs needs a stack of happy birthday cards delivered right away!
+bc81310944d00d358ea48e1a763c8351.mp3,celebration,"You did it, Liam! Ding-dong! Happy mail delivered to Sunny Suburbs!"
+a5579daa8b3b2f9ce9fe254709a44718.mp3,dispatch,Calling Liam! A big bag of postcards just arrived at Skyport Airport! Zoom over and pick it up!
+658e2295f4fd49ad4901ab3421ba3ea3.mp3,celebration,"You did it, Liam! Awesome! Every postcard is on its way!"
+d3a71c404516a3bc1fc7d0f6fa67b57e.mp3,dispatch,Calling Liam! The campers in Pinewood Forest ordered a box of cozy marshmallows! Deliver it by the tents!
+6a9df8726e90567bdf8548548c761be9.mp3,celebration,"You did it, Liam! Yay! S'mores time in Pinewood Forest!"
+cc93a1ea04ef498295248279b7dd1acf.mp3,dispatch,Calling Liam! The lighthouse keeper at Turquoise Beach is waiting for a big sunny postcard!
+f48c824d8c209d864f1c149faaeecf73.mp3,celebration,"You did it, Liam! Woohoo! Special delivery at the beach!"
+12d8bb1856ae24b2ee3477044afb2d34.mp3,dispatch,Calling Liam! Meadow Farm ordered a shiny new bell for the red barn! Drop it off by the silo!
+dc248e128e4621a7dbd0b935c0610498.mp3,celebration,"You did it, Liam! Ding-ding! Thank you, Mail Truck!"
+e6ff1f236c67edb92ea03c71c1ab9501.mp3,dispatch,Calling Liam! The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!
+4699e21071828c054aa8f2250e46a177.mp3,celebration,"You did it, Liam! Hooray! Everyone got their party invite!"
 587cc3d95090474aa8ce548bc81ae964.mp3,system,"Roll out, Captain! Your rescue team is right behind you!"
 6698fe5cd927d6d4c7d3663c00113da3.mp3,system,"Patient on board, Captain! Follow the cross to the hospital."
 b26b911e3a708482fb2cafaf8e287a74.mp3,system,"You made it, Captain! The doctors will take care of them."
@@ -631,6 +673,9 @@ ce2800a51f3c72841bb5fc08b2a27198.mp3,system,"Roll out, Captain! Follow the arrow
 cd84f785d5cd74114657ddc5a19fad88.mp3,system,"Choose a vehicle to paint, Captain!"
 e368e6d4bec8235056013f96388ea7bb.mp3,system,"Nice pickup, Captain! Follow the bars to the jail."
 7f6d37463849b8866ccf325359354932.mp3,system,"Welcome, Captain!"
+ab864f74ae3c842357181467697d231a.mp3,system,Pass the phone to Captain!
+0a1a0773bc2ecf1a880cb8c6ed5aa548.mp3,system,"Ahoy, Captain! Pick a rescue boat and sail Siren Bay!"
+0ea4b9eaf772c705d2ce3e7bbe155fd3.mp3,system,"Set sail, Captain! Touch the water to steer your boat!"
 5c8cdb9df0514b962f23dae58fc9e09a.mp3,dispatch,Calling Captain! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 9e5c61a7f699a89c1438e9a6fb32eda8.mp3,celebration,"You did it, Captain! Meow! Kitty is safe on the ground! Great job!"
 8852b3e184dfeef2a8989f552967eadc.mp3,dispatch,Calling Captain! Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!
@@ -829,3 +874,15 @@ fbd33d05c660cfe5592a10f8c4fbdd9c.mp3,celebration,"You did it, Captain! Boing! Ba
 d307b3f9c363631c930ac00dc619511e.mp3,celebration,"You did it, Captain! Boom-crash! Best carnival parade ever!"
 dd628412cb35098f930bac8d5fb28b3f.mp3,dispatch,Calling Captain! Someone rode the spinning Funfair Park carousel five times in a row! Bring cool water and a smile!
 f6fbb95d0091ffbc52746d2423450612.mp3,celebration,"You did it, Captain! No more wobbles! Ready for cotton candy!"
+d25bfdbc04b25db020ab7937cbd4a1d6.mp3,dispatch,Calling Captain! Post Office calling! Sunny Suburbs needs a stack of happy birthday cards delivered right away!
+ab2947ebf447ce94034d91f6143cfce6.mp3,celebration,"You did it, Captain! Ding-dong! Happy mail delivered to Sunny Suburbs!"
+fd8f79052c87dd868efce5cdc57211e5.mp3,dispatch,Calling Captain! A big bag of postcards just arrived at Skyport Airport! Zoom over and pick it up!
+bcad74ae9040acf234b45703e3f550b9.mp3,celebration,"You did it, Captain! Awesome! Every postcard is on its way!"
+e416aa78e6e65974d156f0b8c0933ce3.mp3,dispatch,Calling Captain! The campers in Pinewood Forest ordered a box of cozy marshmallows! Deliver it by the tents!
+9eb8a8b7b867fb8794f48856fcf8bec9.mp3,celebration,"You did it, Captain! Yay! S'mores time in Pinewood Forest!"
+42238c905d6fade1a01cd03f36c2d23f.mp3,dispatch,Calling Captain! The lighthouse keeper at Turquoise Beach is waiting for a big sunny postcard!
+dffd9fbf9844c0a6978895d16b244c12.mp3,celebration,"You did it, Captain! Woohoo! Special delivery at the beach!"
+785ce64554ec5127af831a57632a2a4d.mp3,dispatch,Calling Captain! Meadow Farm ordered a shiny new bell for the red barn! Drop it off by the silo!
+7939b8d899346189363069091a2dadbe.mp3,celebration,"You did it, Captain! Ding-ding! Thank you, Mail Truck!"
+45515c8a85576509c953e3a656aff582.mp3,dispatch,Calling Captain! The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!
+7483e1d14c95a2dceb87bc5ff3513df5.mp3,celebration,"You did it, Captain! Hooray! Everyone got their party invite!"
