@@ -107,9 +107,9 @@ func _ready():
 	open_title()
 func collect_static(node,groups):
 	for child in node.get_children():
-		if child==car or child==beacon or child==town or child.has_meta("glb_model"):continue
+		if child==car or child==beacon or child==town or child==harbor_world or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
-			if child.material_override==null:continue
+			if not (child.material_override is StandardMaterial3D):continue
 			var key=child.mesh.get_class()
 			if not groups.has(key):groups[key]=[]
 			groups[key].append([child.global_transform,child.material_override.albedo_color,child.mesh])
@@ -120,6 +120,7 @@ func combine_static():
 	collect_static(self,groups)
 	for key in groups:
 		var group=groups[key]
+		if group.is_empty():continue
 		var node=MultiMeshInstance3D.new()
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
