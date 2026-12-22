@@ -1,8 +1,8 @@
 # Siren City
 
-**[Download Siren City 2.0.1 for Android (ARM64 APK)](https://github.com/jordanbenjaminmitchell/SirenCity/releases/download/v2.0.1/Siren-City-2.0.1.apk)** · [Source ZIP](https://github.com/jordanbenjaminmitchell/SirenCity/releases/download/v2.0.1/Siren-City-2.0.1-Source.zip) · [All releases](https://github.com/jordanbenjaminmitchell/SirenCity/releases)
+**[Download the latest Siren City for Android (ARM64 APK) and source](https://github.com/jordanbenjaminmitchell/SirenCity/releases/latest)** · [All releases](https://github.com/jordanbenjaminmitchell/SirenCity/releases)
 
-Pick one of 15 vehicles and head out into town. Kids can answer a call, work on a construction site, or spend the afternoon delivering mail. Turn on the siren and watch traffic pull over as people wave from the sidewalk.
+Pick one of 25 vehicles and head out into town. Kids can answer a call, work on a construction site, or spend the afternoon delivering mail. Turn on the siren and watch traffic pull over as people wave from the sidewalk.
 
 ![Siren City garage](docs/garage.png)
 
@@ -21,11 +21,21 @@ At the scene, tap or drag across the targets. For younger players, the corner bu
 
 Tap the red beacon to turn the siren and lights on or off. The button beside it cycles through three sounds. On desktop, drive with the arrow keys or WASD, press Space for the siren, and press H for the horn.
 
+## Moon, Dinos, Siren Bay and trains
+
+Every world has eight spoken mini-games that take turns: launch a rocket, wake sleepy dinosaurs, follow footprints, feed dolphins, hunt for treasure and more. In **Drive Train**, pick up passengers, carry cargo, collect stars and whistle ducklings off the track. Pictures at the top show how many are left, and a moving hand shows what to do if a child pauses.
+
+## Sticker book
+
+Finishing a mini-game or a town job for the first time earns a sticker. There are 47 to find. Tap any picture in the book to play that game straight away, and fill a page for 5 bonus stars.
+
 ## Paint shop
 
 ![Painting a fire truck](docs/shop.png)
 
 Pick a swatch or mix a color with the wheel and brightness bar. Tap or drag over the parts you want to paint. The arrows turn the vehicle so you can reach the other side. Choose **Original** to restore the factory colors.
+
+Tap **Surprise!** for a new color set, and **Undo** to step back.
 
 Each vehicle has room for six saved designs. Saving a seventh replaces the oldest.
 
@@ -41,6 +51,8 @@ Your custom name stays on the device. The offline dispatcher uses “Captain” 
 
 - Tap **Voice ON** to mute dispatch and its chime. Recorded directions work offline. Mail deliveries can also use device speech.
 - Hold the parent control for three seconds to toggle unlocks for the current player without changing their stars.
+- **Move progress** in Settings copies every player to another phone or tablet. Copy the code, send it to yourself, then paste it on the other device and hold for three seconds. You can undo a paste. Photos are not included.
+- Tap the bin in **My truck photos** to delete a picture. It always asks first.
 - Turn on **Battery saver** in Settings to cap the game at 30 frames per second.
 
 ## Build

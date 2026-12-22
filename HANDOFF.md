@@ -1,3 +1,33 @@
+# Siren City v4.3.0 - Sticker book, easier play and smoother town
+
+- **Sticker book:** 47 stickers across town, Dinos, Moon, Siren Bay and trains. Tapping one starts that game. Text and voice lines live in `data/minigames.json`.
+- **Free Drive in town:** spoken jobs (first two times per vehicle), a picture banner, and a hand that points at the button.
+- **No-lose helpers:** waiting beside a job finishes it, the train parks itself at the right station, and rescue drags accept wider finger wobble.
+- **Paint shop:** Surprise and Undo.
+- **Feel:** screen fades, springy buttons, a sticker pop, and slow first-time loads moved to the title screen.
+- **Android back swipe:** ignored while driving, steps back in menus, needs two swipes on the title to close.
+- **Speed:** building lookups use a grid (`District._blocks_near`), hidden people and animals stop animating, and vehicle materials are shared.
+- **Tests:** new `tests/play.gd`, plus `.github/workflows/tests.yml`, which runs every suite on each push.
+
+# Siren City v4.2.0 - More mini-games, picture hints and progress transfer
+
+- **Mini-games (`scripts/QuestKit.gd`, `data/minigames.json`):** 4 new on the Moon, 4 in Dinos, 3 in Siren Bay, all with spoken intros. To add one, add its text to the JSON and a `_quest_def` entry in the world script, then run `tools/voices.py`.
+- **Drive Train (`scripts/TrainJobs.gd`):** passengers, cargo, track stars and ducklings take turns.
+- **Sound:** new Moon and jungle loops, rebuilt with `tools/ambience.py`.
+- **Hints:** picture counters, a hand that shows the next move after a pause, and a hop to a clear spot after pushing on a building for about two seconds.
+- **Families:** Move progress (copy and paste code, with undo) and photo delete with a confirm step.
+- **Rescue close-ups:** all 105 missions now show the scene and vehicle.
+- **Tests:** new `tests/minigames.gd` plays all 28 games to the end.
+
+# Siren City v4.1.1 - Bug-fix release
+
+- **Saves:** stars and finished missions load again (4.0.0 and 4.1.0 reset them to 0). Saves are written to a temp file and keep a `.bak` copy.
+- **Free Drive:** Super-Truck, Safari Jeep, Moon Rover and Space Shuttle now have jobs and a working action button.
+- **Worlds:** effects show in Siren Bay, Moon and Dinos; turn-taking stays in the right world; the Moon keeps its black sky.
+- **Screens:** button text shrinks or stacks instead of being cut off; rescue close-ups turn away from buildings that hide them.
+- **Grand Prix:** laps, finishing order, parked train and traffic, acceleration, and unused upgrades and passives.
+- **Tests:** new `tests/regressions.gd`, also run by the release workflow.
+
 # Siren City v4.1.0 — Build-a-Super-Truck, Siren Moon Base, Dinosaur Park & Twin-Stick Controls
 
 - **Toddler 1-Finger Assist (Default) + Optional Multi-Touch Twin-Stick Controls (`VehicleController.gd`, `GrandPrixMode.gd`, `GameManager.gd`, `Main.gd`):**
