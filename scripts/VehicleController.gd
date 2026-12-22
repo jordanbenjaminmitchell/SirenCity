@@ -62,7 +62,10 @@ func start_signal():
 	node.stop()
 	var info_s: Dictionary = GameManager.get_vehicle_info(vehicle_type)
 	var siren_src: String = str(info_s.get("siren_source", vehicle_type))
-	var wav=load("res://audio/sirens/"+siren_src+str(signal_mode)+".wav").duplicate()
+	var sig_path: String = "res://audio/sirens/" + siren_src + str(signal_mode) + ".wav"
+	if not ResourceLoader.exists(sig_path):
+		sig_path = "res://audio/sirens/fire_truck" + str(signal_mode) + ".wav"
+	var wav=load(sig_path).duplicate()
 	wav.loop_mode=AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end=roundi(wav.get_length()*wav.mix_rate)
 	node.stream=wav
@@ -189,7 +192,11 @@ func configure_vehicle(v_type: String) -> void:
 	rotor.stop()
 	horn.stop()
 	if flight:
-		var stream=load("res://audio/sirens/"+v_type+"_siren.wav").duplicate()
+		var f_src: String = str(info.get("siren_source", v_type))
+		var f_path: String = "res://audio/sirens/" + f_src + "_siren.wav"
+		if not ResourceLoader.exists(f_path):
+			f_path = "res://audio/sirens/helicopter_siren.wav"
+		var stream=load(f_path).duplicate()
 		stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end=stream.get_length()*stream.mix_rate
 		rotor.stream=stream

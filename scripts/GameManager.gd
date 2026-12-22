@@ -79,12 +79,12 @@ const SPACE_CATALOG: Dictionary = {
 	"moon_rover": {
 		"name": "Moon Rover", "color": Color(0.96, 0.78, 0.22),
 		"siren_base": 620.0, "siren_mod": 190.0, "horn_freq": 295.0,
-		"horn_file": "19_robot_beep.wav", "tagline": "6-Wheel Low-G Lunar Buggy!"
+		"siren_source": "police_car", "horn_file": "19_robot_beep.wav", "tagline": "6-Wheel Low-G Lunar Buggy!"
 	},
 	"space_shuttle": {
 		"name": "Space Shuttle", "color": Color(0.95, 0.97, 1.0),
 		"siren_base": 680.0, "siren_mod": 220.0, "horn_freq": 320.0,
-		"horn_file": "18_magic_sparkle.wav", "tagline": "Orbital Rescue Thrusters!"
+		"siren_source": "helicopter", "horn_file": "18_magic_sparkle.wav", "tagline": "Orbital Rescue Thrusters!"
 	},
 }
 
@@ -92,7 +92,7 @@ const DINO_CATALOG: Dictionary = {
 	"safari_jeep": {
 		"name": "Safari Jeep", "color": Color(0.28, 0.74, 0.36),
 		"siren_base": 540.0, "siren_mod": 180.0, "horn_freq": 210.0,
-		"horn_file": "13_dino_roar.wav", "tagline": "4x4 Prehistoric Dino Explorer!"
+		"siren_source": "fire_truck", "horn_file": "13_dino_roar.wav", "tagline": "4x4 Prehistoric Dino Explorer!"
 	},
 }
 
@@ -120,6 +120,7 @@ func get_vehicle_info(v_type: String) -> Dictionary:
 			"name": str(rec.get("name", "My Super-Truck")),
 			"color": Color(str(rec.get("paint", "ff3b30"))),
 			"siren_base": 580.0, "siren_mod": 260.0, "horn_freq": 175.0,
+			"siren_source": "fire_truck",
 		}
 	if DINO_CATALOG.has(v_type):
 		return DINO_CATALOG[v_type]
