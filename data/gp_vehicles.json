@@ -1,0 +1,151 @@
+{
+  "vehicles": {
+    "fire_truck": {
+      "speed": 3, "accel": 3, "handling": 3, "weight": 5,
+      "affinity": "splash",
+      "passive_id": "hose_boost",
+      "passive_name": "High-Pressure Hose",
+      "passive_desc": "Fast water bubbles + boost puddles!"
+    },
+    "police_car": {
+      "speed": 5, "accel": 4, "handling": 4, "weight": 2,
+      "affinity": "turbo",
+      "passive_id": "pursuit_slipstream",
+      "passive_name": "Pursuit Slipstream",
+      "passive_desc": "Draft behind rivals for a free Turbo!"
+    },
+    "ambulance": {
+      "speed": 4, "accel": 4, "handling": 4, "weight": 3,
+      "affinity": "shield",
+      "passive_id": "rapid_recovery",
+      "passive_name": "Rapid Recovery",
+      "passive_desc": "60% shorter bumps + recovery speed pop!"
+    },
+    "mail_truck": {
+      "speed": 3, "accel": 5, "handling": 4, "weight": 3,
+      "affinity": "lucky",
+      "passive_id": "special_delivery",
+      "passive_name": "Special Delivery",
+      "passive_desc": "2 Item Slots + bonus Star on item use!"
+    },
+    "tow_truck": {
+      "speed": 3, "accel": 3, "handling": 3, "weight": 4,
+      "affinity": "bumper",
+      "passive_id": "winch_slingshot",
+      "passive_name": "Winch Slingshot",
+      "passive_desc": "Extra-long Tow Hook + bump push!"
+    },
+    "excavator": {
+      "speed": 2, "accel": 4, "handling": 4, "weight": 5,
+      "affinity": "trap",
+      "passive_id": "scoop_and_toss",
+      "passive_name": "Scoop & Toss",
+      "passive_desc": "Scoops rival cones into free items!"
+    },
+    "bulldozer": {
+      "speed": 3, "accel": 3, "handling": 2, "weight": 5,
+      "affinity": "bumper",
+      "passive_id": "unstoppable_blade",
+      "passive_name": "Unstoppable Blade",
+      "passive_desc": "Smashes cones + sends rivals flying!"
+    },
+    "dump_truck": {
+      "speed": 3, "accel": 2, "handling": 3, "weight": 5,
+      "affinity": "trap",
+      "passive_id": "rubble_drop",
+      "passive_name": "Rubble Drop",
+      "passive_desc": "Boost pads drop bouncy mini-pebbles!"
+    },
+    "crane": {
+      "speed": 3, "accel": 3, "handling": 3, "weight": 4,
+      "affinity": "air",
+      "passive_id": "sky_hook",
+      "passive_name": "Sky Hook",
+      "passive_desc": "30% higher jumps + mid-air Star pull!"
+    },
+    "fire_helicopter": {
+      "speed": 4, "accel": 4, "handling": 3, "weight": 3,
+      "affinity": "splash",
+      "passive_id": "bucket_splash",
+      "passive_name": "Bucket Splash",
+      "passive_desc": "Hovering over rivals splashes them!"
+    },
+    "police_helicopter": {
+      "speed": 5, "accel": 4, "handling": 4, "weight": 2,
+      "affinity": "turbo",
+      "passive_id": "spotlight_lock",
+      "passive_name": "Spotlight Lock",
+      "passive_desc": "Faster Homing Duckies + sharp turns!"
+    },
+    "medevac_helicopter": {
+      "speed": 4, "accel": 5, "handling": 4, "weight": 2,
+      "affinity": "shield",
+      "passive_id": "guardian_aura",
+      "passive_name": "Guardian Aura",
+      "passive_desc": "Free 1-hit Bubble Shield every lap!"
+    },
+    "sar_helicopter": {
+      "speed": 4, "accel": 4, "handling": 5, "weight": 3,
+      "affinity": "magnet",
+      "passive_id": "basket_sweep",
+      "passive_name": "Basket Sweep",
+      "passive_desc": "+40% wider Star Magnet pickup range!"
+    },
+    "skycrane_helicopter": {
+      "speed": 3, "accel": 3, "handling": 3, "weight": 5,
+      "affinity": "bumper",
+      "passive_id": "heavy_downwash",
+      "passive_name": "Heavy Downwash",
+      "passive_desc": "Wind blast nudges rivals aside!"
+    },
+    "helicopter": {
+      "speed": 4, "accel": 4, "handling": 4, "weight": 3,
+      "affinity": "air",
+      "passive_id": "tailwind_glide",
+      "passive_name": "Tailwind Glide",
+      "passive_desc": "+15% speed boost through track arches!"
+    },
+    "fire_boat": {
+      "speed": 3, "accel": 3, "handling": 3, "weight": 5,
+      "affinity": "splash",
+      "passive_id": "twin_monitors",
+      "passive_name": "Twin Monitors",
+      "passive_desc": "Fires 2 parallel Splash Bubbles!"
+    },
+    "police_boat": {
+      "speed": 5, "accel": 4, "handling": 5, "weight": 2,
+      "affinity": "turbo",
+      "passive_id": "hydro_interceptor",
+      "passive_name": "Hydro-Interceptor",
+      "passive_desc": "Sharp turns charge Drift Turbo 40% faster!"
+    },
+    "coast_guard_boat": {
+      "speed": 4, "accel": 4, "handling": 4, "weight": 3,
+      "affinity": "shield",
+      "passive_id": "life_ring_bounce",
+      "passive_name": "Life-Ring Bounce",
+      "passive_desc": "Wall bumps bounce forward with no slowdown!"
+    },
+    "tug_boat": {
+      "speed": 2, "accel": 4, "handling": 3, "weight": 5,
+      "affinity": "bumper",
+      "passive_id": "tire_fender_armor",
+      "passive_name": "Tire-Fender Armor",
+      "passive_desc": "Rubber fenders block bumps & push rivals!"
+    },
+    "hovercraft": {
+      "speed": 4, "accel": 4, "handling": 3, "weight": 3,
+      "affinity": "air",
+      "passive_id": "air_cushion_drift",
+      "passive_name": "Air-Cushion Drift",
+      "passive_desc": "Zero off-road slowdown on grass & sand!"
+    },
+    "mail_ferry": {
+      "speed": 3, "accel": 4, "handling": 4, "weight": 4,
+      "affinity": "lucky",
+      "passive_id": "cargo_ramp_dump",
+      "passive_name": "Cargo Ramp Dump",
+      "passive_desc": "Item use drops 3 golden speed Stars!"
+    }
+  }
+}

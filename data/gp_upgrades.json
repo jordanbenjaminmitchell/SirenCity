@@ -1,0 +1,1149 @@
+{
+  "upgrades": [
+    {
+      "id": 1,
+      "name": "Shiny Wax Coat",
+      "family": "turbo",
+      "rarity": "common",
+      "icon": "✨",
+      "desc": "+6% base top speed!",
+      "mods": {
+        "speed_pct": 0.06
+      }
+    },
+    {
+      "id": 2,
+      "name": "Peppy Pistons",
+      "family": "turbo",
+      "rarity": "common",
+      "icon": "⚡",
+      "desc": "+12% faster acceleration!",
+      "mods": {
+        "accel_pct": 0.12
+      }
+    },
+    {
+      "id": 3,
+      "name": "Drift Sparks",
+      "family": "turbo",
+      "rarity": "common",
+      "icon": "🔥",
+      "desc": "Sharp turns charge mini speed sparks!",
+      "mods": {
+        "drift_spark": true,
+        "speed_pct": 0.03
+      }
+    },
+    {
+      "id": 4,
+      "name": "Siren Overdrive",
+      "family": "turbo",
+      "rarity": "common",
+      "icon": "🚀",
+      "desc": "Turbo boosts last +35% longer!",
+      "mods": {
+        "boost_dur_pct": 0.35
+      }
+    },
+    {
+      "id": 5,
+      "name": "Draft Master",
+      "family": "turbo",
+      "rarity": "rare",
+      "icon": "🏎",
+      "desc": "Draft behind any rival for free Turbo!",
+      "mods": {
+        "slipstream_all": true,
+        "speed_pct": 0.05
+      }
+    },
+    {
+      "id": 6,
+      "name": "Checkered Boost Pads",
+      "family": "turbo",
+      "rarity": "rare",
+      "icon": "🏁",
+      "desc": "Road boost pads give +40% longer bursts!",
+      "mods": {
+        "pad_dur_pct": 0.4
+      }
+    },
+    {
+      "id": 7,
+      "name": "Rocket Launch Start",
+      "family": "turbo",
+      "rarity": "rare",
+      "icon": "🚀",
+      "desc": "Start every race with a 3s Turbo blast!",
+      "mods": {
+        "start_boost": 3.0
+      }
+    },
+    {
+      "id": 8,
+      "name": "Double-Tap Nitro",
+      "family": "turbo",
+      "rarity": "epic",
+      "icon": "⚡",
+      "desc": "Turbo Siren fires a bonus mini-boost!",
+      "mods": {
+        "double_turbo": true,
+        "boost_dur_pct": 0.25
+      }
+    },
+    {
+      "id": 9,
+      "name": "Perpetual Drift",
+      "family": "turbo",
+      "rarity": "epic",
+      "icon": "🌈",
+      "desc": "Crisp turns grant +12% handling & speed!",
+      "mods": {
+        "handling_pct": 0.15,
+        "speed_pct": 0.08
+      }
+    },
+    {
+      "id": 10,
+      "name": "Supersonic Siren",
+      "family": "turbo",
+      "rarity": "epic",
+      "icon": "🚨",
+      "desc": "Boosting shoves nearby rivals spinning!",
+      "mods": {
+        "boost_bash": true,
+        "speed_pct": 0.07
+      }
+    },
+    {
+      "id": 11,
+      "name": "Big Bubble",
+      "family": "splash",
+      "rarity": "common",
+      "icon": "💧",
+      "desc": "Splash Bubbles are +45% bigger!",
+      "mods": {
+        "bubble_scale": 0.45
+      }
+    },
+    {
+      "id": 12,
+      "name": "Bouncy Ricochet",
+      "family": "splash",
+      "rarity": "common",
+      "icon": "🎈",
+      "desc": "Splash Bubbles travel farther & faster!",
+      "mods": {
+        "bubble_speed_pct": 0.25
+      }
+    },
+    {
+      "id": 13,
+      "name": "Speedy Ducky",
+      "family": "splash",
+      "rarity": "common",
+      "icon": "🦆",
+      "desc": "Homing Duckies zoom +30% faster!",
+      "mods": {
+        "ducky_speed_pct": 0.3
+      }
+    },
+    {
+      "id": 14,
+      "name": "Bubble Trail",
+      "family": "splash",
+      "rarity": "common",
+      "icon": "💧",
+      "desc": "Firing Splash Bubble gives a speed pop!",
+      "mods": {
+        "shot_boost": 0.7
+      }
+    },
+    {
+      "id": 15,
+      "name": "Twin Splash",
+      "family": "splash",
+      "rarity": "rare",
+      "icon": "💧",
+      "desc": "Splash Bubble fires 2 bubbles at once!",
+      "mods": {
+        "bubble_count": 1
+      }
+    },
+    {
+      "id": 16,
+      "name": "Ducky Duo",
+      "family": "splash",
+      "rarity": "rare",
+      "icon": "🦆",
+      "desc": "Homing Ducky launches 2 duckies!",
+      "mods": {
+        "ducky_count": 1
+      }
+    },
+    {
+      "id": 17,
+      "name": "Splash Puddle Boost",
+      "family": "splash",
+      "rarity": "rare",
+      "icon": "🌊",
+      "desc": "+10% top speed + faster water shots!",
+      "mods": {
+        "speed_pct": 0.07,
+        "bubble_speed_pct": 0.2
+      }
+    },
+    {
+      "id": 18,
+      "name": "Triple Bubble Fan",
+      "family": "splash",
+      "rarity": "epic",
+      "icon": "💧",
+      "desc": "Splash Bubble shoots a 3-bubble spread!",
+      "mods": {
+        "bubble_count": 2
+      }
+    },
+    {
+      "id": 19,
+      "name": "Mega Whale Bubble",
+      "family": "splash",
+      "rarity": "epic",
+      "icon": "🌊",
+      "desc": "Giant mega-bubbles (+75% size)!",
+      "mods": {
+        "bubble_scale": 0.75,
+        "shot_boost": 0.6
+      }
+    },
+    {
+      "id": 20,
+      "name": "Ducky Parade",
+      "family": "splash",
+      "rarity": "epic",
+      "icon": "🦆",
+      "desc": "Hitting rivals with shots drops 3 Stars!",
+      "mods": {
+        "hit_bonus_stars": 3
+      }
+    },
+    {
+      "id": 21,
+      "name": "Extra Cone",
+      "family": "trap",
+      "rarity": "common",
+      "icon": "🚧",
+      "desc": "Bouncy Cone drops 2 cones side-by-side!",
+      "mods": {
+        "cone_count": 1
+      }
+    },
+    {
+      "id": 22,
+      "name": "Suds Expansion",
+      "family": "trap",
+      "rarity": "common",
+      "icon": "🧼",
+      "desc": "Soap Suds Cloud is +40% wider!",
+      "mods": {
+        "suds_scale": 0.4
+      }
+    },
+    {
+      "id": 23,
+      "name": "Boingy Rubber Cones",
+      "family": "trap",
+      "rarity": "common",
+      "icon": "🚧",
+      "desc": "Cones spin rivals 40% longer!",
+      "mods": {
+        "trap_spin_pct": 0.4
+      }
+    },
+    {
+      "id": 24,
+      "name": "Sudsy Slipstream",
+      "family": "trap",
+      "rarity": "common",
+      "icon": "🧼",
+      "desc": "Suds clouds boost YOUR speed instead!",
+      "mods": {
+        "suds_speed_self": true
+      }
+    },
+    {
+      "id": 25,
+      "name": "Triple Cone Wall",
+      "family": "trap",
+      "rarity": "rare",
+      "icon": "🚧",
+      "desc": "Drops a 3-cone wall across the lane!",
+      "mods": {
+        "cone_count": 2
+      }
+    },
+    {
+      "id": 26,
+      "name": "Mystery Mega-Box",
+      "family": "trap",
+      "rarity": "rare",
+      "icon": "📦",
+      "desc": "Mail Parcel pops extra cones & 2 Stars!",
+      "mods": {
+        "parcel_stars": 2,
+        "cone_count": 1
+      }
+    },
+    {
+      "id": 27,
+      "name": "Auto-Cone Dropper",
+      "family": "trap",
+      "rarity": "rare",
+      "icon": "🚧",
+      "desc": "Auto-drops a free cone every 10s!",
+      "mods": {
+        "auto_cone_s": 10.0
+      }
+    },
+    {
+      "id": 28,
+      "name": "Bubble Wash Trap",
+      "family": "trap",
+      "rarity": "epic",
+      "icon": "🧼",
+      "desc": "Suds clouds also launch a Splash Bubble!",
+      "mods": {
+        "suds_bubble": true,
+        "suds_scale": 0.3
+      }
+    },
+    {
+      "id": 29,
+      "name": "Parcel Pinata",
+      "family": "trap",
+      "rarity": "epic",
+      "icon": "🎁",
+      "desc": "Throwing Mail Parcel triggers Turbo!",
+      "mods": {
+        "parcel_boost": 1.4,
+        "parcel_stars": 3
+      }
+    },
+    {
+      "id": 30,
+      "name": "Confetti Minefield",
+      "family": "trap",
+      "rarity": "epic",
+      "icon": "🎉",
+      "desc": "Trap hits grant you +2 bonus Stars!",
+      "mods": {
+        "trap_bonus_stars": 2,
+        "cone_count": 1
+      }
+    },
+    {
+      "id": 31,
+      "name": "Heavy Bumper",
+      "family": "bumper",
+      "rarity": "common",
+      "icon": "🚜",
+      "desc": "+25% bumper push against rivals!",
+      "mods": {
+        "bump_power": 0.25
+      }
+    },
+    {
+      "id": 32,
+      "name": "Soft Rubber Fenders",
+      "family": "bumper",
+      "rarity": "common",
+      "icon": "🛞",
+      "desc": "Half speed loss from wall bumps!",
+      "mods": {
+        "wall_guard": true
+      }
+    },
+    {
+      "id": 33,
+      "name": "Chunky Tires",
+      "family": "bumper",
+      "rarity": "common",
+      "icon": "🛞",
+      "desc": "+15% sharper handling on every turn!",
+      "mods": {
+        "handling_pct": 0.15
+      }
+    },
+    {
+      "id": 34,
+      "name": "Bumper Star Thief",
+      "family": "bumper",
+      "rarity": "common",
+      "icon": "⭐",
+      "desc": "Bumping rivals knocks 2 Stars loose!",
+      "mods": {
+        "bump_stars": 2
+      }
+    },
+    {
+      "id": 35,
+      "name": "Monster Truck Mode",
+      "family": "bumper",
+      "rarity": "rare",
+      "icon": "🦖",
+      "desc": "Grow 30% BIGGER & smash cones cleanly!",
+      "mods": {
+        "scale_mult": 0.3,
+        "cone_smash": true
+      }
+    },
+    {
+      "id": 36,
+      "name": "Pinball Bumper",
+      "family": "bumper",
+      "rarity": "rare",
+      "icon": "⚡",
+      "desc": "Bumping any rival pops a speed burst!",
+      "mods": {
+        "bump_boost": 1.0
+      }
+    },
+    {
+      "id": 37,
+      "name": "Tow Slingshot Plus",
+      "family": "bumper",
+      "rarity": "rare",
+      "icon": "🪝",
+      "desc": "Tow Hook pulls +40% farther + shield!",
+      "mods": {
+        "tow_range_pct": 0.4,
+        "tow_shield": 1.5
+      }
+    },
+    {
+      "id": 38,
+      "name": "Double Grapple",
+      "family": "bumper",
+      "rarity": "epic",
+      "icon": "🪝",
+      "desc": "Tow Hook gives double boost duration!",
+      "mods": {
+        "tow_range_pct": 0.35,
+        "boost_dur_pct": 0.3
+      }
+    },
+    {
+      "id": 39,
+      "name": "Colossus Crush",
+      "family": "bumper",
+      "rarity": "epic",
+      "icon": "🦖",
+      "desc": "Bumping rivals spins them in confetti!",
+      "mods": {
+        "bump_spin": true,
+        "scale_mult": 0.15
+      }
+    },
+    {
+      "id": 40,
+      "name": "Demolition Convoy",
+      "family": "bumper",
+      "rarity": "epic",
+      "icon": "🚓",
+      "desc": "+10% speed & heavy unstoppable weight!",
+      "mods": {
+        "speed_pct": 0.08,
+        "bump_power": 0.5,
+        "cone_smash": true
+      }
+    },
+    {
+      "id": 41,
+      "name": "Pocket Magnet",
+      "family": "magnet",
+      "rarity": "common",
+      "icon": "🧲",
+      "desc": "+4m permanent Star pickup radius!",
+      "mods": {
+        "star_magnet_r": 4.0
+      }
+    },
+    {
+      "id": 42,
+      "name": "Shiny Stars",
+      "family": "magnet",
+      "rarity": "common",
+      "icon": "⭐",
+      "desc": "Each Star gives +1% extra top speed!",
+      "mods": {
+        "star_speed_pct": 0.01
+      }
+    },
+    {
+      "id": 43,
+      "name": "Magnet Overcharge",
+      "family": "magnet",
+      "rarity": "common",
+      "icon": "🧲",
+      "desc": "Star Magnet item lasts +3s longer!",
+      "mods": {
+        "magnet_dur_bonus": 3.0
+      }
+    },
+    {
+      "id": 44,
+      "name": "Lap Bonus",
+      "family": "magnet",
+      "rarity": "common",
+      "icon": "⭐",
+      "desc": "Start Lap 2 with +4 free golden Stars!",
+      "mods": {
+        "lap_bonus_stars": 4
+      }
+    },
+    {
+      "id": 45,
+      "name": "Star-Powered Turbo",
+      "family": "magnet",
+      "rarity": "rare",
+      "icon": "🚀",
+      "desc": "Every 4 Stars collected triggers Turbo!",
+      "mods": {
+        "star_turbo_every": 4
+      }
+    },
+    {
+      "id": 46,
+      "name": "Rival Star Vacuum",
+      "family": "magnet",
+      "rarity": "rare",
+      "icon": "🧲",
+      "desc": "Star Magnet pulls Stars from 22m away!",
+      "mods": {
+        "star_magnet_r": 6.0,
+        "magnet_dur_bonus": 2.0
+      }
+    },
+    {
+      "id": 47,
+      "name": "Golden Trail",
+      "family": "magnet",
+      "rarity": "rare",
+      "icon": "✨",
+      "desc": "Gain +1 bonus Star every 6 seconds!",
+      "mods": {
+        "auto_star_s": 6.0
+      }
+    },
+    {
+      "id": 48,
+      "name": "Supernova Magnet",
+      "family": "magnet",
+      "rarity": "epic",
+      "icon": "🧲",
+      "desc": "+10m permanent Star pull + speed!",
+      "mods": {
+        "star_magnet_r": 10.0,
+        "speed_pct": 0.06
+      }
+    },
+    {
+      "id": 49,
+      "name": "Star Shield",
+      "family": "magnet",
+      "rarity": "epic",
+      "icon": "🌈",
+      "desc": "Collecting 6 Stars triggers a Rainbow Shield!",
+      "mods": {
+        "star_shield_at": 6
+      }
+    },
+    {
+      "id": 50,
+      "name": "Jackpot Lap",
+      "family": "magnet",
+      "rarity": "epic",
+      "icon": "🏆",
+      "desc": "Every Track Star counts as DOUBLE Stars!",
+      "mods": {
+        "star_double": true
+      }
+    },
+    {
+      "id": 51,
+      "name": "Fast Roulette",
+      "family": "lucky",
+      "rarity": "common",
+      "icon": "⚡",
+      "desc": "Item Cubes roll instantaneously!",
+      "mods": {
+        "fast_roulette": true
+      }
+    },
+    {
+      "id": 52,
+      "name": "Lucky Clover",
+      "family": "lucky",
+      "rarity": "common",
+      "icon": "⭐",
+      "desc": "Higher odds of rare & comeback items!",
+      "mods": {
+        "lucky_weight": 2
+      }
+    },
+    {
+      "id": 53,
+      "name": "Double Item Slot",
+      "family": "lucky",
+      "rarity": "common",
+      "icon": "🎁",
+      "desc": "+1 extra Item Slot to carry combos!",
+      "mods": {
+        "extra_slots": 1
+      }
+    },
+    {
+      "id": 54,
+      "name": "Bonus Cube",
+      "family": "lucky",
+      "rarity": "common",
+      "icon": "✨",
+      "desc": "Every Item Cube also grants +2 Stars!",
+      "mods": {
+        "cube_stars": 2
+      }
+    },
+    {
+      "id": 55,
+      "name": "Echo Item",
+      "family": "lucky",
+      "rarity": "rare",
+      "icon": "🔁",
+      "desc": "30% chance items don't get consumed!",
+      "mods": {
+        "echo_chance": 0.3
+      }
+    },
+    {
+      "id": 56,
+      "name": "Item Refill on Lap",
+      "family": "lucky",
+      "rarity": "rare",
+      "icon": "🎁",
+      "desc": "Crossing into Lap 2 refills your Item!",
+      "mods": {
+        "lap_item_refill": true
+      }
+    },
+    {
+      "id": 57,
+      "name": "Upgrade Reroll Dice",
+      "family": "lucky",
+      "rarity": "rare",
+      "icon": "✨",
+      "desc": "+2 extra Rerolls on Upgrade Drafts!",
+      "mods": {
+        "rerolls_bonus": 2
+      }
+    },
+    {
+      "id": 58,
+      "name": "Triple Slot Express",
+      "family": "lucky",
+      "rarity": "epic",
+      "icon": "📦",
+      "desc": "+2 extra Item Slots for mega combos!",
+      "mods": {
+        "extra_slots": 2
+      }
+    },
+    {
+      "id": 59,
+      "name": "Loaded Dice",
+      "family": "lucky",
+      "rarity": "epic",
+      "icon": "🚀",
+      "desc": "Only roll high-power Boosts, Shots & Shields!",
+      "mods": {
+        "no_cones": true,
+        "lucky_weight": 3
+      }
+    },
+    {
+      "id": 60,
+      "name": "Mystery Frenzy",
+      "family": "lucky",
+      "rarity": "epic",
+      "icon": "🎉",
+      "desc": "Every 3rd Item fires TWICE in confetti!",
+      "mods": {
+        "frenzy_every": 3
+      }
+    },
+    {
+      "id": 61,
+      "name": "Bouncy Suspension",
+      "family": "air",
+      "rarity": "common",
+      "icon": "🦘",
+      "desc": "Every jump grants a +1.2s speed burst!",
+      "mods": {
+        "jump_boost": 1.2
+      }
+    },
+    {
+      "id": 62,
+      "name": "Sky Springs",
+      "family": "air",
+      "rarity": "common",
+      "icon": "🦘",
+      "desc": "Mega Spring gives +5% speed & longer air!",
+      "mods": {
+        "speed_pct": 0.05,
+        "jump_boost": 0.8
+      }
+    },
+    {
+      "id": 63,
+      "name": "Stunt Confetti",
+      "family": "air",
+      "rarity": "common",
+      "icon": "🎉",
+      "desc": "Every jump grants +2 bonus Stars!",
+      "mods": {
+        "jump_stars": 2
+      }
+    },
+    {
+      "id": 64,
+      "name": "Glider Wings",
+      "family": "air",
+      "rarity": "common",
+      "icon": "✈",
+      "desc": "+8% top speed & smooth corner glide!",
+      "mods": {
+        "speed_pct": 0.08,
+        "handling_pct": 0.08
+      }
+    },
+    {
+      "id": 65,
+      "name": "Stomp Shockwave",
+      "family": "air",
+      "rarity": "rare",
+      "icon": "⚡",
+      "desc": "Jumping spins nearby rivals on takeoff!",
+      "mods": {
+        "jump_spin": true,
+        "jump_boost": 1.0
+      }
+    },
+    {
+      "id": 66,
+      "name": "Auto-Hop Hazards",
+      "family": "air",
+      "rarity": "rare",
+      "icon": "🦘",
+      "desc": "Auto-hop smoothly over rival cones!",
+      "mods": {
+        "cone_auto_hop": true
+      }
+    },
+    {
+      "id": 67,
+      "name": "Double Spring",
+      "family": "air",
+      "rarity": "rare",
+      "icon": "🦘",
+      "desc": "Mega Spring refills 50% chance for 2nd hop!",
+      "mods": {
+        "echo_chance": 0.25,
+        "jump_boost": 1.0
+      }
+    },
+    {
+      "id": 68,
+      "name": "Sky Captain",
+      "family": "air",
+      "rarity": "epic",
+      "icon": "🚁",
+      "desc": "+12% top speed & huge jump Stars!",
+      "mods": {
+        "speed_pct": 0.12,
+        "jump_stars": 3
+      }
+    },
+    {
+      "id": 69,
+      "name": "Meteor Slam",
+      "family": "air",
+      "rarity": "epic",
+      "icon": "🔥",
+      "desc": "Every jump triggers Turbo + Soap Suds!",
+      "mods": {
+        "jump_boost": 1.8,
+        "jump_suds": true
+      }
+    },
+    {
+      "id": 70,
+      "name": "Aero-Acrobat",
+      "family": "air",
+      "rarity": "epic",
+      "icon": "🌈",
+      "desc": "Every 2 jumps activates a 3s Rainbow Shield!",
+      "mods": {
+        "jump_shield_every": 2
+      }
+    },
+    {
+      "id": 71,
+      "name": "Nitro Horn",
+      "family": "horn",
+      "rarity": "common",
+      "icon": "📣",
+      "desc": "Honking gives a mini speed pop every 4s!",
+      "mods": {
+        "horn_boost": 0.9
+      }
+    },
+    {
+      "id": 72,
+      "name": "Wide Horn Wave",
+      "family": "horn",
+      "rarity": "common",
+      "icon": "🎺",
+      "desc": "Convoy Horn blast radius +45% wider!",
+      "mods": {
+        "horn_radius_pct": 0.45
+      }
+    },
+    {
+      "id": 73,
+      "name": "Siren Cheer",
+      "family": "horn",
+      "rarity": "common",
+      "icon": "🚨",
+      "desc": "Keeping Siren ON grants +7% top speed!",
+      "mods": {
+        "siren_speed_pct": 0.07
+      }
+    },
+    {
+      "id": 74,
+      "name": "Musical Note Shield",
+      "family": "horn",
+      "rarity": "common",
+      "icon": "🎵",
+      "desc": "Honking clears nearby enemy cones!",
+      "mods": {
+        "horn_clear": true
+      }
+    },
+    {
+      "id": 75,
+      "name": "Double Honk Blast",
+      "family": "horn",
+      "rarity": "rare",
+      "icon": "🎺",
+      "desc": "Convoy Horn also triggers a 1.5s Turbo!",
+      "mods": {
+        "horn_item_boost": 1.5,
+        "horn_radius_pct": 0.3
+      }
+    },
+    {
+      "id": 76,
+      "name": "Carnival Fanfare",
+      "family": "horn",
+      "rarity": "rare",
+      "icon": "🎶",
+      "desc": "Passing Checkpoint Arches triggers Turbo!",
+      "mods": {
+        "arch_boost": 1.4
+      }
+    },
+    {
+      "id": 77,
+      "name": "Siren Flash Freeze",
+      "family": "horn",
+      "rarity": "rare",
+      "icon": "🚨",
+      "desc": "Convoy Horn shrinks hit rivals too!",
+      "mods": {
+        "horn_shrink": true
+      }
+    },
+    {
+      "id": 78,
+      "name": "Crowd Wave",
+      "family": "horn",
+      "rarity": "epic",
+      "icon": "⭐",
+      "desc": "Honking showers +2 cheering Stars every 5s!",
+      "mods": {
+        "horn_stars": 2,
+        "horn_boost": 0.8
+      }
+    },
+    {
+      "id": 79,
+      "name": "Sonic Boom Horn",
+      "family": "horn",
+      "rarity": "epic",
+      "icon": "🎺",
+      "desc": "Normal horn blasts spin nearby rivals!",
+      "mods": {
+        "horn_spin": true,
+        "horn_boost": 1.0
+      }
+    },
+    {
+      "id": 80,
+      "name": "Grand Parade Fanfare",
+      "family": "horn",
+      "rarity": "epic",
+      "icon": "🏆",
+      "desc": "Arches grant Turbo + +2 Stars!",
+      "mods": {
+        "arch_boost": 1.8,
+        "arch_stars": 2
+      }
+    },
+    {
+      "id": 81,
+      "name": "Quick Shake-Off",
+      "family": "shield",
+      "rarity": "common",
+      "icon": "❤",
+      "desc": "Recover 50% faster from any spin-out!",
+      "mods": {
+        "recovery_pct": 0.5
+      }
+    },
+    {
+      "id": 82,
+      "name": "Extended Rainbow",
+      "family": "shield",
+      "rarity": "common",
+      "icon": "🌈",
+      "desc": "Rainbow Shield lasts +2.5s longer!",
+      "mods": {
+        "shield_dur_bonus": 2.5
+      }
+    },
+    {
+      "id": 83,
+      "name": "Bubble Helmet",
+      "family": "shield",
+      "rarity": "common",
+      "icon": "🛡",
+      "desc": "Start every race with 4s Rainbow Shield!",
+      "mods": {
+        "start_shield": 4.0
+      }
+    },
+    {
+      "id": 84,
+      "name": "Storm Umbrella",
+      "family": "shield",
+      "rarity": "common",
+      "icon": "🌧",
+      "desc": "+10% top speed & weather immunity!",
+      "mods": {
+        "speed_pct": 0.06,
+        "recovery_pct": 0.35
+      }
+    },
+    {
+      "id": 85,
+      "name": "Rainbow Confetti",
+      "family": "shield",
+      "rarity": "rare",
+      "icon": "🌈",
+      "desc": "Rainbow Shield gives +15% extra speed!",
+      "mods": {
+        "shield_speed_bonus": 0.15,
+        "shield_dur_bonus": 1.5
+      }
+    },
+    {
+      "id": 86,
+      "name": "Phoenix Boost",
+      "family": "shield",
+      "rarity": "rare",
+      "icon": "🔥",
+      "desc": "After any bump, gain 1.8s comeback Turbo!",
+      "mods": {
+        "comeback_boost": 1.8
+      }
+    },
+    {
+      "id": 87,
+      "name": "Shield Recharge",
+      "family": "shield",
+      "rarity": "rare",
+      "icon": "🛡",
+      "desc": "Crossing Lap 2 grants 3.5s Rainbow Shield!",
+      "mods": {
+        "lap_shield": 3.5
+      }
+    },
+    {
+      "id": 88,
+      "name": "Mirror Armor",
+      "family": "shield",
+      "rarity": "epic",
+      "icon": "🛡",
+      "desc": "Start every race shielded + bash rivals!",
+      "mods": {
+        "start_shield": 5.0,
+        "bump_spin": true
+      }
+    },
+    {
+      "id": 89,
+      "name": "Guardian Angel",
+      "family": "shield",
+      "rarity": "epic",
+      "icon": "🌈",
+      "desc": "Falling to 5th/6th triggers free Rainbow Shield!",
+      "mods": {
+        "comeback_shield": true
+      }
+    },
+    {
+      "id": 90,
+      "name": "Prismatic Star-Power",
+      "family": "shield",
+      "rarity": "epic",
+      "icon": "🌈",
+      "desc": "Rainbow Shield lasts +3s & doubles Stars!",
+      "mods": {
+        "shield_dur_bonus": 3.0,
+        "star_double": true
+      }
+    },
+    {
+      "id": 91,
+      "name": "Splash-Turbo Engine",
+      "family": "relic",
+      "rarity": "epic",
+      "icon": "💧",
+      "desc": "Every Splash/Ducky hit triggers 1.6s Turbo!",
+      "mods": {
+        "splash_to_turbo": 1.6
+      }
+    },
+    {
+      "id": 92,
+      "name": "Horn-Drop Chaos",
+      "family": "relic",
+      "rarity": "epic",
+      "icon": "📣",
+      "desc": "Honking drops a free Bouncy Cone!",
+      "mods": {
+        "horn_drop_cone": true,
+        "horn_boost": 0.7
+      }
+    },
+    {
+      "id": 93,
+      "name": "Airborne Artillery",
+      "family": "relic",
+      "rarity": "epic",
+      "icon": "🦆",
+      "desc": "Jumping launches a free Homing Ducky!",
+      "mods": {
+        "jump_ducky": true
+      }
+    },
+    {
+      "id": 94,
+      "name": "Magnetized Cones",
+      "family": "relic",
+      "rarity": "epic",
+      "icon": "🧲",
+      "desc": "Nearby enemy cones turn into golden Stars!",
+      "mods": {
+        "cone_to_star": true
+      }
+    },
+    {
+      "id": 95,
+      "name": "Blaze's Golden Nozzle",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "🔥",
+      "desc": "BOSS RELIC: +2 Bubbles & blazing Turbo shots!",
+      "mods": {
+        "bubble_count": 2,
+        "shot_boost": 1.2,
+        "speed_pct": 0.08
+      }
+    },
+    {
+      "id": 96,
+      "name": "Turbo's Twin Burners",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "🚀",
+      "desc": "BOSS RELIC: +18% top speed & +60% boost time!",
+      "mods": {
+        "speed_pct": 0.18,
+        "boost_dur_pct": 0.6
+      }
+    },
+    {
+      "id": 97,
+      "name": "Baron's Magic Mailbag",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "📦",
+      "desc": "BOSS RELIC: Free random Item every 8s + 2 slots!",
+      "mods": {
+        "auto_item_s": 8.0,
+        "extra_slots": 2
+      }
+    },
+    {
+      "id": 98,
+      "name": "Dozer's Titan Chassis",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "🦖",
+      "desc": "BOSS RELIC: 1.4x Monster Scale + Smash All!",
+      "mods": {
+        "scale_mult": 0.4,
+        "cone_smash": true,
+        "bump_spin": true
+      }
+    },
+    {
+      "id": 99,
+      "name": "Ringmaster's Star",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "🌈",
+      "desc": "BOSS RELIC: +5s Rainbow Shields + Double Stars!",
+      "mods": {
+        "shield_dur_bonus": 5.0,
+        "star_double": true,
+        "start_shield": 5.0
+      }
+    },
+    {
+      "id": 100,
+      "name": "Emperor's Crown",
+      "family": "relic",
+      "rarity": "relic",
+      "icon": "👑",
+      "desc": "BOSS RELIC: +16% ALL stats + Golden Crown aura!",
+      "mods": {
+        "all_stats_pct": 0.16,
+        "extra_slots": 1,
+        "start_boost": 2.5
+      }
+    }
+  ]
+}

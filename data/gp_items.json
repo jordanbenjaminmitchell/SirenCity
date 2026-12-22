@@ -1,0 +1,16 @@
+{
+  "items": [
+    {"id": "turbo_siren",    "name": "Turbo Siren",    "icon": "🚀", "color": "ff6b35", "kind": "boost",  "w_front": 1, "w_mid": 4, "w_back": 6},
+    {"id": "splash_bubble",  "name": "Splash Bubble",  "icon": "💧", "color": "38bdf8", "kind": "shot",   "w_front": 4, "w_mid": 5, "w_back": 2},
+    {"id": "homing_ducky",   "name": "Homing Ducky",   "icon": "🦆", "color": "ffd440", "kind": "homing", "w_front": 1, "w_mid": 5, "w_back": 4},
+    {"id": "bouncy_cone",    "name": "Bouncy Cone",    "icon": "🚧", "color": "ff832a", "kind": "trap",   "w_front": 6, "w_mid": 3, "w_back": 1},
+    {"id": "soap_suds",      "name": "Soap Suds",      "icon": "🧼", "color": "6df3c8", "kind": "zone",   "w_front": 5, "w_mid": 3, "w_back": 1},
+    {"id": "star_magnet",    "name": "Star Magnet",    "icon": "🧲", "color": "f59e0b", "kind": "buff",   "w_front": 3, "w_mid": 4, "w_back": 4},
+    {"id": "rainbow_shield", "name": "Rainbow Shield", "icon": "🌈", "color": "a855f7", "kind": "shield", "w_front": 1, "w_mid": 2, "w_back": 6},
+    {"id": "tow_hook",       "name": "Tow Hook",       "icon": "🪝", "color": "ffcf44", "kind": "grapple","w_front": 0, "w_mid": 4, "w_back": 6},
+    {"id": "mystery_parcel", "name": "Mail Parcel",    "icon": "📦", "color": "d4a373", "kind": "lob",    "w_front": 3, "w_mid": 4, "w_back": 3},
+    {"id": "storm_cloud",    "name": "Storm Cloud",    "icon": "⚡", "color": "60a5fa", "kind": "strike", "w_front": 0, "w_mid": 2, "w_back": 5},
+    {"id": "mega_spring",    "name": "Mega Spring",    "icon": "🦘", "color": "4ade80", "kind": "hop",    "w_front": 4, "w_mid": 4, "w_back": 3},
+    {"id": "convoy_horn",    "name": "Convoy Horn",    "icon": "🎺", "color": "fbbf24", "kind": "blast",  "w_front": 5, "w_mid": 4, "w_back": 2}
+  ]
+}

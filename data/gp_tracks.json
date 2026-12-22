@@ -1,0 +1,289 @@
+{
+  "forecasts": [
+    {
+      "id": "sunny_turbo",
+      "name": "Sunny Turbo",
+      "icon": "🌞",
+      "weather_idx": 0,
+      "color": "ffcf44",
+      "desc": "Boost pads last +35% longer!"
+    },
+    {
+      "id": "rainy_drift",
+      "name": "Rainy Drift",
+      "icon": "🌧",
+      "weather_idx": 1,
+      "color": "38bdf8",
+      "desc": "Snappier drift turns & faster Splash Bubbles!"
+    },
+    {
+      "id": "snowball_road",
+      "name": "Snowball Road",
+      "icon": "❄",
+      "weather_idx": 2,
+      "color": "bae6fd",
+      "desc": "Chilly slick roads & +8% top straightaway speed!"
+    },
+    {
+      "id": "starry_neon",
+      "name": "Starry Neon",
+      "icon": "🌙",
+      "weather_idx": 3,
+      "color": "a855f7",
+      "desc": "Glowing night headlights & +1 bonus Star per pickup!"
+    },
+    {
+      "id": "rainbow_shower",
+      "name": "Rainbow Shower",
+      "icon": "🌈",
+      "weather_idx": 4,
+      "color": "ff66b2",
+      "desc": "Faster Item Cube respawns & +25% boost duration!"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "downtown_loop",
+      "name": "Downtown Siren Loop",
+      "short_name": "Downtown",
+      "icon": "🚨",
+      "world": "town",
+      "laps": 2,
+      "road_half_width": 4.2,
+      "theme_col": "ffcf44",
+      "map_bg": "2f6b47",
+      "desc": "Fast classic circuit around Rescue Downtown!",
+      "cube_rows": [1, 5, 11],
+      "waypoints": [
+        [0.0, -22.0],
+        [10.0, -22.0],
+        [18.5, -22.0],
+        [22.0, -18.5],
+        [22.0, -8.0],
+        [22.0, 6.0],
+        [22.0, 18.5],
+        [18.5, 22.0],
+        [8.0, 22.0],
+        [-8.0, 22.0],
+        [-18.5, 22.0],
+        [-22.0, 18.5],
+        [-22.0, 6.0],
+        [-22.0, -8.0],
+        [-22.0, -18.5],
+        [-18.5, -22.0],
+        [-10.0, -22.0]
+      ],
+      "boost_pads": [
+        {"pos": [12.0, -22.0], "yaw": 1.5708},
+        {"pos": [22.0, 0.0],   "yaw": 0.0},
+        {"pos": [0.0, 22.0],   "yaw": -1.5708},
+        {"pos": [-22.0, 0.0],  "yaw": 3.1416}
+      ],
+      "arches": [
+        {"pos": [22.0, 10.0],  "yaw": 0.0,    "label": "EAST PARK"},
+        {"pos": [0.0, 22.0],   "yaw": 1.5708, "label": "SOUTH AVE"},
+        {"pos": [-22.0, -10.0],"yaw": 0.0,    "label": "FIRE LANE"}
+      ]
+    },
+    {
+      "id": "boardwalk_fairway",
+      "name": "Boardwalk & Ferris Fairway",
+      "short_name": "Boardwalk",
+      "icon": "🏖",
+      "world": "town",
+      "laps": 2,
+      "road_half_width": 4.4,
+      "theme_col": "ff66b2",
+      "map_bg": "2c84a3",
+      "desc": "Jump the Boardwalk ramp past the Ferris Wheel & Carousel!",
+      "cube_rows": [1, 5, 10],
+      "waypoints": [
+        [52.0, -10.0],
+        [63.0, -10.0],
+        [75.0, -10.0],
+        [86.5, -10.0],
+        [90.0, -4.0],
+        [90.0, 10.0],
+        [90.0, 26.0],
+        [86.5, 35.5],
+        [72.0, 37.0],
+        [55.0, 35.5],
+        [50.0, 27.0],
+        [50.0, 14.0],
+        [50.0, 0.0]
+      ],
+      "boost_pads": [
+        {"pos": [64.0, -10.0], "yaw": 1.5708},
+        {"pos": [90.0, 8.0],   "yaw": 0.0},
+        {"pos": [72.0, 37.0],  "yaw": -1.5708},
+        {"pos": [50.0, 14.0],  "yaw": 3.1416}
+      ],
+      "arches": [
+        {"pos": [83.0, -10.0], "yaw": 1.5708, "label": "FERRIS JUMP"},
+        {"pos": [90.0, 20.0],  "yaw": 0.0,    "label": "BAY WALK"},
+        {"pos": [50.0, 6.0],   "yaw": 0.0,    "label": "FUNFAIR GATE"}
+      ]
+    },
+    {
+      "id": "pinewood_rally",
+      "name": "Pinewood & Alpine Rally",
+      "short_name": "Pinewood",
+      "icon": "🌲",
+      "world": "town",
+      "laps": 2,
+      "road_half_width": 4.5,
+      "theme_col": "6df3c8",
+      "map_bg": "2e6b3f",
+      "desc": "Overpass, stunt ramp & rolling Meadow Farm hills!",
+      "cube_rows": [2, 6, 10],
+      "waypoints": [
+        [0.0, 58.0],
+        [0.0, 74.0],
+        [0.0, 90.0],
+        [0.0, 108.0],
+        [2.0, 125.0],
+        [18.0, 127.0],
+        [36.0, 125.0],
+        [39.0, 108.0],
+        [38.0, 90.0],
+        [36.0, 72.0],
+        [28.0, 56.0],
+        [13.0, 54.0]
+      ],
+      "boost_pads": [
+        {"pos": [0.0, 68.0],   "yaw": 0.0},
+        {"pos": [0.0, 102.0],  "yaw": 0.0},
+        {"pos": [20.0, 127.0], "yaw": 1.5708},
+        {"pos": [38.0, 88.0],  "yaw": 3.1416},
+        {"pos": [16.0, 54.5],  "yaw": -1.5708}
+      ],
+      "arches": [
+        {"pos": [0.0, 90.0],   "yaw": 0.0,    "label": "VALLEY JUMP"},
+        {"pos": [38.5, 100.0], "yaw": 0.0,    "label": "BARN BEND"},
+        {"pos": [28.0, 56.0],  "yaw": 1.5708, "label": "MEADOW HILL"}
+      ]
+    },
+    {
+      "id": "skyport_sprint",
+      "name": "Skyport Tarmac Sprint",
+      "short_name": "Skyport",
+      "icon": "✈",
+      "world": "town",
+      "laps": 2,
+      "road_half_width": 4.6,
+      "theme_col": "38bdf8",
+      "map_bg": "475569",
+      "desc": "Triple-boost jetliner runway & Sunstone Quarry bends!",
+      "cube_rows": [1, 6, 11],
+      "waypoints": [
+        [60.0, 66.0],
+        [78.0, 66.0],
+        [96.0, 66.0],
+        [114.0, 66.0],
+        [127.0, 68.0],
+        [130.0, 80.0],
+        [126.0, 90.0],
+        [108.0, 90.0],
+        [90.0, 90.0],
+        [90.0, 112.0],
+        [87.0, 127.0],
+        [68.0, 128.0],
+        [52.0, 125.0],
+        [50.0, 104.0],
+        [50.0, 86.0],
+        [52.0, 70.0]
+      ],
+      "boost_pads": [
+        {"pos": [72.0, 66.0],  "yaw": 1.5708},
+        {"pos": [92.0, 66.0],  "yaw": 1.5708},
+        {"pos": [104.0, 66.0], "yaw": 1.5708},
+        {"pos": [108.0, 90.0], "yaw": -1.5708},
+        {"pos": [50.0, 98.0],  "yaw": 3.1416}
+      ],
+      "arches": [
+        {"pos": [86.0, 66.0],  "yaw": 1.5708, "label": "JET RUNWAY"},
+        {"pos": [90.0, 104.0], "yaw": 0.0,    "label": "QUARRY AVE"},
+        {"pos": [50.0, 92.0],  "yaw": 0.0,    "label": "SUBURB LANE"}
+      ]
+    },
+    {
+      "id": "siren_bay_wave_gp",
+      "name": "Siren Bay Wave Grand Prix",
+      "short_name": "Siren Bay",
+      "icon": "🌊",
+      "world": "harbor",
+      "laps": 2,
+      "road_half_width": 6.0,
+      "theme_col": "22d3ee",
+      "map_bg": "0c6b9c",
+      "desc": "Splash past Lighthouse Rock, Dolphins & Palm Atoll!",
+      "cube_rows": [1, 4, 7],
+      "waypoints": [
+        [284.0, -8.0],
+        [284.0, -26.0],
+        [296.0, -42.0],
+        [318.0, -44.0],
+        [328.0, -28.0],
+        [334.0, -4.0],
+        [328.0, 24.0],
+        [316.0, 40.0],
+        [294.0, 40.0],
+        [284.0, 22.0]
+      ],
+      "boost_pads": [
+        {"pos": [284.0, -20.0], "yaw": 3.1416},
+        {"pos": [308.0, -43.0], "yaw": 1.5708},
+        {"pos": [334.0, -4.0],  "yaw": 0.0},
+        {"pos": [305.0, 40.0],  "yaw": -1.5708},
+        {"pos": [284.0, 14.0],  "yaw": 3.1416}
+      ],
+      "arches": [
+        {"pos": [328.0, -28.0], "yaw": 0.0,    "label": "LIGHTHOUSE"},
+        {"pos": [328.0, 24.0],  "yaw": 0.0,    "label": "PALM ATOLL"},
+        {"pos": [284.0, 18.0],  "yaw": 0.0,    "label": "MARINA PIER"}
+      ]
+    },
+    {
+      "id": "grand_super_city",
+      "name": "Grand Super-City Cup",
+      "short_name": "Super-City",
+      "icon": "🏆",
+      "world": "town",
+      "laps": 2,
+      "road_half_width": 4.6,
+      "theme_col": "ffd440",
+      "map_bg": "26547c",
+      "desc": "All 4 districts, BOTH arch overpasses & BOTH stunt ramps!",
+      "cube_rows": [2, 6, 11],
+      "waypoints": [
+        [0.0, 10.0],
+        [0.0, 34.0],
+        [0.0, 58.0],
+        [0.0, 76.0],
+        [0.0, 90.0],
+        [26.0, 90.0],
+        [52.0, 90.0],
+        [72.0, 90.0],
+        [90.0, 90.0],
+        [90.0, 62.0],
+        [90.0, 30.0],
+        [90.0, 0.0],
+        [58.0, 0.0],
+        [28.0, 0.0],
+        [0.0, 0.0]
+      ],
+      "boost_pads": [
+        {"pos": [0.0, 46.0],  "yaw": 0.0},
+        {"pos": [34.0, 90.0], "yaw": 1.5708},
+        {"pos": [64.0, 90.0], "yaw": 1.5708},
+        {"pos": [90.0, 46.0], "yaw": 3.1416},
+        {"pos": [44.0, 0.0],  "yaw": -1.5708}
+      ],
+      "arches": [
+        {"pos": [0.0, 58.0],  "yaw": 0.0,    "label": "VALLEY ARCH"},
+        {"pos": [90.0, 45.0], "yaw": 0.0,    "label": "HARBOR HWY"},
+        {"pos": [58.0, 0.0],  "yaw": 1.5708, "label": "CITY BRIDGE"}
+      ]
+    }
+  ]
+}
