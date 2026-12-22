@@ -62,6 +62,12 @@ for kid in ["Ezra", "Liam", "Captain"]:
         f"Pass the phone to {kid}!",
         f"Ahoy, {kid}! Pick a rescue boat and sail Siren Bay!",
         f"Set sail, {kid}! Touch the water to steer your boat!",
+        f"Welcome to Siren Grand Prix, {kid}! Pick your favorite racer!",
+        f"Three, two, one, GO, {kid}!",
+        f"Final lap, {kid}! Go, go, go!",
+        f"Watch out, {kid}! A Boss Car is on the track!",
+        f"Awesome race, {kid}! Pick a super upgrade for your racer!",
+        f"You won the Siren Grand Prix Cup, {kid}! What a champion!",
     ]:
         add("system", line)
     for s in scenarios:
