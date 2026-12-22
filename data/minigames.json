@@ -1,0 +1,64 @@
+{
+  "moon": {
+    "stars": {"icon": "⭐", "label": "Collect 3 Moon Cheese-Stars!", "say": "Find three shiny moon stars! Follow the arrow!"},
+    "satellite": {"icon": "🔧", "label": "Fix the Satellite Drone!", "say": "The satellite is broken! Drive over and fix it!"},
+    "mail": {"icon": "📦", "label": "Deliver Space Mail to Lunar Dome!", "say": "Space mail! Take the package to the big glass dome!"},
+    "crystals": {"icon": "💎", "label": "Bounce 3 Meteor Crystals!", "say": "Bump into three sparkly crystals!"},
+    "rocket": {"icon": "🚀", "label": "Bring 3 Fuel Cells to the Rocket!", "say": "The rocket needs fuel! Pick up the fuel and bring it to the rocket!"},
+    "aliens": {"icon": "👋", "label": "Honk Hello to 4 Aliens!", "say": "Drive up to the friendly aliens and honk to say hello!"},
+    "tow": {"icon": "🛞", "label": "Tow the Lost Rover Home!", "say": "A little rover is lost! Touch it, then lead it home!"},
+    "mice": {"icon": "🐭", "label": "Catch 5 Moon Mice!", "say": "Moon mice are popping up! Can you catch all five?"}
+  },
+  "dino": {
+    "berries": {"icon": "🍉", "label": "Feed 3 Baby Dinos!", "say": "The baby dinos are hungry! Drive to the yummy berries!"},
+    "eggs": {"icon": "🥚", "label": "Find 3 Golden Dino Eggs!", "say": "Can you find three golden dinosaur eggs?"},
+    "geyser": {"icon": "💧", "label": "Cool the Bubbling Geyser!", "say": "The geyser is too hot! Drive over and cool it down!"},
+    "jeep": {"icon": "🚙", "label": "Rescue the Mud-Stuck Jeep!", "say": "A jeep is stuck in the mud! Go help it out!"},
+    "parade": {"icon": "🦖", "label": "Lead 3 Baby Dinos to Mama!", "say": "The baby dinos want their mama! Touch them and they will follow you!"},
+    "fossil": {"icon": "🦴", "label": "Dig Up 4 Dino Bones!", "say": "Drive over the dirt piles to dig up the dinosaur bones!"},
+    "wake": {"icon": "💤", "label": "Wake Up 4 Sleepy Dinos!", "say": "Shhh, the dinos are sleeping! Drive close and honk to wake them up!"},
+    "footprints": {"icon": "👀", "label": "Follow the Footprints!", "say": "Look, dinosaur footprints! Follow them and see who is hiding!"}
+  },
+  "bay": {
+    "fire": {"icon": "🔥", "label": "Spray the Barge Fire!", "say": "Fire on the boat! Sail close and spray the water!"},
+    "ring": {"icon": "🛟", "label": "Toss Life Rings to Friends!", "say": "The ducks need life rings! Sail close and toss them one!"},
+    "tow": {"icon": "⛵", "label": "Tow the Sailboat to the Marina!", "say": "The sailboat is stuck! Hook it up and tow it home!"},
+    "mail": {"icon": "📦", "label": "Deliver the Island Mail!", "say": "Island mail! Take the package to the mailbox on the pier!"},
+    "slalom": {"icon": "🏁", "label": "Zip Through the Splash Hoops!", "say": "Sail through all the splashy hoops!"},
+    "cleanup": {"icon": "🗑", "label": "Clean Up 5 Floating Bottles!", "say": "Let's clean the water! Scoop up all the bottles!"},
+    "treasure": {"icon": "🎁", "label": "Follow the X to the Treasure!", "say": "Ahoy, treasure hunter! Follow each X to find the treasure!"},
+    "dolphins": {"icon": "🐟", "label": "Feed 4 Hungry Dolphins!", "say": "The dolphins are hungry! Sail close and press the big button to feed them!"}
+  },
+  "train": {
+    "passengers": {"icon": "👥", "label": "Pick Up the Passengers!", "say": "All aboard! Drive the train to the people who are waiting!"},
+    "cargo": {"icon": "📦", "label": "Load the Cargo!", "say": "We have boxes to deliver! Load them up, then take them to the next station!"},
+    "stars": {"icon": "⭐", "label": "Collect 5 Track Stars!", "say": "Stars on the tracks! Chug along and collect them all!"},
+    "ducks": {"icon": "🐥", "label": "Whistle for the Ducklings!", "say": "Oh no, ducklings on the track! Blow the whistle to help them hop off!"}
+  },
+  "town": {
+    "fire_truck": {"icon": "🔥", "label": "Put out the fire!", "say": "There's a fire! Drive to the arrow and spray it!"},
+    "police_car": {"icon": "⭐", "label": "Pick up a rider!", "say": "Look for somebody with a star! Drive up and pick them up!"},
+    "ambulance": {"icon": "❤", "label": "Help somebody who feels sick!", "say": "Somebody feels sick! Find the heart and help them!"},
+    "mail_truck": {"icon": "📦", "label": "Deliver the package!", "say": "You have a package! Follow the arrow and deliver it!"},
+    "tow_truck": {"icon": "🚗", "label": "Tow the car!", "say": "A car broke down! Follow the arrow and tow it!"},
+    "excavator": {"icon": "⛏", "label": "Dig the hole!", "say": "Time to dig! Follow the arrow to the digging spot!"},
+    "bulldozer": {"icon": "🪨", "label": "Push the rocks!", "say": "Rocks are in the way! Go and push them!"},
+    "dump_truck": {"icon": "🏖", "label": "Dump the sand!", "say": "You have a big load of sand! Follow the arrow and dump it out!"},
+    "crane": {"icon": "📦", "label": "Lift the boxes!", "say": "Those boxes are heavy! Follow the arrow and lift them up!"},
+    "fire_helicopter": {"icon": "🔥", "label": "Drop water on the fire!", "say": "There's a fire! Fly over it and drop the water!"},
+    "police_helicopter": {"icon": "🐶", "label": "Find the lost puppy!", "say": "A puppy is lost! Fly over and shine your light!"},
+    "medevac_helicopter": {"icon": "🩹", "label": "Fly in and help!", "say": "Somebody got a boo boo! Fly over and help them!"},
+    "sar_helicopter": {"icon": "⛵", "label": "Rescue the boat!", "say": "A little boat needs help! Fly over the water and pick it up!"},
+    "skycrane_helicopter": {"icon": "🏗", "label": "Lift the big load!", "say": "Big load coming up! Fly over and lift it!"},
+    "helicopter": {"icon": "🧸", "label": "Pick up the teddy!", "say": "A teddy bear is lost! Fly over and scoop it up!"},
+    "custom_truck": {"icon": "🔥", "label": "Put out the fire!", "say": "Super truck to the rescue! Follow the arrow!"},
+    "safari_jeep": {"icon": "🐶", "label": "Rescue the puppy!", "say": "A puppy needs a ride! Follow the arrow!"},
+    "moon_rover": {"icon": "🚀", "label": "Beam it up!", "say": "Space mission in the city! Follow the arrow!"},
+    "space_shuttle": {"icon": "🧸", "label": "Beam up the teddy!", "say": "Zoom, zoom! Fly to the arrow and beam up the teddy!"}
+  },
+  "stickers": {
+    "new": {"icon": "🌟", "label": "New sticker!", "say": "Great work! You got a new sticker!"},
+    "page": {"icon": "👑", "label": "Page complete!", "say": "Wow! You filled a whole sticker page! Amazing!"},
+    "book": {"icon": "🌟", "label": "My sticker book", "say": "Here is your sticker book! Tap a picture to play!"}
+  }
+}
