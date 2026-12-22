@@ -370,7 +370,7 @@ func go():
 	g.start_train_mode()
 	assert(g.stage == "train" and g.mode == 5 and g.town.visible, "Playable Express Train Mode failed to start")
 	g.train_blast_whistle()
-	g.train_x = float(g.TRAIN_STATIONS[g.train_station_idx]["x"])
+	g.train_x = g.train_jobs.station_x()
 	var prev_tr: int = g.train_rescues
 	g.train_pickup_station()
 	assert(g.train_rescues == prev_tr + 1, "Express Train station pickup did not award star/pickup")
@@ -455,15 +455,17 @@ func go():
 	assert(g.gp.traps.size() >= 1, "Boss Car signature hazard did not spawn on track")
 	assert(g.gm.record_boss_defeated("emperor_siren") or g.gm.get_defeated_bosses().has("emperor_siren"), "Boss defeat profile persistence failed")
 
-	# 39. Verify Siren City 4.0 Milestones 6-9: Cup Trophies, Endless Gauntlet, Trophy Room Museum, Victory Flags & Drift/Air-Trick Hooks!
-	g.gp.cup_race_num = 6
-	g.gp.cup_points = 46
+	# 39. Verify Siren City 4.0 Milestones 6-9: 8-Race World Tour Cup Trophies, Endless Gauntlet, Trophy Room Museum & Victory Flags!
+	assert(g.gp.cup_total_races == 8, "Expected 8-Race World Tour Cup, found: %d" % [g.gp.cup_total_races])
+	g.gp.cup_start_race = 1
+	g.gp.cup_race_num = 8
+	g.gp.cup_points = 58
 	g.gp.player_rank = 1
 	g.gp._finish_player_race()
-	assert(g.gp.cup_trophy_tier == "platinum", "Expected Platinum Crown Cup trophy on 56+ pts finish, got: %s" % [g.gp.cup_trophy_tier])
+	assert(g.gp.cup_trophy_tier == "platinum", "Expected Platinum Crown Cup trophy on 68+ pts finish, got: %s" % [g.gp.cup_trophy_tier])
 	assert(int(g.gm.get_gp_trophies().get("platinum", 0)) >= 1, "Platinum Cup trophy did not persist in GameManager profile")
 	g.gp.continue_endless_gauntlet()
-	assert(g.gp.endless_mode and g.gp.cup_race_num == 7 and g.gp.flag_nodes.size() == 2, "Endless Turbo Gauntlet did not advance to Race 7 with waving victory flags")
+	assert(g.gp.endless_mode and g.gp.cup_race_num == 9 and g.gp.flag_nodes.size() == 2, "Endless Turbo Gauntlet did not advance to Race 9 with waving victory flags")
 	g.open_gp_museum()
 	assert(g.stage == "gp_museum", "Grand Prix Trophy Room & Boss Museum screen failed to open")
 	g.gp.deactivate()
@@ -550,7 +552,99 @@ func go():
 	g.dino_world.deactivate()
 	assert(not g.dino_world.visible and not g.car.dino_bounds, "Dinosaur Park did not deactivate cleanly")
 
-	print("All 44 Siren City 4.0 regression checks PASSED!")
+	# 45. Verify 4.3.1 QA & UX Fixes (1-Finger 2nd-touch HUD, Twin-Stick Emulation Guard, Drivable Dino Gate, Mid-World Swap, Bay Quest Cleanup, Paint Shop 18 Trucks, Back Swipe & Keyboard Action)
+	# 45a. 1-Finger default allows 2nd-finger Siren tap while steering (coop=false, twin_stick=false)
+	g.gm.profile.coop = false
+	g.car.twin_stick = false
+	g.garage(2)
+	g.pick("fire_truck")
+	g.car.steering = true
+	var t2 := InputEventScreenTouch.new()
+	t2.index = 1
+	t2.position = Vector2(93, 620)
+	t2.pressed = true
+	g._input(t2)
+	assert(g.car.siren_active and g.car.steering, "2nd-finger Siren tap failed in default 1-Finger mode")
+	g.car.toggle_siren()
+	# 45b. Twin-Stick ignores emulated mouse from touch & sits above Siren/Horn (y=445)
+	g.car.twin_stick = true
+	g.car.reset_sticks()
+	assert(g.car.left_origin.y <= 450.0 and g.car.right_origin.y <= 450.0, "Twin-Stick origins overlap bottom Siren/Horn buttons")
+	var ts_down := InputEventScreenTouch.new()
+	ts_down.index = 0
+	ts_down.position = Vector2(180, 420)
+	ts_down.pressed = true
+	g.car._unhandled_input(ts_down)
+	var emu_mb := InputEventMouseButton.new()
+	emu_mb.button_index = MOUSE_BUTTON_LEFT
+	emu_mb.device = InputEvent.DEVICE_ID_EMULATION
+	emu_mb.position = Vector2(180, 420)
+	emu_mb.pressed = true
+	g.car._unhandled_input(emu_mb)
+	assert(g.car.left_touch_id == 0, "Emulated mouse clobbered Twin-Stick touch ID: %d" % [g.car.left_touch_id])
+	g.car.reset_sticks()
+	g.car.twin_stick = false
+	# 45c. Dino Park Arch Gate center is drivable while both pillars are solid
+	g.garage(8)
+	g.pick("safari_jeep")
+	var dq := PhysicsShapeQueryParameters3D.new()
+	var dsh := CylinderShape3D.new()
+	dsh.radius = 1.2
+	dsh.height = 1.6
+	dq.shape = dsh
+	dq.collision_mask = 1
+	dq.transform = Transform3D(Basis.IDENTITY, Vector3(-300.0, 1.0, 48.0))
+	assert(g.get_world_3d().direct_space_state.intersect_shape(dq, 1).is_empty(), "Dino Park Arch Gate center should be drivable")
+	dq.transform = Transform3D(Basis.IDENTITY, Vector3(-305.4, 1.0, 48.0))
+	assert(not g.get_world_3d().direct_space_state.intersect_shape(dq, 1).is_empty(), "Dino Park Arch Gate west pillar should be solid")
+	# 45d. Swapping vehicle in Moon/Dino preserves position & active mini-game + keyboard E works
+	g.garage(7)
+	g.pick("moon_rover")
+	g.moon_world.play_now("mice")
+	var saved_moon_pos := Vector3(12.0, 0.0, -295.0)
+	g.car.position = saved_moon_pos
+	g.open_swap()
+	g.swap_to("custom_truck")
+	assert(g.car.position.distance_to(saved_moon_pos) < 0.5 and g.moon_world.mission_type == "mice", "Mid-world swap reset Moon position or mini-game")
+	var e_act := InputEventAction.new()
+	e_act.action = "action_trigger"
+	e_act.pressed = true
+	g._unhandled_input(e_act)
+	assert(g.car.jumping > 0.5, "Keyboard action_trigger did not hop on Moon")
+	# 45e. HarborWorld activate_scenery_only clears QuestKit props cleanly
+	g.garage(4)
+	g.pick("fire_boat")
+	g.harbor_world.play_now("dolphins")
+	assert(g.harbor_world.quest.active, "Bay dolphins quest did not start")
+	g.harbor_world.activate_scenery_only()
+	assert(not g.harbor_world.quest.active, "HarborWorld.activate_scenery_only leaked active QuestKit props")
+	# 45f. Paint Shop includes safari_jeep, moon_rover, space_shuttle & paints them
+	g.paint_boats_tab = false
+	g.garage(3)
+	for nv in ["safari_jeep", "moon_rover", "space_shuttle"]:
+		assert(g.cards.has(nv), "Paint Shop missing vehicle: %s" % [nv])
+	g.pick("safari_jeep")
+	g.surprise_paint()
+	assert(g.draft.has("parts") and g.draft["parts"].size() > 0, "Safari Jeep has no paintable paint_ids")
+	# 45g. Android back swipe in GP Museum -> GP Pick, ignored in GP Draft
+	g.open_gp_museum()
+	g._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert(g.stage == "gp_pick", "Back swipe from GP Museum did not return to GP Pick")
+	g.open_gp_draft(true)
+	g._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert(g.stage == "gp_draft", "Back swipe interrupted GP Draft mid-Cup")
+	# 45h. Sticker Book Bay Slalom spawns police_boat & Paint Shop Drive! sends boats to Siren Bay
+	g.play_sticker("bay", "slalom")
+	assert(g.car.vehicle_type == "police_boat" and g.harbor_world.mission_type == "slalom", "Bay Slalom sticker did not launch Police Boat")
+	g.garage(3)
+	g.paint_boats_tab = true
+	g.garage(3)
+	g.pick("police_boat")
+	g.drive_painted()
+	assert(g.stage == "drive" and g.mode == 4 and g.harbor_world.visible, "Paint Shop Drive! on a boat did not launch Siren Bay")
+	g.paint_boats_tab = false
+
+	print("All 45 Siren City 4.3.1 regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
