@@ -78,13 +78,16 @@ jobs:
           git archive --prefix=SirenCity/ -o "$RUNNER_TEMP/Siren-City-$VERSION-Source.zip" HEAD
           sed -i 's/^package\/signed=true/package\/signed=false/' export_presets.cfg
           godot --headless --import
-          for suite in missions motion free_drive collisions; do
+          for suite in missions motion free_drive collisions regressions minigames play; do
             XDG_DATA_HOME=$(mktemp -d) timeout 90 godot --headless --script "tests/$suite.gd" 2>&1 | tee "$RUNNER_TEMP/$suite.log"
             if grep -E 'SCRIPT ERROR|Missing voice:' "$RUNNER_TEMP/$suite.log"; then exit 1; fi
           done
           grep -q 'Patrol OK' "$RUNNER_TEMP/missions.log"
           grep -q 'power passed' "$RUNNER_TEMP/free_drive.log"
           grep -q 'regression checks PASSED' "$RUNNER_TEMP/collisions.log"
+          grep -q 'regression groups PASSED' "$RUNNER_TEMP/regressions.log"
+          grep -q 'helpers PASSED' "$RUNNER_TEMP/minigames.log"
+          grep -q "play checks PASSED" "$RUNNER_TEMP/play.log"
           mv docs tests tools "$RUNNER_TEMP/"
           godot --headless --export-release Android "$RUNNER_TEMP/game.apk"
           zipalign -P 16 -f 4 "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/aligned.apk"
