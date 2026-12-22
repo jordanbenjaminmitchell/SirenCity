@@ -380,7 +380,111 @@ func go():
 	assert(g.stage == "shop" and g.selected == "police_boat" and is_instance_valid(g.shop_bay), "Boat Paint Shop drydock failed to open")
 	g.paint_boats_tab = false
 
-	print("All 33 Siren City 3.0 Grand Finale regression checks PASSED!")
+	# 34. Verify Siren City 4.0 Milestone 1: Siren Grand Prix Core Racing Engine (21 Profiles, 5 AI Rivals, Boost Pads & Assist!)
+	assert(g.gp.vehicle_profiles.size() == 21, "Expected all 21 vehicle Grand Prix profiles, found: %d" % [g.gp.vehicle_profiles.size()])
+	assert(g.gp.tracks.size() >= 1, "Expected Grand Prix tracks loaded")
+	g.open_gp_pick()
+	assert(g.stage == "gp_pick" and g.mode == 6, "Grand Prix racer picker did not open")
+	g.start_gp_race("police_car")
+	assert(g.stage == "gp_race" and g.gp.state == "countdown" and g.gp.rivals.size() == 5, "Grand Prix race failed to start with 5 AI rivals")
+	assert(g.gp.boost_pads.size() >= 4 and g.gp.track_stars.size() >= 6, "Grand Prix track props missing")
+	# Advance past 3-2-1-GO countdown into live racing!
+	for _i in 35:
+		g.gp.tick(0.1, float(_i) * 0.1)
+	assert(g.gp.state == "racing" and g.car.enabled and g.gp.podium_order.size() == 6, "Grand Prix did not transition cleanly into live racing")
+	# Verify boat can race land circuit with aqua hover-skids cleanly!
+	g.start_gp_race("police_boat")
+	assert(g.gp.skid_nodes.size() == 2 and not g.car.is_boat, "Boat did not equip land hover-skids for Downtown circuit")
+
+	# 35. Verify Siren City 4.0 Milestone 2: All 12 Mario-Kart Items, Rainbow Cubes, Mail Truck 2-Slot Passive & 3D Projectiles/Traps!
+	assert(g.gp.items_catalog.size() == 12, "Expected 12 Grand Prix items, found: %d" % [g.gp.items_catalog.size()])
+	g.start_gp_race("mail_truck")
+	assert(g.gp.max_item_slots == 2, "Mail Truck Special Delivery should grant 2 item slots")
+	assert(g.gp.item_cubes.size() >= 9, "Expected >= 9 spinning Rainbow Item Cubes on circuit")
+	for _i in 35:
+		g.gp.tick(0.1, float(_i) * 0.1)
+	assert(g.gp.state == "racing", "Mail Truck GP race did not enter racing state")
+	for it in g.gp.items_catalog:
+		var iid: String = str(it["id"])
+		g.gp.player_items.clear()
+		g.gp.give_player_item(iid)
+		var fired: String = g.gp.use_player_item()
+		assert(fired == iid, "Failed to fire GP item: %s" % [iid])
+	g.gp.tick(0.1, 4.0)
+
+	# 36. Verify Siren City 4.0 Milestone 3: All 100 Roguelite Upgrades, Modifier Compiler, Synergy Stacking & 3-Card Draft UI!
+	assert(g.gp.upg_engine.catalog.size() == 100, "Expected 100 roguelite upgrades, found: %d" % [g.gp.upg_engine.catalog.size()])
+	var draft3: Array = g.gp.open_draft()
+	assert(draft3.size() == 3, "Expected 3 upgrade draft cards, found: %d" % [draft3.size()])
+	# Stack Monster Truck (#35) + Triple Bubble Fan (#18) + Triple Slot Express (#58) + Emperor's Crown (#100) and verify live compilation!
+	var test_mods: Dictionary = g.gp.upg_engine.compile([18, 35, 58, 100], g.gp.get_profile("fire_truck"))
+	assert(int(test_mods["bubble_count"]) >= 2 and float(test_mods["scale_mult"]) >= 0.3 and int(test_mods["extra_slots"]) >= 3 and float(test_mods["all_stats_pct"]) >= 0.15, "Upgrade compiler did not stack mods cleanly")
+	g.open_gp_draft(true)
+	assert(g.stage == "gp_draft" and g.gp.draft_choices.size() == 3, "Grand Prix Upgrade Draft UI did not open")
+	g.gp.pick_upgrade(int(g.gp.draft_choices[0]["id"]))
+	assert(g.gp.picked_upgrades.size() == 1 and g.gp.cup_race_num == 2, "Picking upgrade did not advance Cup race")
+
+	# 37. Verify Siren City 4.0 Milestone 4: All 6 Race Circuits, Siren Bay Water GP Pontoons & 5 Chaos Forecast Weather Modifiers!
+	assert(g.gp.tracks.size() == 6, "Expected 6 Grand Prix tracks, found: %d" % [g.gp.tracks.size()])
+	assert(g.gp.forecasts.size() == 5, "Expected 5 Chaos Forecast weather modes, found: %d" % [g.gp.forecasts.size()])
+	for ti in 6:
+		g.start_gp_race("fire_truck", ti)
+		assert(g.gp.active_track_idx == ti and g.gp.waypoints.size() >= 10, "Track %d failed to initialize" % [ti])
+		assert(g.gp.boost_pads.size() >= 4 and g.gp.item_cubes.size() >= 9, "Track %d props missing" % [ti])
+		if ti == 4: # Siren Bay Wave Grand Prix
+			assert(g.gp.is_water_track and g.harbor_world.visible and not g.town.visible, "Track 5 Siren Bay did not switch to HarborWorld")
+			assert(g.car.is_boat and g.gp.skid_nodes.size() == 2, "Land vehicle did not equip float pontoons on Siren Bay GP")
+		else:
+			assert(not g.gp.is_water_track and g.town.visible and not g.harbor_world.visible, "Land track %d did not show Town world" % [ti])
+		g.gp.tick(0.1, 0.1)
+	g.gp.roll_forecast("starry_neon")
+	assert(str(g.gp.active_forecast["id"]) == "starry_neon", "Failed to activate Starry Neon forecast")
+
+	# 38. Verify Siren City 4.0 Milestone 5: All 10 Boss Cars, 1.45x 3D Crown Rigs, Telegraphed Hazards & Profile Defeat Tracking!
+	assert(g.gp.bosses_catalog.size() == 10, "Expected 10 Boss Cars, found: %d" % [g.gp.bosses_catalog.size()])
+	g.gp.cup_race_num = 3
+	g.gp.start_race("police_car", 2, "", "captain_blaze")
+	assert(not g.gp.active_boss.is_empty() and is_instance_valid(g.gp.boss_racer) and g.gp.boss_racer.is_boss, "Mid-Boss Captain Blaze did not spawn on Race 3")
+	assert(is_instance_valid(g.gp.boss_racer.crown_node) and is_instance_valid(g.gp.boss_racer.boss_halo), "Boss 3D Crown / Halo missing")
+	g.gp.cup_race_num = 6
+	g.gp.start_race("fire_truck", 5, "", "emperor_siren")
+	assert(str(g.gp.active_boss["id"]) == "emperor_siren" and is_instance_valid(g.gp.boss_racer), "Final Boss Emperor Siren did not spawn on Race 6")
+	for _bi in 35:
+		g.gp.tick(0.1, float(_bi) * 0.1)
+	g.gp._trigger_boss_hazard()
+	assert(g.gp.traps.size() >= 1, "Boss Car signature hazard did not spawn on track")
+	assert(g.gm.record_boss_defeated("emperor_siren") or g.gm.get_defeated_bosses().has("emperor_siren"), "Boss defeat profile persistence failed")
+
+	# 39. Verify Siren City 4.0 Milestones 6-9: Cup Trophies, Endless Gauntlet, Trophy Room Museum, Victory Flags & Drift/Air-Trick Hooks!
+	g.gp.cup_race_num = 6
+	g.gp.cup_points = 46
+	g.gp.player_rank = 1
+	g.gp._finish_player_race()
+	assert(g.gp.cup_trophy_tier == "platinum", "Expected Platinum Crown Cup trophy on 56+ pts finish, got: %s" % [g.gp.cup_trophy_tier])
+	assert(int(g.gm.get_gp_trophies().get("platinum", 0)) >= 1, "Platinum Cup trophy did not persist in GameManager profile")
+	g.gp.continue_endless_gauntlet()
+	assert(g.gp.endless_mode and g.gp.cup_race_num == 7 and g.gp.flag_nodes.size() == 2, "Endless Turbo Gauntlet did not advance to Race 7 with waving victory flags")
+	g.open_gp_museum()
+	assert(g.stage == "gp_museum", "Grand Prix Trophy Room & Boss Museum screen failed to open")
+	g.gp.deactivate()
+	assert(g.gp.state == "inactive" and g.gp.rivals.is_empty() and g.gp.projectiles.is_empty() and g.gp.traps.is_empty() and g.gp.active_boss.is_empty(), "Grand Prix did not deactivate cleanly")
+
+	# 40. Verify Siren City 4.0 Dedicated Emma Grand Prix Voice Clips & Refreshed 4.0 App Logo!
+	assert(ResourceLoader.exists("res://art/app_icon.png"), "Missing refreshed 4.0 app logo")
+	for kid_n in ["Ezra", "Liam", "Captain"]:
+		for tpl in [
+			"Welcome to Siren Grand Prix, %s! Pick your favorite racer!",
+			"Three, two, one, GO, %s!",
+			"Final lap, %s! Go, go, go!",
+			"Watch out, %s! A Boss Car is on the track!",
+			"Awesome race, %s! Pick a super upgrade for your racer!",
+			"You won the Siren Grand Prix Cup, %s! What a champion!",
+		]:
+			var line_txt: String = tpl % [kid_n]
+			var vpath: String = "res://voice/" + line_txt.md5_text() + ".mp3"
+			assert(ResourceLoader.exists(vpath), "Missing 4.0 Emma GP voice clip: %s (%s)" % [line_txt, vpath])
+
+	print("All 40 Siren City 4.0 Grand Prix regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
