@@ -99,6 +99,9 @@ var smooth_steer:Vector3=Vector3.ZERO
 var jumping=0.0
 var flight=false
 var is_boat:bool=false
+var low_gravity:bool=false
+var moon_bounds:bool=false
+var dino_bounds:bool=false
 var boat_drag:float=5.0
 var boat_bob_amp:float=0.10
 var boat_turn_speed:float=7.5
@@ -106,6 +109,16 @@ var landed=false
 var crossing_slow=false
 var anim_state:Dictionary={}
 var headlights=SpotLight3D.new()
+# Optional Twin-Stick Controls (Toddler 1-Finger Assist remains default!)
+var twin_stick:bool=false
+var left_touch_id:int=-1
+var right_touch_id:int=-1
+var left_origin:=Vector2(188.0,505.0)
+var right_origin:=Vector2(1092.0,505.0)
+var left_stick:=Vector2.ZERO
+var right_stick:=Vector2.ZERO
+var right_drift_active:bool=false
+const STICK_RADIUS:float=78.0
 func _ready():
 	safe_margin=0.04
 	wall_min_slide_angle=0.0
@@ -157,7 +170,7 @@ func configure_vehicle(v_type: String) -> void:
 	steer_wheels.clear()
 	_collect_wheel_nodes(model)
 	jumping=0
-	flight=v_type.ends_with("helicopter")
+	flight=v_type.ends_with("helicopter") or v_type=="space_shuttle"
 	is_boat=GameManager.is_boat(v_type)
 	landed=false
 	collision_layer=0 if flight else LAYER_PLAYER
@@ -289,10 +302,97 @@ func _setup_procedural_audio() -> void:
 	audio_player.volume_db=-80
 	audio_player.play()
 
+func reset_sticks()->void:
+	left_touch_id=-1
+	right_touch_id=-1
+	left_origin=Vector2(188.0,505.0)
+	right_origin=Vector2(1092.0,505.0)
+	left_stick=Vector2.ZERO
+	right_stick=Vector2.ZERO
+	right_drift_active=false
+
+func _to_hud_pos(screen_pos:Vector2)->Vector2:
+	var vp:Vector2=get_viewport().get_visible_rect().size
+	if vp.x<=1.0 or vp.y<=1.0:
+		return screen_pos
+	return Vector2(screen_pos.x*(1280.0/vp.x),screen_pos.y*(720.0/vp.y))
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
-	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+	if twin_stick:
+		if event is InputEventScreenTouch:
+			var hp:Vector2=_to_hud_pos(event.position)
+			if event.pressed:
+				if hp.x<640.0 and left_touch_id==-1:
+					left_touch_id=event.index
+					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,310.0,610.0))
+					left_stick=Vector2.ZERO
+					steering=true
+				elif hp.x>=640.0 and right_touch_id==-1:
+					right_touch_id=event.index
+					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,310.0,610.0))
+					right_stick=Vector2.ZERO
+					right_drift_active=true
+			else:
+				if event.index==left_touch_id:
+					left_touch_id=-1
+					left_stick=Vector2.ZERO
+					left_origin=Vector2(188.0,505.0)
+					steering=(right_touch_id!=-1)
+				elif event.index==right_touch_id:
+					right_touch_id=-1
+					right_stick=Vector2.ZERO
+					right_origin=Vector2(1092.0,505.0)
+					right_drift_active=false
+					steering=(left_touch_id!=-1)
+		elif event is InputEventScreenDrag:
+			var hp:Vector2=_to_hud_pos(event.position)
+			if event.index==left_touch_id:
+				var dv:Vector2=hp-left_origin
+				var mag:float=minf(dv.length(),STICK_RADIUS)
+				left_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
+			elif event.index==right_touch_id:
+				var dv:Vector2=hp-right_origin
+				var mag:float=minf(dv.length(),STICK_RADIUS)
+				right_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
+				right_drift_active=true
+		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			var hp:Vector2=_to_hud_pos(event.position)
+			if event.pressed:
+				if hp.x<640.0:
+					left_touch_id=99
+					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,310.0,610.0))
+					left_stick=Vector2.ZERO
+					steering=true
+				else:
+					right_touch_id=99
+					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,310.0,610.0))
+					right_stick=Vector2.ZERO
+					right_drift_active=true
+			else:
+				if left_touch_id==99:
+					left_touch_id=-1
+					left_stick=Vector2.ZERO
+					left_origin=Vector2(188.0,505.0)
+				if right_touch_id==99:
+					right_touch_id=-1
+					right_stick=Vector2.ZERO
+					right_origin=Vector2(1092.0,505.0)
+					right_drift_active=false
+				steering=false
+		elif event is InputEventMouseMotion and (left_touch_id==99 or right_touch_id==99):
+			var hp:Vector2=_to_hud_pos(event.position)
+			if left_touch_id==99:
+				var dv:Vector2=hp-left_origin
+				var mag:float=minf(dv.length(),STICK_RADIUS)
+				left_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
+			elif right_touch_id==99:
+				var dv:Vector2=hp-right_origin
+				var mag:float=minf(dv.length(),STICK_RADIUS)
+				right_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
+				right_drift_active=true
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		steering=event.pressed
 	if event.is_action_pressed("toggle_siren"):
 		toggle_siren()
@@ -349,16 +449,22 @@ func _physics_process(delta: float) -> void:
 	var old_speed=velocity.length()
 	var power=1.0
 	var key_input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if not twin_stick and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		steering=false
 	if not enabled:
 		velocity=Vector3.ZERO
+		reset_sticks()
 		return
 	key_input+=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	if key_input.length() > 0.1:
 		move_dir = Vector3(key_input.x, 0.0, key_input.y).normalized()
 		smooth_steer = move_dir
-	elif steering:
+	elif twin_stick and left_stick.length() > 0.12:
+		var raw_s := Vector3(left_stick.x, 0.0, left_stick.y).normalized()
+		power = clampf(left_stick.length(), 0.25, 1.0)
+		smooth_steer = raw_s if smooth_steer.length_squared() < 0.01 else smooth_steer.lerp(raw_s, 1.0 - exp(-delta * 18.0))
+		move_dir = smooth_steer.normalized()
+	elif not twin_stick and steering:
 		var target_pos := _get_mouse_ground_position()
 		var to_target := target_pos - global_position
 		to_target.y = 0.0
@@ -383,7 +489,7 @@ func _physics_process(delta: float) -> void:
 		velocity=velocity.lerp(desired,1-exp(-response*delta))
 		var target_angle=atan2(move_dir.x,move_dir.z)
 		target_steer=clampf(angle_difference(rotation.y,target_angle)*1.4,-0.44,0.44)
-		var eff_turn:float=boat_turn_speed if is_boat else turn_speed
+		var eff_turn:float=(boat_turn_speed if is_boat else turn_speed)*(1.28 if (twin_stick and right_drift_active) else 1.0)
 		var new_yaw=lerp_angle(rotation.y,target_angle,1-exp(-eff_turn*delta))
 		if flight:
 			rotation.y=new_yaw
@@ -435,7 +541,7 @@ func _physics_process(delta: float) -> void:
 			if align>0.30 and align<0.93:
 				_corner_glide_assist(move_dir,best_normal,delta)
 	velocity.y=0
-	var clamped:Vector3=position.clamp(Vector3(222.0,0,-78.0),Vector3(378.0,0,78.0)) if is_boat else position.clamp(Vector3(-42.5,0,-42.5),Vector3(132.5,0,132.5))
+	var clamped:Vector3=position.clamp(Vector3(-376.0,0,-76.0),Vector3(-224.0,0,76.0)) if dino_bounds else (position.clamp(Vector3(-76.0,0,-376.0),Vector3(76.0,0,-224.0)) if moon_bounds else (position.clamp(Vector3(222.0,0,-78.0),Vector3(378.0,0,78.0)) if is_boat else position.clamp(Vector3(-42.5,0,-42.5),Vector3(132.5,0,132.5))))
 	if clamped.x!=position.x:velocity.x=0.0
 	if clamped.z!=position.z:velocity.z=0.0
 	position=clamped
@@ -478,14 +584,16 @@ func _physics_process(delta: float) -> void:
 		model.rotation.x=pitch+cos(wave_t*2.2+position.x*0.12)*0.035
 	else:
 		var before=jumping
-		jumping=maxf(0,jumping-delta)
+		var grav_decay:float=0.42 if low_gravity else 1.0
+		jumping=maxf(0,jumping-delta*grav_decay)
 		if before>0 and jumping==0:
 			spring=-2.1
 			pulse_squash(5.2)
 		spring+=(-132*lift-11*spring)*delta
 		lift+=spring*delta
 		var idle_bob:=sin(Time.get_ticks_msec()*0.007)*0.022 if spd<0.25 else 0.0
-		model.position.y=terrain_y+12*jumping*(1-jumping)+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)+idle_bob
+		var jump_h:float=(23.0 if low_gravity else 12.0)*jumping*(1-jumping)
+		model.position.y=terrain_y+jump_h+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)+idle_bob
 		model.rotation.x=slope_pitch+pitch-sin(jumping*TAU)*.19
 	# Critically damped squash-and-stretch spring for silky toy-vehicle feel
 	squash_vel+=(-180.0*squash-19.0*squash_vel)*delta

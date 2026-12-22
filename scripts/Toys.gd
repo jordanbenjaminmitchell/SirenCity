@@ -8,6 +8,7 @@ const blue="2375ee"
 const gray="99b7cc"
 var mats={}
 var finish_mats={}
+var custom_builder=preload("res://scripts/CustomTruckBuilder.gd").new()
 static var _paint_shader:Shader
 static var _shared_box:BoxMesh
 static var _shared_sphere:SphereMesh
@@ -202,6 +203,19 @@ func is_boat_type(t:String)->bool:
 	return t in ["fire_boat","police_boat","coast_guard_boat","tug_boat","hovercraft","mail_ferry"]
 
 func truck(p,t,skin: Dictionary = {}):
+	if t == "custom_truck":
+		var rec: Dictionary = skin if skin.has("chassis") else GameManager.get_custom_truck()
+		custom_builder.build_3d(self, p, rec)
+		_apply_vehicle_shading(p, "fire_truck")
+		return
+	if t == "moon_rover" or t == "space_shuttle":
+		_build_space_vehicle(p, t, skin)
+		_apply_vehicle_shading(p, "fire_truck")
+		return
+	if t == "safari_jeep":
+		_build_safari_jeep(p, skin)
+		_apply_vehicle_shading(p, "fire_truck")
+		return
 	if is_boat_type(t):
 		_build_boat(p,t,skin)
 	else:
@@ -1087,8 +1101,116 @@ func decorate(p,t):
 	n.render_priority=5
 	p.add_child(n)
 	n.position=Vector3(0,3.18,0.5) if t.ends_with("helicopter") else (Vector3(0,3.05,-0.25) if is_boat_type(t) else (Vector3(0,3.15,0.55) if t=="mail_truck" else Vector3(0,2.84 if t!="police_car" else 2.38,0.72)))
+func _build_space_vehicle(p: Node3D, t: String, skin: Dictionary = {}) -> void:
+	var c_over: String = str(skin.get("body", skin.get("color", "")))
+	if t == "moon_rover":
+		var body_c: String = c_over if c_over != "" else "f8fafc"
+		var foil_c: String = "ffd440"
+		# Gold-foil scientific lunar chassis + pressurized bubble cab + solar wing arrays!
+		part(p, Vector3(0, 0.72, 0.0), Vector3(1.88, 0.56, 3.65), foil_c)
+		part(p, Vector3(0, 1.06, -0.35), Vector3(1.76, 0.52, 2.25), body_c)
+		part(p, Vector3(0, 1.56, 0.72), Vector3(1.52, 0.94, 1.48), "1e293b", 1)
+		part(p, Vector3(0, 1.62, 1.24), Vector3(1.36, 0.62, 0.54), "72e1ff", 1) # Panoramic space visor!
+		# Dual Blue Solar Wing Panels flanking the rover!
+		for s in [-1, 1]:
+			part(p, Vector3(s * 1.46, 1.32, -0.85), Vector3(1.12, 0.08, 1.52), "2563eb")
+			part(p, Vector3(s * 1.46, 1.37, -0.85), Vector3(1.02, 0.04, 1.42), "38bdf8")
+			var hl: MeshInstance3D = part(p, Vector3(s * 0.62, 0.86, 1.86), Vector3(0.34, 0.34, 0.14), "6df3c8", 1)
+			hl.set_meta("headlight", true)
+			hl.set_meta("hl_base", Vector3(0.34, 0.34, 0.14))
+			hl.set_meta("finish", "emissive_lamp")
+		# Rotating Lunar Satellite Radar Dish!
+		var dish := Node3D.new()
+		dish.name = "MoonDish"
+		dish.position = Vector3(0, 1.92, -0.95)
+		p.add_child(dish)
+		part(dish, Vector3(0, 0.25, 0), Vector3(0.18, 0.65, 0.18), gray, 2)
+		part(dish, Vector3(0, 0.65, 0.18), Vector3(1.15, 0.24, 1.15), "e2e8f0", 2).rotation.x = 0.65
+		var tip: MeshInstance3D = part(dish, Vector3(0, 0.82, 0.42), Vector3(0.24, 0.24, 0.24), "ff66b2", 1)
+		tip.set_meta("finish", "emissive_lamp")
+		# 6 Oversized Gold-Rimmed Lunar Mesh Wheels!
+		for az in [-1.36, 0.0, 1.36]:
+			wheel(p, 1.14, az, 0.54, foil_c, az > 0.5)
+	else: # space_shuttle
+		var hull_c: String = c_over if c_over != "" else "f8fafc"
+		# Iconic Rescue Space Shuttle Orbiter with Delta Wings, Tail Fin & Twin Plasma Thrusters!
+		part(p, Vector3(0, 0.92, 0.15), Vector3(1.68, 1.18, 3.85), hull_c, 1)
+		part(p, Vector3(0, 0.52, 0.15), Vector3(1.56, 0.34, 3.65), "1e293b") # Thermal belly tiles
+		part(p, Vector3(0, 0.88, 2.15), Vector3(1.12, 0.84, 1.25), "1e293b", 1) # Heat-shield nosecone
+		part(p, Vector3(0, 1.36, 1.12), Vector3(1.24, 0.48, 0.92), "72e1ff", 1) # Orbital flight deck windows
+		# Wide Swept Delta Wings with Red Rescue Stripes!
+		part(p, Vector3(0, 0.72, -0.55), Vector3(4.85, 0.20, 2.25), hull_c)
+		part(p, Vector3(0, 0.84, -0.75), Vector3(4.55, 0.08, 0.52), "ff424b")
+		for s in [-1, 1]:
+			part(p, Vector3(s * 2.42, 0.98, -1.15), Vector3(0.16, 0.64, 0.95), "2563eb") # Wingtip winglets
+		# Tall Vertical Rescue Tail Stabilizer
+		part(p, Vector3(0, 2.12, -1.42), Vector3(0.26, 1.85, 1.35), "ff424b")
+		part(p, Vector3(0, 2.22, -1.35), Vector3(0.30, 0.45, 0.95), "ffd440")
+		# Glowing Twin Plasma Engine Nozzles!
+		var fl_r := Node3D.new()
+		fl_r.name = "ShuttleFlames"
+		fl_r.position = Vector3(0, 0.92, -1.92)
+		p.add_child(fl_r)
+		for s in [-0.46, 0.46]:
+			part(p, Vector3(s, 0.92, -1.85), Vector3(0.58, 0.58, 0.65), "334155", 2).rotation.x = PI * 0.5
+			var pl: MeshInstance3D = part(fl_r, Vector3(s, 0.0, -0.68), Vector3(0.46, 0.46, 1.35), "38bdf8", 4)
+			pl.rotation.x = -PI * 0.5
+			pl.set_meta("finish", "emissive_lamp")
+			var cr: MeshInstance3D = part(fl_r, Vector3(s, 0.0, -0.45), Vector3(0.28, 0.28, 0.82), "ffd440", 4)
+			cr.rotation.x = -PI * 0.5
+			cr.set_meta("finish", "emissive_lamp")
+
+
+func _build_safari_jeep(p: Node3D, skin: Dictionary = {}) -> void:
+	var c_over: String = str(skin.get("body", skin.get("color", "")))
+	var body_c: String = c_over if c_over != "" else "d4a359" # Classic Khaki Safari Explorer!
+	var stripe_c: String = "22c55e"
+	# Lifted 4x4 Safari Jeep Body + Bold Green Jungle Stripes + Front Brush Guard!
+	part(p, Vector3(0, 0.78, 0.0), Vector3(1.92, 0.68, 3.72), body_c)
+	part(p, Vector3(0, 0.88, 0.0), Vector3(1.98, 0.24, 3.55), stripe_c)
+	part(p, Vector3(0, 1.18, 1.15), Vector3(1.74, 0.36, 1.35), body_c) # Hood
+	# Open-Air Roll Cage + Canvas Canopy Roof + Roof Expedition Rack!
+	part(p, Vector3(0, 1.56, 0.56), Vector3(1.58, 0.62, 0.08), glass) # Windshield
+	for s in [-0.78, 0.78]:
+		rod(p, Vector3(s, 1.12, 0.54), Vector3(s, 2.04, 0.42), 0.11, ink)
+		rod(p, Vector3(s, 1.12, -1.55), Vector3(s, 2.04, -1.55), 0.11, ink)
+		rod(p, Vector3(s, 2.04, 0.42), Vector3(s, 2.04, -1.55), 0.11, ink)
+	part(p, Vector3(0, 2.12, -0.56), Vector3(1.78, 0.18, 2.14), "fff7db") # Safari canvas top!
+	# Roof Cargo Rack + Yellow Expedition Pack + Twin Amber Spotlights!
+	part(p, Vector3(-0.32, 2.38, -0.78), Vector3(0.76, 0.38, 0.72), "ff832a")
+	part(p, Vector3(0.42, 2.34, -0.82), Vector3(0.58, 0.30, 0.62), "38bdf8")
+	for s in [-0.52, 0.52]:
+		var sl: MeshInstance3D = part(p, Vector3(s, 2.26, 0.52), Vector3(0.28, 0.24, 0.22), "ffd440", 1)
+		sl.set_meta("finish", "emissive_lamp")
+	# Heavy Front Brush Guard + Round Glowing Headlights!
+	part(p, Vector3(0, 0.68, 1.98), Vector3(1.96, 0.24, 0.24), ink)
+	for s in [-0.54, 0.54]:
+		part(p, Vector3(s, 0.92, 2.02), Vector3(0.12, 0.58, 0.12), ink)
+		var hl: MeshInstance3D = part(p, Vector3(s * 1.18, 0.96, 1.92), Vector3(0.36, 0.36, 0.14), "fff5b3", 1)
+		hl.set_meta("headlight", true)
+		hl.set_meta("hl_base", Vector3(0.36, 0.36, 0.14))
+		hl.set_meta("finish", "emissive_lamp")
+	# Spare Off-Road Tire mounted on rear tailgate!
+	var sp_t: MeshInstance3D = part(p, Vector3(0, 1.12, -1.96), Vector3(0.95, 0.34, 0.95), "222c3c", 2)
+	sp_t.rotation.x = PI * 0.5
+	sp_t.set_meta("finish", "matte_rubber")
+	var sp_r: MeshInstance3D = part(p, Vector3(0, 1.12, -2.02), Vector3(0.52, 0.36, 0.52), "ffd440", 2)
+	sp_r.rotation.x = PI * 0.5
+	# 4 Big Off-Road Knobby Tires!
+	for az in [-1.22, 1.22]:
+		wheel(p, 1.08, az, 0.58, "ffd440", az > 0.0)
+
+
 func animate(p,dt,state:Dictionary={}):
+	if p.has_node("CustomBody"):
+		custom_builder.animate_custom(p,dt,state)
 	var t_ms:float=Time.get_ticks_msec()*0.001
+	if p.has_node("MoonDish"):
+		p.get_node("MoonDish").rotation.y+=dt*2.4
+	if p.has_node("ShuttleFlames"):
+		var sf:Node3D=p.get_node("ShuttleFlames")
+		var boost_s:float=1.35+sin(t_ms*28.0)*0.25 if float(state.get("speed",0.0))>2.5 else 0.72+sin(t_ms*11.0)*0.12
+		sf.scale=Vector3(1.0,1.0,boost_s)
 	var is_landed:bool=bool(state.get("landed",false))
 	var spd:float=float(state.get("speed",0.0))
 	if p.has_node("MainRotor"):

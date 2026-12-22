@@ -75,13 +75,56 @@ const BOAT_CATALOG := {
 	},
 }
 
+const SPACE_CATALOG: Dictionary = {
+	"moon_rover": {
+		"name": "Moon Rover", "color": Color(0.96, 0.78, 0.22),
+		"siren_base": 620.0, "siren_mod": 190.0, "horn_freq": 295.0,
+		"horn_file": "19_robot_beep.wav", "tagline": "6-Wheel Low-G Lunar Buggy!"
+	},
+	"space_shuttle": {
+		"name": "Space Shuttle", "color": Color(0.95, 0.97, 1.0),
+		"siren_base": 680.0, "siren_mod": 220.0, "horn_freq": 320.0,
+		"horn_file": "18_magic_sparkle.wav", "tagline": "Orbital Rescue Thrusters!"
+	},
+}
+
+const DINO_CATALOG: Dictionary = {
+	"safari_jeep": {
+		"name": "Safari Jeep", "color": Color(0.28, 0.74, 0.36),
+		"siren_base": 540.0, "siren_mod": 180.0, "horn_freq": 210.0,
+		"horn_file": "13_dino_roar.wav", "tagline": "4x4 Prehistoric Dino Explorer!"
+	},
+}
+
+var custom_builder = preload("res://scripts/CustomTruckBuilder.gd").new()
+
 func is_boat(v_type: String) -> bool:
 	return BOAT_CATALOG.has(v_type)
+
+func is_space(v_type: String) -> bool:
+	return SPACE_CATALOG.has(v_type)
 
 func get_boat_vehicles() -> Array:
 	return ["fire_boat", "police_boat", "coast_guard_boat", "tug_boat", "hovercraft", "mail_ferry"]
 
+func get_space_vehicles() -> Array:
+	return ["moon_rover", "space_shuttle", "custom_truck"]
+
+func get_dino_vehicles() -> Array:
+	return ["safari_jeep", "custom_truck", "fire_truck", "bulldozer"]
+
 func get_vehicle_info(v_type: String) -> Dictionary:
+	if v_type == "custom_truck":
+		var rec: Dictionary = get_custom_truck()
+		return {
+			"name": str(rec.get("name", "My Super-Truck")),
+			"color": Color(str(rec.get("paint", "ff3b30"))),
+			"siren_base": 580.0, "siren_mod": 260.0, "horn_freq": 175.0,
+		}
+	if DINO_CATALOG.has(v_type):
+		return DINO_CATALOG[v_type]
+	if SPACE_CATALOG.has(v_type):
+		return SPACE_CATALOG[v_type]
 	if BOAT_CATALOG.has(v_type):
 		return BOAT_CATALOG[v_type]
 	return VEHICLE_CATALOG.get(v_type, VEHICLE_CATALOG["fire_truck"])
@@ -165,6 +208,62 @@ func read_save():
 		profile["gp_discovered_upgrades"]=[]
 	if not profile.has("gp_best_gauntlet"):
 		profile["gp_best_gauntlet"]=0
+	if not profile.has("twin_stick"):
+		profile["twin_stick"]=false
+	if not profile.has("custom_slot"):
+		profile["custom_slot"]=0
+	if not profile.has("custom_trucks") or not (profile["custom_trucks"] is Array) or (profile["custom_trucks"] as Array).size()<3:
+		profile["custom_trucks"]=[
+			custom_builder.default_recipe(0),
+			custom_builder.default_recipe(1),
+			custom_builder.default_recipe(2),
+		]
+
+func get_custom_slot()->int:
+	return clampi(int(profile.get("custom_slot",0)),0,2)
+
+func select_custom_slot(slot_i:int)->void:
+	profile["custom_slot"]=clampi(slot_i,0,2)
+	save_profile()
+
+func get_custom_truck(slot_i:int=-1)->Dictionary:
+	if not profile.has("custom_trucks") or not (profile["custom_trucks"] is Array) or (profile["custom_trucks"] as Array).size()<3:
+		profile["custom_trucks"]=[
+			custom_builder.default_recipe(0),
+			custom_builder.default_recipe(1),
+			custom_builder.default_recipe(2),
+		]
+	var idx:int=get_custom_slot() if slot_i<0 else clampi(slot_i,0,2)
+	return (profile["custom_trucks"] as Array)[idx]
+
+func set_custom_part(key:String,val:String)->void:
+	var rec:Dictionary=get_custom_truck()
+	rec[key]=val
+	save_profile()
+
+func randomize_custom_truck()->Dictionary:
+	var cat:Dictionary=custom_builder.load_catalog()
+	var rec:Dictionary=get_custom_truck()
+	for k in ["chassis","wheels","roof","bumper","tail"]:
+		var arr:Array=cat.get(k,[])
+		if not arr.is_empty():
+			rec[k]=str(arr[randi()%arr.size()]["id"])
+	var ps:Array=cat.get("paints",[])
+	if not ps.is_empty():
+		rec["paint"]=str(ps[randi()%ps.size()]["id"])
+	var acs:Array=cat.get("accents",[])
+	if not acs.is_empty():
+		rec["accent"]=str(acs[randi()%acs.size()]["id"])
+	save_profile()
+	return rec
+
+func is_twin_stick()->bool:
+	return bool(profile.get("twin_stick",false))
+
+func toggle_twin_stick()->bool:
+	profile["twin_stick"]=not bool(profile.get("twin_stick",false))
+	save_profile()
+	return bool(profile["twin_stick"])
 
 func record_boss_defeated(boss_id:String)->bool:
 	if boss_id.is_empty():return false

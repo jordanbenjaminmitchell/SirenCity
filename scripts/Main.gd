@@ -80,6 +80,10 @@ func _ready():
 	streetscape.setup(self,district,zones)
 	add_child(harbor_world)
 	harbor_world.setup(self,car)
+	add_child(moon_world)
+	moon_world.setup(self,car)
+	add_child(dino_world)
+	dino_world.setup(self,car)
 	add_child(soundscape)
 	soundscape.setup()
 	add_child(gp)
@@ -109,7 +113,7 @@ func _ready():
 	open_title()
 func collect_static(node,groups):
 	for child in node.get_children():
-		if child==car or child==beacon or child==town or child==harbor_world or child==gp or child.has_meta("glb_model"):continue
+		if child==car or child==beacon or child==town or child==harbor_world or child==moon_world or child==dino_world or child==gp or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
 			if not (child.material_override is StandardMaterial3D):continue
 			var key=child.mesh.get_class()
@@ -249,6 +253,8 @@ var stations=preload("res://scripts/Stations.gd").new()
 var zones=preload("res://scripts/WorldZones.gd").new()
 var streetscape=preload("res://scripts/Streetscape.gd").new()
 var harbor_world=preload("res://scripts/HarborWorld.gd").new()
+var moon_world=preload("res://scripts/MoonWorld.gd").new()
+var dino_world=preload("res://scripts/DinoWorld.gd").new()
 var soundscape=preload("res://scripts/Soundscape.gd").new()
 var gp=preload("res://scripts/GrandPrixMode.gd").new()
 var gp_boats_tab:bool=false
@@ -256,6 +262,8 @@ var gp_hover_v:String="fire_truck"
 var gp_item_btn:Button=null
 var gp_item_btn_key:String=""
 var paint_boats_tab:bool=false
+var builder_tab:int=0
+var builder_test_t:float=0.0
 var train_throttle:float=0.0
 var train_speed:float=0.0
 var train_station_idx:int=0
@@ -393,6 +401,7 @@ func clear():
 	toybox.clear_ephemeral()
 	car.enabled=false
 	car.steering=false
+	car.reset_sticks()
 	car.velocity=Vector3.ZERO
 	if car.siren_active:car.toggle_siren()
 	car.horn.stop()
@@ -401,6 +410,8 @@ func clear():
 	car.hide()
 	town.visible=false
 	harbor_world.deactivate()
+	moon_world.deactivate()
+	dino_world.deactivate()
 	gp.deactivate()
 	soundscape.set_silent()
 	set_weather(0)
@@ -420,10 +431,11 @@ func open_title():
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
 	btn(390,468,500,118,"⭐","PLAY SIREN CITY!",garage.bind(0),yellow)
-	btn(128,604,242,84,"🏁","Grand Prix",open_gp_pick,"ff66b2")
-	btn(388,604,242,84,"⛵","Boats",garage.bind(4),"72e1ff")
-	btn(648,604,244,84,"🚂","Drive Train",start_train_mode,"ff832a")
-	btn(910,604,242,84,"🛞","Free Drive",garage.bind(2),mint)
+	btn(48,604,224,84,"🏁","Grand Prix",open_gp_pick,"ff66b2")
+	btn(288,604,224,84,"🛠","Build Truck",open_truck_builder.bind(0),"ffd440")
+	btn(528,604,224,84,"⛵","Boats",garage.bind(4),"72e1ff")
+	btn(768,604,224,84,"🚂","Drive Train",start_train_mode,"ff832a")
+	btn(1008,604,224,84,"🛞","Free Drive",garage.bind(2),mint)
 	VoiceManager.named("Welcome, {kid}!")
 
 func open_gp_pick(speak_intro:bool=true):
@@ -438,28 +450,30 @@ func open_gp_pick(speak_intro:bool=true):
 	cam.size=22.0
 	cam.rotation_degrees.x=-40
 	btn(26,18,82,78,"🏡","",garage.bind(0))
-	var ast_lbl:String="⭐ Assist" if gp.assist_mode else "⚡ Pro Cup"
-	btn(118,18,214,78,"⭐" if gp.assist_mode else "⚡",ast_lbl,func():gp.assist_mode=not gp.assist_mode;gm.haptic(16);open_gp_pick(false),mint if gp.assist_mode else "ff832a")
+	var ast_lbl:String="⭐ Toddler Assist" if gp.assist_mode else "⚡ Pro Cup"
+	btn(118,18,224,78,"⭐" if gp.assist_mode else "⚡",ast_lbl,func():gp.assist_mode=not gp.assist_mode;gm.haptic(16);open_gp_pick(false),mint if gp.assist_mode else "ff832a")
+	var ctrl_lbl:String="🛞 Twin-Stick" if gm.is_twin_stick() else "👆 1-Finger"
+	btn(350,18,196,78,"🛞" if gm.is_twin_stick() else "👆",ctrl_lbl,func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(16);open_gp_pick(false),"72e1ff" if gm.is_twin_stick() else cream)
 	var flt_lbl:String="🚨 Trucks" if gp_boats_tab else "⛵ Boats"
-	btn(342,18,208,78,"🚨" if gp_boats_tab else "⛵",flt_lbl,func():gp_boats_tab=not gp_boats_tab;gm.haptic(16);open_gp_pick(false),"72e1ff" if not gp_boats_tab else yellow)
+	btn(554,18,166,78,"🚨" if gp_boats_tab else "⛵",flt_lbl,func():gp_boats_tab=not gp_boats_tab;gm.haptic(16);open_gp_pick(false),"72e1ff" if not gp_boats_tab else yellow)
 	var tr_icon:String="🏆"
-	var tr_lbl:String="6-Race Cup"
+	var tr_lbl:String="6-Cup"
 	if gp.selected_track_idx>=0 and gp.selected_track_idx<gp.tracks.size():
 		var trd:Dictionary=gp.tracks[gp.selected_track_idx]
 		tr_icon=str(trd.get("icon","🏁"))
 		tr_lbl=str(gp.selected_track_idx+1)+". "+str(trd.get("short_name","Track"))
-	btn(560,18,242,78,tr_icon,tr_lbl,func():
+	btn(728,18,186,78,tr_icon,tr_lbl,func():
 		gp.selected_track_idx+=1
 		if gp.selected_track_idx>=gp.tracks.size():
 			gp.selected_track_idx=-1
 		gm.haptic(16)
 		open_gp_pick(false)
 	,"ffcf44" if gp.selected_track_idx<0 else "ff9ebb")
-	var wx_lbl:String="Chaos Sky" if gp.chaos_weather_enabled else "Clear Sky"
-	btn(812,18,196,78,"🌈" if gp.chaos_weather_enabled else "🌞",wx_lbl,func():gp.chaos_weather_enabled=not gp.chaos_weather_enabled;gm.haptic(16);open_gp_pick(false),"c084fc" if gp.chaos_weather_enabled else cream)
-	btn(1018,18,132,78,"🏆","Museum",open_gp_museum,"ffd440")
-	btn(1160,18,84,78,"⚙","",settings)
-	var fleet:Array=gm.get_boat_vehicles() if gp_boats_tab else gm.VEHICLE_CATALOG.keys()
+	var wx_lbl:String="Chaos" if gp.chaos_weather_enabled else "Clear"
+	btn(922,18,136,78,"🌈" if gp.chaos_weather_enabled else "🌞",wx_lbl,func():gp.chaos_weather_enabled=not gp.chaos_weather_enabled;gm.haptic(16);open_gp_pick(false),"c084fc" if gp.chaos_weather_enabled else cream)
+	btn(1066,18,92,78,"🏆","",open_gp_museum,"ffd440")
+	btn(1166,18,80,78,"⚙","",settings)
+	var fleet:Array=gm.get_boat_vehicles() if gp_boats_tab else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys())
 	if not fleet.has(gp_hover_v):
 		gp_hover_v=str(fleet[0])
 	grid(fleet,start_gp_cup,118,452)
@@ -490,6 +504,8 @@ func start_gp_race(v_type:String,track_i:int=-1):
 	clear()
 	mode=6
 	stage="gp_race"
+	car.twin_stick=gm.is_twin_stick()
+	car.reset_sticks()
 	var ti:int=track_i if track_i>=0 else posmod(gp.cup_race_num-1,maxi(1,gp.tracks.size()))
 	gp.start_race(v_type,ti)
 	car.audio_player.volume_db=-14
@@ -506,6 +522,8 @@ func start_gp_race(v_type:String,track_i:int=-1):
 	_update_gp_item_button(true)
 	weather_button()
 	set_weather(int(gp.active_forecast.get("weather_idx",weather)))
+	if gp.is_moon_track:
+		_apply_moon_lighting()
 
 func _update_gp_item_button(force:bool=false):
 	if stage!="gp_race" or gp.state=="finished":return
@@ -655,6 +673,8 @@ func garage(m):
 	if m==2:message="Free drive! {kid}, pick any vehicle and explore the town!"
 	elif m==3:message="Choose a vehicle to paint, {kid}!"
 	elif m==4:message="Ahoy, {kid}! Pick a rescue boat and sail Siren Bay!"
+	elif m==7:message="Have fun, {kid}! Touch the grass or road to drive."
+	elif m==8:message="Have fun, {kid}! Touch the grass or road to drive."
 	else:
 		s=gm.pick_next_scenario()
 		message="Calling {kid}! "+s.dispatch_script
@@ -662,17 +682,18 @@ func garage(m):
 	btn(32,18,312,76,"👥",gm.kid,switch_kid,mint if gm.slot=="Ezra" else "85cfff")
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
-	for i in 7:
-		btn(32+156*i,111,150,80,["🚨","🚧","🛞","🎨","⛵","🚂","🏁"][i],["Rescue","Build","Free","Paint","Boats","Train","Race"][i],garage.bind(i),yellow if mode==i else cream)
+	for i in 9:
+		btn(26+122*i,111,116,80,["🚨","🚧","🛞","🎨","⛵","🚂","🏁","🚀","🦖"][i],["Rescue","Build","Free","Paint","Boats","Train","Race","Moon","Dinos"][i],garage.bind(i),yellow if mode==i else cream)
 	btn(1134,111,110,80,"🚓","",patrol,yellow)
 	if mode<2:
 		btn(22,209,105,86,"🔊","",repeat_call,mint)
 		btn(1134,209,110,86,"🎯","",open_missions,yellow)
 	elif mode==3:
-		btn(232,605,390,88,"🏆","My truck photos",open_album,mint)
+		btn(76,605,356,88,"🏆","My truck photos",open_album,mint)
+		btn(462,605,356,88,"🛠","Build Super-Truck!",open_truck_builder.bind(0),yellow)
 		var b_lbl:String="🚨 Paint Trucks (15)" if paint_boats_tab else "⛵ Paint Boats (6)"
-		btn(658,605,390,88,"⛵" if not paint_boats_tab else "🚨",b_lbl,func():paint_boats_tab=not paint_boats_tab;gm.haptic(16);garage(3),"72e1ff" if not paint_boats_tab else yellow)
-	var fleet_list:Array=gm.get_boat_vehicles() if (m==4 or (m==3 and paint_boats_tab)) else (gm.get_mode_vehicles() if m<2 else gm.VEHICLE_CATALOG.keys())
+		btn(848,605,356,88,"⛵" if not paint_boats_tab else "🚨",b_lbl,func():paint_boats_tab=not paint_boats_tab;gm.haptic(16);garage(3),"72e1ff" if not paint_boats_tab else yellow)
+	var fleet_list:Array=gm.get_dino_vehicles() if m==8 else (gm.get_space_vehicles() if m==7 else (gm.get_boat_vehicles() if (m==4 or (m==3 and paint_boats_tab)) else (gm.get_mode_vehicles() if m<2 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys() if m==2 else gm.VEHICLE_CATALOG.keys()))))
 	grid(fleet_list,pick,315 if m<2 else 212,365 if m<2 else (380 if m==3 else 464))
 func grid(fleet,callback,y,h):
 	var cols=8 if fleet.size()>14 else (7 if fleet.size()>10 else (3 if fleet.size()==6 else 5))
@@ -789,9 +810,10 @@ func settings():
 	btn(660,136,500,82,"🔊","Play welcome",func():VoiceManager.named("Welcome, {kid}!"))
 	btn(120,236,500,82,"🎵","Music: "+("ON" if MusicManager.enabled else "OFF"),func():MusicManager.toggle_music();settings(),mint if MusicManager.enabled else "ffbd9a")
 	btn(660,236,500,82,"🎶","Song: "+MusicManager.current_name(),func():MusicManager.next_track();settings(),yellow)
-	btn(120,336,320,82,"⚡","Buzz: "+("ON" if gm.profile.get("haptics",true) else "OFF"),toggle_setting.bind("haptics"),mint if gm.profile.get("haptics",true) else cream)
-	btn(480,336,320,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream)
-	btn(840,336,320,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),func():gm.toggle_turn_taking();gm.haptic(18);settings(),mint if gm.turn_taking else cream)
+	btn(120,336,244,82,"⚡","Buzz: "+("ON" if gm.profile.get("haptics",true) else "OFF"),toggle_setting.bind("haptics"),mint if gm.profile.get("haptics",true) else cream)
+	btn(378,336,244,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream)
+	btn(636,336,244,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),func():gm.toggle_turn_taking();gm.haptic(18);settings(),mint if gm.turn_taking else cream)
+	btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint)
 	btn(294,600,692,85,"⚡","Battery saver   "+("ON  •  30 fps" if gm.profile.get("eco",false) else "OFF  •  60 fps"),toggle_setting.bind("eco"),cream)
 	var b=btn(292,472,696,88,"🔓" if gm.profile.all else "🔒","Hold 3 seconds • "+("Use star unlocks" if gm.profile.all else "Unlock all"),func():pass,yellow)
 	b.button_down.connect(func():secret=true;parent_time=0)
@@ -830,7 +852,31 @@ func pick(t):
 		start_drive(t)
 		VoiceManager.named("Set sail, {kid}! Touch the water to steer your boat!")
 		return
+	if mode==7:
+		town.hide()
+		harbor_world.deactivate()
+		dino_world.deactivate()
+		car.position=moon_world.SPAWN_POS
+		car.rotation.y=PI
+		moon_world.activate(t)
+		start_drive(t)
+		_apply_moon_lighting()
+		VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+		return
+	if mode==8:
+		town.hide()
+		harbor_world.deactivate()
+		moon_world.deactivate()
+		car.position=dino_world.SPAWN_POS
+		car.rotation.y=PI
+		dino_world.activate(t)
+		start_drive(t)
+		VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+		return
 	harbor_world.deactivate()
+	moon_world.deactivate()
+	dino_world.deactivate()
+	car.terrain_provider=zones
 	town.show()
 	car.position=Vector3.ZERO
 	car.rotation.y=0
@@ -846,10 +892,20 @@ func pick(t):
 func start_drive(t):
 	clear_event()
 	wipe()
+	car.twin_stick=gm.is_twin_stick()
+	car.reset_sticks()
 	if car.siren_active:car.toggle_siren()
 	car.show()
 	car.configure_vehicle(t)
-	if mode!=4 and not car.flight:car.position=district.safe(car.position)
+	if mode==7:
+		car.low_gravity=true
+		car.moon_bounds=true
+		car.terrain_provider=moon_world
+		moon_world._attach_space_helmet()
+	elif mode==8:
+		car.dino_bounds=true
+		car.terrain_provider=dino_world
+	if mode!=4 and mode!=7 and mode!=8 and not car.flight:car.position=district.safe(car.position)
 	trail.clear()
 	car.enabled=true
 	car.steering=false
@@ -869,13 +925,14 @@ func start_drive(t):
 		pattern_button=btn(182,592,166,86,"",car.pattern_name(),cycle_siren,mint)
 	if gm.profile.get("coop",false):
 		_register_retract(btn(326,20,60,82,"🎶","",func():MusicManager.next_track();gm.haptic(15),mint),Vector2(0,-120))
-	if mode==4:
+	if mode==4 or mode==7 or mode==8:
 		action_btn_mode=""
 		_register_retract(btn(126,20,94,82,"🔁","",open_swap,yellow),Vector2(-150,-110))
 		if gm.turn_taking:
 			_register_retract(btn(910,20,122,82,"🔁",gm.next_turn_name(),open_turn_handoff.bind(true),yellow),Vector2(240,-60))
 		update_unified_action_button(true)
-		set_weather(weather)
+		if mode==7:_apply_moon_lighting()
+		else:set_weather(weather)
 	elif mode==2:
 		toybox.reset_vehicle_state()
 		hospital_time=0.0
@@ -900,6 +957,12 @@ func _on_vehicle_horn():
 	if mode==4:
 		harbor_world.on_horn_honked(car.position)
 		return
+	if mode==7:
+		moon_world.on_horn_honked(car.position)
+		return
+	if mode==8:
+		dino_world.on_horn_honked(car.position)
+		return
 	zones.on_horn_honked(car.position)
 	if mode==2:
 		toybox.on_horn_honked()
@@ -922,7 +985,27 @@ func is_job_ready()->bool:
 	return active and car.position.distance_to(target)<5.5
 
 func update_unified_action_button(force:bool=false):
-	if stage!="drive" or (mode!=2 and mode!=4):return
+	if stage!="drive" or (mode!=2 and mode!=4 and mode!=7 and mode!=8):return
+	if mode==8:
+		var dkey:String="dino:"+car.vehicle_type+":"+dino_world.mission_type
+		if not force and dkey==action_btn_mode and is_instance_valid(event_button):
+			return
+		action_btn_mode=dkey
+		if is_instance_valid(event_button):
+			event_button.hide()
+			event_button.queue_free()
+		event_button=btn(411,573,458,110,"🦖","DINO ROAR!",on_unified_action,"22c55e")
+		return
+	if mode==7:
+		var mkey:String="moon:"+car.vehicle_type+":"+moon_world.mission_type
+		if not force and mkey==action_btn_mode and is_instance_valid(event_button):
+			return
+		action_btn_mode=mkey
+		if is_instance_valid(event_button):
+			event_button.hide()
+			event_button.queue_free()
+		event_button=btn(411,573,458,110,"🚀","MOON HOP!",on_unified_action,"c084fc")
+		return
 	if mode==4:
 		var ready_b:bool=harbor_world.is_action_ready()
 		var meta:Dictionary=harbor_world.get_action_meta()
@@ -966,6 +1049,12 @@ func update_unified_action_button(force:bool=false):
 	event_button.visible=(jail_time<=0 and hospital_time<=0)
 
 func on_unified_action():
+	if mode==8:
+		dino_world.trigger_dino_action()
+		return
+	if mode==7:
+		moon_world.trigger_moon_action()
+		return
 	if mode==4:
 		harbor_world.trigger_boat_action()
 		update_unified_action_button(true)
@@ -997,10 +1086,11 @@ func open_swap():
 	stage="swap"
 	car.enabled=false
 	car.steering=false
+	car.reset_sticks()
 	car.velocity=Vector3.ZERO
 	for b in ui.get_children():b.hide()
 	swaps=[]
-	grid(gm.get_boat_vehicles() if mode==4 else gm.VEHICLE_CATALOG.keys(),swap_to,132,546)
+	grid(gm.get_dino_vehicles() if mode==8 else (gm.get_space_vehicles() if mode==7 else (gm.get_boat_vehicles() if mode==4 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys()))),swap_to,132,546)
 	swaps.append(btn(28,18,96,82,"❌","",swap_to.bind(car.vehicle_type)))
 func swap_to(t):
 	if t==car.vehicle_type:
@@ -1014,6 +1104,11 @@ func swap_to(t):
 		start_drive(t)
 		if mode==4:
 			harbor_world.activate(t)
+		elif mode==7:
+			moon_world.activate(t)
+			_apply_moon_lighting()
+		elif mode==8:
+			dino_world.activate(t)
 		car.play_horn()
 	swaps.clear()
 func _build_shop_garage_bay()->void:
@@ -1074,6 +1169,87 @@ func _build_shop_garage_bay()->void:
 			if idle_c!="":
 				ap.play(idle_c)
 			shop_crew.append({"ap":ap,"idle":idle_c,"cheer":cheer_c,"cur":idle_c})
+
+func _rebuild_builder_preview():
+	if is_instance_valid(preview):
+		preview.hide()
+		preview.queue_free()
+	preview=Node3D.new()
+	preview.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(preview)
+	preview.position=Vector3(-10.65,0.84,0)
+	preview.rotation.y=turn
+	preview.scale=Vector3.ONE*1.92
+	toys.truck(preview,"custom_truck",gm.get_custom_truck())
+	shop_bounce=1.0
+	builder_test_t=1.4
+
+func open_truck_builder(tab_i:int=-1):
+	MusicManager.set_carnival_proximity(0.0,1.0)
+	if tab_i>=0:
+		builder_tab=clampi(tab_i,0,5)
+	selected="custom_truck"
+	clear()
+	stage="builder"
+	cam.size=20
+	_build_shop_garage_bay()
+	_rebuild_builder_preview()
+	cam.position=Vector3(0,14.35,28)
+	cam.rotation_degrees.x=-22
+	# Left 3D Turntable Controls
+	btn(26,20,86,78,"🏡","",open_title)
+	btn(396,20,88,78,"🔊","",func():builder_test_t=2.4;shop_bounce=1.0;car.sound("20_trumpet_charge.wav");gm.haptic(26);toybox.spawn_confetti_3d(Vector3(-10.65,2.6,0)),yellow)
+	btn(26,486,96,68,"⬅","",func():turntable_spin=false;turn=wrapf(turn-0.65,-PI,PI);if is_instance_valid(preview):preview.rotation.y=turn)
+	btn(134,486,236,68,"✨","Surprise Me!",func():gm.randomize_custom_truck();car.sound("18_magic_sparkle.wav");gm.haptic(26);toybox.spawn_confetti_3d(Vector3(-10.65,2.6,0));open_truck_builder(builder_tab),"ff66b2")
+	btn(382,486,102,68,"➡","",func():turntable_spin=false;turn=wrapf(turn+0.65,-PI,PI);if is_instance_valid(preview):preview.rotation.y=turn)
+	btn(26,574,224,114,"🛞","Drive!",func():mode=2;town.show();start_drive("custom_truck"),mint)
+	btn(262,574,224,114,"🏁","Race GP!",func():start_gp_cup("custom_truck"),yellow)
+	# Right Mix-and-Match Panel: 3 Save Slots + 6 Category Tabs + Part Cards!
+	var cur_slot:int=gm.get_custom_slot()
+	for si in 3:
+		var srec:Dictionary=gm.get_custom_truck(si)
+		var slbl:String="#"+str(si+1)+" "+str(srec.get("name","Truck"))
+		btn(524+si*246,18,234,62,"🛠" if si==cur_slot else "⭐",slbl,func():gm.select_custom_slot(si);gm.haptic(18);car.sound("08_boing_spring.wav");open_truck_builder(builder_tab),mint if si==cur_slot else cream)
+	var cat_icons:Array=["🚒","🛞","🚀","🚧","🏁","🎨"]
+	var cat_names:Array=["Body","Wheels","Roof","Front","Tail","Paint"]
+	for ci in 6:
+		btn(524+ci*123,90,115,66,cat_icons[ci],cat_names[ci],open_truck_builder.bind(ci),yellow if ci==builder_tab else cream)
+	var cat:Dictionary=gm.custom_builder.load_catalog()
+	var rec:Dictionary=gm.get_custom_truck()
+	var cat_keys:Array=["chassis","wheels","roof","bumper","tail"]
+	if builder_tab<5:
+		var ck:String=cat_keys[builder_tab]
+		var items_arr:Array=cat.get(ck,[])
+		var active_id:String=str(rec.get(ck,""))
+		for i in items_arr.size():
+			var it:Dictionary=items_arr[i]
+			var pid:String=str(it["id"])
+			var bx:int=524+(i%3)*246
+			var by:int=172+(i/3)*180
+			var is_sel:bool=(pid==active_id)
+			btn(bx,by,234,164,str(it.get("icon","⭐")),str(it.get("name",pid)),func():
+				gm.set_custom_part(ck,pid)
+				car.sound("18_magic_sparkle.wav" if ck=="roof" else "08_boing_spring.wav")
+				gm.haptic(22)
+				toybox.spawn_confetti_3d(Vector3(-10.65,2.4,0))
+				open_truck_builder(builder_tab)
+			,mint if is_sel else ["ffe2db","d4ecff","cffae7","fff2b9","efe6ff","e0f2fe"][i%6])
+	else:
+		# Primary Paint Swatches (10) + Accent Stripe Swatches (8)!
+		var paints:Array=cat.get("paints",[])
+		var cur_p:String=str(rec.get("paint","ff3b30"))
+		for pi in paints.size():
+			var pcol:String=str(paints[pi]["id"])
+			var bx:int=524+(pi%5)*148
+			var by:int=198+(pi/5)*76
+			btn(bx,by,136,64,"⭐" if pcol==cur_p else "","",func():gm.set_custom_part("paint",pcol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),pcol)
+		var accents:Array=cat.get("accents",[])
+		var cur_a:String=str(rec.get("accent","ffd440"))
+		for ai in accents.size():
+			var acol:String=str(accents[ai]["id"])
+			var bx:int=524+(ai%4)*185
+			var by:int=384+(ai/4)*74
+			btn(bx,by,172,62,"✨" if acol==cur_a else "","",func():gm.set_custom_part("accent",acol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),acol)
 
 func shop():
 	MusicManager.set_carnival_proximity(0.0,1.0)
@@ -1662,7 +1838,7 @@ func draw_walker(a,w):
 		pic("🚨",bubble.x,bubble.y,34*reaction)
 func _physics_process(dt):
 	if stage!="drive":return
-	if mode==4:return
+	if mode==4 or mode==7 or mode==8:return
 	district.traffic_tick(dt,car)
 	if car.flight or abs(car.position.z-31)>3.65 or car.position.x<train_x-4.7 or car.position.x>train_x+16:
 		train_x-=dt*6
@@ -1690,6 +1866,18 @@ func _physics_process(dt):
 				buddy.velocity=Vector3.ZERO
 var ball_delay=0.0
 func drive_tick(dt):
+	if mode==8:
+		dino_world.tick(dt,clock)
+		soundscape.tick(dt,car.position,0,train.position,0.0)
+		toybox.tick_fx(dt)
+		update_unified_action_button()
+		return
+	if mode==7:
+		moon_world.tick(dt,clock)
+		soundscape.tick(dt,car.position,0,train.position,0.0)
+		toybox.tick_fx(dt)
+		update_unified_action_button()
+		return
 	if mode==4:
 		harbor_world.tick(dt,clock)
 		soundscape.tick(dt,car.position,4,train.position,0.0)
@@ -1812,6 +2000,84 @@ func drive_tick(dt):
 			cooldown-=dt
 			if cooldown<=0:spawn_event()
 	update_unified_action_button()
+func _apply_moon_lighting():
+	light.light_energy=0.62
+	light.light_color=Color("e2f1ff")
+	cam.environment.ambient_light_energy=0.32
+	cam.environment.ambient_light_color=Color("64748b")
+	cam.environment.background_color=Color("070c22")
+	cam.environment.fog_light_color=Color("0c1538")
+	cam.environment.fog_light_energy=0.35
+	car.headlights.visible=true
+
+func paint_dino():
+	var d_lbl:String=dino_world.mission_label if dino_world.mission_active else "Dinosaur Park Safari! Honk to Roar!"
+	box(312,18,656,68,"143623dd",22)
+	pic("🦖",352,52,44)
+	label(d_lbl,382,62,494,24,yellow)
+	pic("⭐",896,52,32)
+	label(str(dino_world.dino_rescues),914,62,48,25,mint)
+	if dino_world.mission_active:
+		var pt=cam.unproject_position(dino_world.mission_pos)
+		var d=(pt-Vector2(640,360)).normalized()
+		var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
+		if pt.distance_to(Vector2(640,360))>136:
+			for size in [44,34]:
+				var points=PackedVector2Array()
+				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
+					points.append(center+v.rotated(d.angle())*size)
+				ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+	if gm.profile.get("minimap",true):
+		var mx=1086.0+hud_retract*220.0
+		var my=114.0
+		var ms=174.0
+		if mx<1290.0:
+			box(mx-4,my-4,ms+8,ms+28,"143623ee",18)
+			ui.draw_rect(Rect2(mx,my,ms,ms),Color("2e7d32"))
+			var to_dm=func(v):return Vector2(mx+clampf((v.x+376.0)/152.0,0.06,0.94)*ms,my+clampf((v.z+76.0)/152.0,0.06,0.94)*ms)
+			for lm in dino_world.landmark_centers:
+				ui.draw_circle(to_dm.call(lm["pos"]),10.0,Color("ff832a" if str(lm["name"])=="Mt. Rumble" else "ffd440"))
+			if dino_world.mission_active:
+				ui.draw_circle(to_dm.call(dino_world.mission_pos),6.5+sin(clock*8.0)*1.6,Color(yellow))
+			ui.draw_circle(to_dm.call(car.position),6.5,Color.WHITE)
+			ui.draw_circle(to_dm.call(car.position),4.5,Color("143623"))
+			label("DINO PARK",mx,my+ms+17,ms,15,yellow)
+	_draw_twin_sticks()
+
+func paint_moon():
+	var m_lbl:String=moon_world.mission_label if moon_world.mission_active else "Siren Moon Base! Low-Gravity Fun!"
+	box(312,18,656,68,"103255dd",22)
+	pic("🚀",352,52,44)
+	label(m_lbl,382,62,494,24,yellow)
+	pic("⭐",896,52,32)
+	label(str(moon_world.moon_rescues),914,62,48,25,mint)
+	if moon_world.mission_active:
+		var pt=cam.unproject_position(moon_world.mission_pos)
+		var d=(pt-Vector2(640,360)).normalized()
+		var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
+		if pt.distance_to(Vector2(640,360))>136:
+			for size in [44,34]:
+				var points=PackedVector2Array()
+				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
+					points.append(center+v.rotated(d.angle())*size)
+				ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+	if gm.profile.get("minimap",true):
+		var mx=1086.0+hud_retract*220.0
+		var my=114.0
+		var ms=174.0
+		if mx<1290.0:
+			box(mx-4,my-4,ms+8,ms+28,"103255ee",18)
+			ui.draw_rect(Rect2(mx,my,ms,ms),Color("1e293b"))
+			var to_mm=func(v):return Vector2(mx+clampf((v.x+76.0)/152.0,0.06,0.94)*ms,my+clampf((v.z+376.0)/152.0,0.06,0.94)*ms)
+			for lm in moon_world.landmark_centers:
+				ui.draw_circle(to_mm.call(lm["pos"]),10.0,Color("c084fc"))
+			if moon_world.mission_active:
+				ui.draw_circle(to_mm.call(moon_world.mission_pos),6.5+sin(clock*8.0)*1.6,Color(yellow))
+			ui.draw_circle(to_mm.call(car.position),6.5,Color.WHITE)
+			ui.draw_circle(to_mm.call(car.position),4.5,Color("123557"))
+			label("MOON BASE",mx,my+ms+17,ms,15,yellow)
+	_draw_twin_sticks()
+
 func paint_harbor():
 	if weather in [1,2,4]:
 		if weather==4:
@@ -2501,6 +2767,12 @@ func _process(delta):
 		if gp.is_water_track:
 			harbor_world.tick_scenery(delta,clock)
 			soundscape.tick(delta,car.position,4,train.position,0.0)
+		elif gp.is_moon_track:
+			moon_world.tick_scenery(delta,clock)
+			soundscape.tick(delta,car.position,0,train.position,0.0)
+		elif gp.is_dino_track:
+			dino_world.tick_scenery(delta,clock)
+			soundscape.tick(delta,car.position,0,train.position,0.0)
 		else:
 			zones.tick(delta,clock)
 			streetscape.tick(delta,clock)
@@ -2537,8 +2809,9 @@ func _process(delta):
 		drive_tick(delta)
 		_update_hud_retract(delta)
 		if mode<2 and car.position.distance_to(target)<3.6:arrive()
-	elif stage=="shop":
+	elif stage=="shop" or stage=="builder":
 		shop_bounce=maxf(0.0,shop_bounce-delta*2.4)
+		builder_test_t=maxf(0.0,builder_test_t-delta)
 		if is_instance_valid(preview):
 			if turntable_spin and paint_drag==0:
 				turn=wrapf(turn+delta*0.35,-PI,PI)
@@ -2547,14 +2820,18 @@ func _process(delta):
 				shop_turntable.rotation.y=turn
 			var base_y:=1.6 if selected.ends_with("helicopter") else 0.84
 			preview.position.y=base_y+sin(clock*3.2)*0.06+sin(shop_bounce*PI)*0.45
-			toys.animate(preview,delta,{"idle":true,"mail":shop_bounce,"spray":shop_bounce>0.1,"speed":4.0 if shop_bounce>0.1 else 0.5})
+			var act_b:bool=(stage=="builder" and builder_test_t>0.0) or shop_bounce>0.1
+			toys.animate(preview,delta,{"idle":true,"mail":1.0 if act_b else 0.0,"spray":act_b,"siren":act_b,"speed":5.0 if act_b else 0.5})
 		for sc in shop_crew:
 			var ap:AnimationPlayer=sc["ap"]
 			if is_instance_valid(ap):
-				var want_a:String=str(sc["cheer"]) if shop_bounce>0.05 else str(sc["idle"])
+				var want_a:String=str(sc["cheer"]) if (shop_bounce>0.05 or builder_test_t>0.1) else str(sc["idle"])
 				if want_a!="" and want_a!=str(sc["cur"]):
 					ap.play(want_a,0.18)
 					sc["cur"]=want_a
+		if stage=="builder":
+			toybox.tick_fx(delta)
+			ui.queue_redraw()
 	elif stage=="action":
 		action_time+=delta
 		wave_green=fmod(action_time,2.6)<1.95
@@ -2606,6 +2883,26 @@ func panel():
 	box(0,0,1280,720,"103255",0)
 	ui.draw_circle(Vector2(1230,710),470,Color("164367"))
 	ui.draw_circle(Vector2(52,0),340,Color("134067"))
+func _draw_twin_sticks():
+	if not is_instance_valid(car) or not car.twin_stick or not car.enabled:
+		return
+	# Left Thumb Steering Joystick Ring + Live Puck
+	var lo:Vector2=car.left_origin
+	ui.draw_circle(lo,76.0,Color("10325588"))
+	ui.draw_arc(lo,76.0,0,TAU,40,Color("6df3c8cc"),5.0,true)
+	var lp:Vector2=lo+car.left_stick*56.0
+	ui.draw_circle(lp,30.0,Color("6df3c8ee" if car.left_touch_id!=-1 else "72e1ffbb"))
+	ui.draw_circle(lp,16.0,Color(ink))
+	label("STEER",lo.x-54,lo.y+96,108,16,cream)
+	# Right Thumb Aim / Drift Stick Ring + Live Puck
+	var ro:Vector2=car.right_origin
+	ui.draw_circle(ro,76.0,Color("10325588"))
+	ui.draw_arc(ro,76.0,0,TAU,40,Color("ffcf44cc" if not car.right_drift_active else "ff66b2ee"),5.0,true)
+	var rp_k:Vector2=ro+car.right_stick*56.0
+	ui.draw_circle(rp_k,30.0,Color("ff66b2ee" if car.right_drift_active else "ffcf44bb"))
+	ui.draw_circle(rp_k,16.0,Color(ink))
+	label("AIM / DRIFT",ro.x-68,ro.y+96,136,16,yellow)
+
 func paint_gp():
 	# Milestone 9: Radial Anime Boost Speed-Lines when Turbo or Rainbow Shield is active!
 	if gp.state=="racing" and (gp.player_boost_t>0.0 or gp.player_shield_t>0.0):
@@ -2691,6 +2988,7 @@ func paint_gp():
 			box(874,584,110,94,"123557dd",22)
 			pic(str(nxt_i["icon"]),929,622,48)
 			label("NEXT",874,670,110,16,yellow)
+		_draw_twin_sticks()
 	# Top-Right Dynamic Grand Prix Circuit Minimap (Auto-fits all 6 Tracks + Siren Bay Islands!)
 	if gm.profile.get("minimap",true) and not gp.waypoints.is_empty():
 		var mx:float=1086.0+hud_retract*220.0
@@ -2708,6 +3006,12 @@ func paint_gp():
 					var ip_m:Vector2=to_gm.call(isl["pos"])
 					ui.draw_circle(ip_m,11.0,Color("f4d58d"))
 					ui.draw_circle(ip_m,7.5,Color("58c964"))
+			elif gp.is_moon_track:
+				for lm in moon_world.landmark_centers:
+					ui.draw_circle(to_gm.call(lm["pos"]),9.5,Color("c084fc"))
+			elif gp.is_dino_track:
+				for lm in dino_world.landmark_centers:
+					ui.draw_circle(to_gm.call(lm["pos"]),9.5,Color("ff832a" if str(lm["name"])=="Mt. Rumble" else "ffd440"))
 			var n_w:int=gp.waypoints.size()
 			for i in n_w:
 				ui.draw_line(to_gm.call(gp.waypoints[i]),to_gm.call(gp.waypoints[(i+1)%n_w]),Color("e2e8f0"),6.0,true)
@@ -2900,6 +3204,26 @@ func paint():
 	elif stage=="swap":
 		box(0,0,1280,720,"103255ed",0)
 		label("Switch vehicles",0,76,1280,43)
+	elif stage=="builder":
+		box(505,0,775,720,ink,0)
+		box(122,20,264,78,"123557ee",20)
+		var crec:Dictionary=gm.get_custom_truck()
+		label(str(crec.get("name","My Super-Truck")),122,68,264,24,yellow)
+		if builder_tab==5:
+			label("BODY PAINT COLOR",524,188,730,20,yellow)
+			label("ACCENT STRIPE COLOR",524,374,730,20,mint)
+		# Bottom Live Grand Prix Stat Bars & Roof Gadget Passive!
+		var cprof:Dictionary=gm.custom_builder.compute_gp_profile(crec)
+		box(524,548,730,148,"123557ee",22)
+		label("★ "+str(cprof.get("passive_name",""))+"  —  "+str(cprof.get("passive_desc","")),540,582,698,19,mint)
+		var s_keys:Array=[["SPEED","speed","ffcf44"],["ACCEL","accel","6df3c8"],["HANDLING","handling","72e1ff"],["WEIGHT","weight","ff832a"]]
+		for si in s_keys.size():
+			var sk:Array=s_keys[si]
+			var sx:float=544.0+float(si)*176.0
+			var sv:int=int(cprof.get(sk[1],3))
+			label(str(sk[0]),sx,616,156,17,cream)
+			for bi in 5:
+				box(sx+float(bi)*29.0,632,23,46,str(sk[2]) if bi<sv else "274c73",6)
 	elif stage=="shop":
 		box(505,0,775,720,ink,0)
 		box(135,20,248,84,ink)
@@ -2920,6 +3244,12 @@ func paint():
 		pill_col.a=lerpf(1.0,0.58,hud_retract)
 		pill_style.bg_color=pill_col
 		ui.draw_style_box(pill_style,Rect2(388,24,504,76))
+		if mode==8:
+			paint_dino()
+			return
+		if mode==7:
+			paint_moon()
+			return
 		if mode==4:
 			paint_harbor()
 			return
@@ -2943,6 +3273,7 @@ func paint():
 			pic(zones.banner_icon,464,by+32,42)
 			label(zones.banner_text,492,by+42,350,25,ink)
 		if car.siren_active:ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
+		_draw_twin_sticks()
 		if mode==2 and not active:return
 		var pt=cam.unproject_position(target)
 		var aim=pt

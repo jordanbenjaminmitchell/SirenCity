@@ -34,6 +34,8 @@ var active_track_idx: int = 0
 var active_track: Dictionary = {}
 var active_forecast: Dictionary = {}
 var is_water_track: bool = false
+var is_moon_track: bool = false
+var is_dino_track: bool = false
 var waypoints: Array = [] # Array[Vector3]
 var track_bounds_min := Vector2(-32.0, -32.0)
 var track_bounds_max := Vector2(32.0, 32.0)
@@ -224,6 +226,8 @@ func get_item_info(item_id: String) -> Dictionary:
 
 
 func get_profile(v_type: String) -> Dictionary:
+	if v_type == "custom_truck":
+		return GameManager.custom_builder.compute_gp_profile(GameManager.get_custom_truck())
 	return vehicle_profiles.get(v_type, {
 		"speed": 3, "accel": 3, "handling": 3, "weight": 3,
 		"affinity": "turbo", "passive_id": "none",
@@ -266,6 +270,13 @@ func deactivate() -> void:
 	if is_instance_valid(car):
 		car.max_speed = _saved_max_speed
 		car.turn_speed = _saved_turn_speed
+		car.low_gravity = false
+		car.moon_bounds = false
+		car.dino_bounds = false
+	if game and game.moon_world:
+		game.moon_world.deactivate()
+	if game and game.dino_world:
+		game.dino_world.deactivate()
 
 
 func _remove_boat_skids() -> void:
@@ -277,6 +288,14 @@ func _remove_boat_skids() -> void:
 
 func _ground_y(x: float, z: float) -> float:
 	if is_water_track:
+		return 0.0
+	if is_moon_track:
+		if game and game.moon_world and game.moon_world.has_method("get_ground_height"):
+			return float(game.moon_world.get_ground_height(x, z))
+		return 0.0
+	if is_dino_track:
+		if game and game.dino_world and game.dino_world.has_method("get_ground_height"):
+			return float(game.dino_world.get_ground_height(x, z))
 		return 0.0
 	if game and game.zones and game.zones.has_method("get_ground_height"):
 		return float(game.zones.get_ground_height(x, z))
@@ -332,6 +351,8 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	active_track_idx = posmod(track_idx, maxi(1, tracks.size()))
 	active_track = tracks[active_track_idx]
 	is_water_track = (str(active_track.get("world", "town")) == "harbor")
+	is_moon_track = (str(active_track.get("world", "town")) == "moon")
+	is_dino_track = (str(active_track.get("world", "town")) == "dino")
 	total_laps = int(active_track.get("laps", 2))
 	road_half_width = float(active_track.get("road_half_width", 4.2))
 	player_vehicle = v_type
@@ -357,13 +378,27 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	track_bounds_min = Vector2(cx_m - span, cz_m - span)
 	track_bounds_max = Vector2(cx_m + span, cz_m + span)
 
-	# Switch between 2x2 Super-City (town) and Siren Bay Archipelago (harbor)!
+	# Switch between 2x2 Super-City (town), Siren Bay (harbor), Siren Moon Base (moon) & Dinosaur Park (dino)!
 	if game:
 		if is_water_track:
 			game.town.visible = false
+			game.moon_world.deactivate()
+			game.dino_world.deactivate()
 			game.harbor_world.activate_scenery_only()
+		elif is_moon_track:
+			game.town.visible = false
+			game.harbor_world.deactivate()
+			game.dino_world.deactivate()
+			game.moon_world.activate_scenery_only()
+		elif is_dino_track:
+			game.town.visible = false
+			game.harbor_world.deactivate()
+			game.moon_world.deactivate()
+			game.dino_world.activate_scenery_only()
 		else:
 			game.harbor_world.deactivate()
+			game.moon_world.deactivate()
+			game.dino_world.deactivate()
 			game.town.visible = true
 
 	track_root = Node3D.new()
@@ -381,7 +416,17 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	_saved_max_speed = car.max_speed
 	_saved_turn_speed = car.turn_speed
 	car.configure_vehicle(v_type)
-	# Boats race on land with glowing aqua hover-skids; land trucks race Siren Bay on cyan inflatable pontoons!
+	car.low_gravity = is_moon_track
+	car.moon_bounds = is_moon_track
+	car.dino_bounds = is_dino_track
+	if is_moon_track and game and game.moon_world:
+		car.terrain_provider = game.moon_world
+		game.moon_world._attach_space_helmet()
+	elif is_dino_track and game and game.dino_world:
+		car.terrain_provider = game.dino_world
+	elif game and game.zones:
+		car.terrain_provider = game.zones
+	# Boats race on land/moon with glowing aqua hover-skids; land trucks race Siren Bay on cyan inflatable pontoons!
 	if is_water_track:
 		if not car.is_boat:
 			if not car.flight:
@@ -422,7 +467,7 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	boss_defeated_this_race = false
 	boss_new_unlock = false
 	boss_hazard_cd = float(active_boss.get("hazard_cd", 4.5)) if not active_boss.is_empty() else 999.0
-	var rival_pool: Array = ["police_boat", "fire_boat", "coast_guard_boat", "tug_boat", "hovercraft", "mail_ferry", "police_car", "fire_truck"] if is_water_track else ["police_car", "mail_truck", "ambulance", "fire_truck", "tow_truck", "bulldozer", "dump_truck", "police_boat", "hovercraft"]
+	var rival_pool: Array = ["safari_jeep", "fire_truck", "bulldozer", "police_car", "mail_truck", "dump_truck"] if is_dino_track else (["moon_rover", "space_shuttle", "police_car", "fire_truck", "mail_truck", "hovercraft"] if is_moon_track else (["police_boat", "fire_boat", "coast_guard_boat", "tug_boat", "hovercraft", "mail_ferry", "police_car", "fire_truck"] if is_water_track else ["police_car", "mail_truck", "ambulance", "fire_truck", "tow_truck", "bulldozer", "dump_truck", "police_boat", "hovercraft", "moon_rover", "safari_jeep"]))
 	rival_pool.erase(v_type)
 	rival_pool.shuffle()
 	var grid_slots: Array = [
@@ -457,6 +502,14 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	player_spin_t = 0.0
 	player_items.clear()
 	mods = upg_engine.compile(picked_upgrades, player_profile)
+	if v_type == "custom_truck":
+		var crec: Dictionary = GameManager.get_custom_truck()
+		if str(crec.get("wheels", "")) in ["tank_treads", "monster_tires"] or str(crec.get("bumper", "")) == "dozer_blade":
+			mods["cone_smash"] = true
+		if str(crec.get("wheels", "")) == "spring_wheels":
+			mods["jump_boost"] = float(mods.get("jump_boost", 0.0)) + 0.55
+		if str(crec.get("roof", "")) == "jet_booster":
+			mods["pad_dur_pct"] = float(mods.get("pad_dur_pct", 0.0)) + 0.25
 	max_item_slots = clampi(1 + int(mods.get("extra_slots", 0)), 1, 3)
 	items_used_count = 0
 	jumps_count = 0
@@ -934,6 +987,8 @@ func use_player_item() -> String:
 		_grant_stars(2)
 
 	var fwd: Vector3 = car.transform.basis.z
+	if car.twin_stick and car.right_stick.length() > 0.35:
+		fwd = Vector3(car.right_stick.x, 0.0, car.right_stick.y)
 	fwd.y = 0.0
 	if fwd.length_squared() < 0.01:
 		fwd = Vector3.FORWARD
@@ -1195,8 +1250,9 @@ func tick(dt: float, clock: float) -> void:
 		last_car_yaw = car.rotation.y
 		var spd_now: float = car.velocity.length()
 		drift_spark_cd = maxf(0.0, drift_spark_cd - dt)
-		if yaw_rate > 1.35 and spd_now > 6.0 and not car.flight and car.jumping <= 0.0:
-			drift_charge = minf(2.4, drift_charge + dt)
+		var twin_drift: bool = car.twin_stick and car.right_drift_active and spd_now > 5.0
+		if (yaw_rate > 1.35 or twin_drift) and spd_now > 5.5 and not car.flight and car.jumping <= 0.0:
+			drift_charge = minf(2.4, drift_charge + dt * (1.35 if twin_drift else 1.0))
 			if drift_charge >= 0.55 and drift_spark_cd <= 0.0:
 				drift_spark_cd = 0.14
 				var sp_col: String = "ff66b2" if drift_charge >= 2.0 else ("ffcf44" if drift_charge >= 1.25 else "38bdf8")
@@ -1494,8 +1550,9 @@ func tick(dt: float, clock: float) -> void:
 	# Tick All 5 AI Rivals + Bumper & Slipstream Passives!
 	var p_score: float = get_player_progress_score()
 	var drafting: bool = false
+	var tp_ai = (game.dino_world if is_dino_track else (game.moon_world if is_moon_track else game.zones)) if game else null
 	for ai in rivals:
-		ai.tick(dt, clock, race_time, p_score, assist_mode, game.zones if game else null)
+		ai.tick(dt, clock, race_time, p_score, assist_mode, tp_ai)
 		# AI hits Boost Pads too!
 		for bp in boost_pads:
 			if Vector2(ai.position.x - bp["pos"].x, ai.position.z - bp["pos"].z).length() < 2.8:
