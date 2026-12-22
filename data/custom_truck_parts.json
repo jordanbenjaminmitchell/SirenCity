@@ -1,0 +1,62 @@
+{
+  "chassis": [
+    {"id": "fire_rig",      "name": "Fire Hero",    "icon": "🚒", "spd": 0, "acc": 0, "hnd": 0, "wgt": 1, "desc": "Classic rescue cab + long gear deck"},
+    {"id": "monster_cab",   "name": "Monster Rig",  "icon": "🛞", "spd": 0, "acc": 1, "hnd": 0, "wgt": 1, "desc": "Lifted off-road pickup + roll bar"},
+    {"id": "mail_van",      "name": "Express Van",  "icon": "📦", "spd": 0, "acc": 1, "hnd": 1, "wgt": 0, "desc": "Tall retro delivery van body"},
+    {"id": "dozer_armored", "name": "Heavy Titan",  "icon": "🚜", "spd": -1,"acc": 0, "hnd": 0, "wgt": 2, "desc": "Armored industrial frame"},
+    {"id": "race_wedge",    "name": "Turbo Wedge",  "icon": "🏎", "spd": 2, "acc": 1, "hnd": 1, "wgt": -1,"desc": "Low-slung Grand Prix aero nose"},
+    {"id": "boat_hull",     "name": "Hydro Hull",   "icon": "⛵", "spd": 1, "acc": 0, "hnd": 1, "wgt": 0, "desc": "Sleek V-bow rescue deck"}
+  ],
+  "wheels": [
+    {"id": "monster_tires", "name": "Monster Tires","icon": "🛞", "spd": 0, "acc": 0, "hnd": 0, "wgt": 2, "desc": "Giant knobby tires! Heavy basher"},
+    {"id": "sport_slicks",  "name": "Turbo Slicks", "icon": "⚡", "spd": 2, "acc": 1, "hnd": 1, "wgt": 0, "desc": "Gold racing rims for max speed!"},
+    {"id": "tank_treads",   "name": "Tank Treads",  "icon": "🚧", "spd": -1,"acc": 1, "hnd": 0, "wgt": 2, "desc": "Caterpillar tracks smash right through!"},
+    {"id": "hover_skids",   "name": "Hover Skids",  "icon": "✨", "spd": 1, "acc": 1, "hnd": 2, "wgt": -1,"desc": "Glowing cyan anti-grav glides"},
+    {"id": "spring_wheels", "name": "Mega Springs", "icon": "🦘", "spd": 0, "acc": 2, "hnd": 1, "wgt": 0, "desc": "Bouncy red coil shocks!"},
+    {"id": "boat_pontoons", "name": "Aqua Pontoons","icon": "💧", "spd": 1, "acc": 0, "hnd": 1, "wgt": 1, "desc": "Twin hydro-floats for land & sea"}
+  ],
+  "roof": [
+    {"id": "fire_ladder",   "name": "Fire Ladder",  "icon": "🚒", "passive_id": "hose_boost",       "passive_name": "Super Water Cannon", "passive_desc": "Splash Bubbles fly super fast!", "affinity": "splash", "desc": "Extendable ladder & brass nozzle"},
+    {"id": "mega_crane",    "name": "Mega Crane",   "icon": "🏗", "passive_id": "winch_slingshot",  "passive_name": "Crane Grapple",      "passive_desc": "Tow Hook grabs rivals from way farther!", "affinity": "bumper", "desc": "Swiveling yellow boom + red hook"},
+    {"id": "jet_booster",   "name": "Jet Boosters", "icon": "🚀", "passive_id": "pursuit_slipstream","passive_name": "Rocket Slipstream", "passive_desc": "Drafting & Turbo pads surge faster!", "affinity": "turbo",  "desc": "Twin chrome rocket turbines!"},
+    {"id": "disco_bar",     "name": "Disco Party",  "icon": "🌈", "passive_id": "basket_sweep",     "passive_name": "Party Star Magnet",  "passive_desc": "Auto-pulls nearby Track Stars!", "affinity": "magnet", "desc": "Spinning rainbow lightbar & orbs!"},
+    {"id": "rotor_blades",  "name": "Chopper Rotor","icon": "🚁", "passive_id": "tailwind_glide",   "passive_name": "Chopper Tailwind",   "passive_desc": "Checkpoint arches give turbo bursts!", "affinity": "air",    "desc": "Spinning top helicopter blades!"},
+    {"id": "royal_crown",   "name": "Royal Crown",  "icon": "👑", "passive_id": "guardian_aura",    "passive_name": "Royal Shield Aura",  "passive_desc": "Starts every race with a Rainbow Shield!", "affinity": "shield", "desc": "Giant jeweled gold crown + beacons"}
+  ],
+  "bumper": [
+    {"id": "dozer_blade",   "name": "Dozer Plow",   "icon": "🚧", "spd": 0, "acc": 0, "hnd": 0, "wgt": 1, "desc": "Curved yellow plow clears cones"},
+    {"id": "chrome_grille", "name": "Hero Ram-Bar", "icon": "🚨", "spd": 0, "acc": 1, "hnd": 0, "wgt": 0, "desc": "Police push-bar + bright fog lamps"},
+    {"id": "tow_winch",     "name": "Tow Winch",    "icon": "🪝", "spd": 0, "acc": 0, "hnd": 1, "wgt": 0, "desc": "Front rescue drum & brass hook"},
+    {"id": "dino_chomp",    "name": "Dino Chomp",   "icon": "🦖", "spd": 1, "acc": 0, "hnd": 0, "wgt": 0, "desc": "Goofy smiling green dino teeth!"},
+    {"id": "rainbow_horns", "name": "Star Horns",   "icon": "⭐", "spd": 0, "acc": 1, "hnd": 1, "wgt": 0, "desc": "Golden parade star & twin horns"}
+  ],
+  "tail": [
+    {"id": "twin_turbos",   "name": "Chrome Stacks","icon": "🔥", "spd": 1, "acc": 0, "hnd": 0, "wgt": 0, "desc": "Tall vertical chrome rig pipes"},
+    {"id": "spoiler_wing",  "name": "Turbo Wing",   "icon": "🏁", "spd": 1, "acc": 0, "hnd": 1, "wgt": 0, "desc": "Wide Grand Prix aero spoiler"},
+    {"id": "cargo_parcels", "name": "Gift Rack",    "icon": "📦", "spd": 0, "acc": 1, "hnd": 0, "wgt": 0, "desc": "Colorful strapped gift parcels"},
+    {"id": "bubble_cannon", "name": "Bubble Tank",  "icon": "🧼", "spd": 0, "acc": 0, "hnd": 1, "wgt": 0, "desc": "Glowing cyan soap bubble tank"},
+    {"id": "flag_poles",    "name": "Race Flags",   "icon": "🎉", "spd": 0, "acc": 1, "hnd": 0, "wgt": 0, "desc": "Twin waving checkered flags!"}
+  ],
+  "paints": [
+    {"id": "ff3b30", "name": "Fire Red"},
+    {"id": "2563eb", "name": "Hero Blue"},
+    {"id": "ffd440", "name": "Sunny Gold"},
+    {"id": "22c55e", "name": "Dino Green"},
+    {"id": "a855f7", "name": "Royal Purple"},
+    {"id": "ff66b2", "name": "Bubble Pink"},
+    {"id": "ff832a", "name": "Turbo Orange"},
+    {"id": "06b6d4", "name": "Aqua Splash"},
+    {"id": "f8fafc", "name": "Pearl White"},
+    {"id": "1e293b", "name": "Stealth Navy"}
+  ],
+  "accents": [
+    {"id": "ffd440", "name": "Gold Trim"},
+    {"id": "6df3c8", "name": "Mint Glow"},
+    {"id": "ff66b2", "name": "Neon Pink"},
+    {"id": "72e1ff", "name": "Sky Cyan"},
+    {"id": "ffffff", "name": "Pure White"},
+    {"id": "ff424b", "name": "Siren Red"},
+    {"id": "a855f7", "name": "Laser Violet"},
+    {"id": "ff832a", "name": "Flame Orange"}
+  ]
+}

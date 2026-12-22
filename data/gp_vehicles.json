@@ -146,6 +146,27 @@
       "passive_id": "cargo_ramp_dump",
       "passive_name": "Cargo Ramp Dump",
       "passive_desc": "Item use drops 3 golden speed Stars!"
+    },
+    "moon_rover": {
+      "speed": 4, "accel": 4, "handling": 5, "weight": 3,
+      "affinity": "air",
+      "passive_id": "low_g_bounce",
+      "passive_name": "Low-G Moon Bounce",
+      "passive_desc": "Jumps & ramps launch extra-high turbos!"
+    },
+    "space_shuttle": {
+      "speed": 5, "accel": 4, "handling": 4, "weight": 3,
+      "affinity": "turbo",
+      "passive_id": "tailwind_glide",
+      "passive_name": "Orbital Surge",
+      "passive_desc": "Checkpoint arches ignite plasma boosts!"
+    },
+    "safari_jeep": {
+      "speed": 4, "accel": 4, "handling": 5, "weight": 3,
+      "affinity": "air",
+      "passive_id": "jungle_hop",
+      "passive_name": "Jungle Hop",
+      "passive_desc": "Off-road trails & ramps trigger bouncy boosts!"
     }
   }
 }
