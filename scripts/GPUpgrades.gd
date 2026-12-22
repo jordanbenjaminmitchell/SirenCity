@@ -179,6 +179,10 @@ func compile(picked_ids: Array, vehicle_profile: Dictionary) -> Dictionary:
 		m["start_shield"] = maxf(float(m["start_shield"]), 3.5)
 	elif pid == "basket_sweep":
 		m["star_magnet_r"] = float(m["star_magnet_r"]) + 2.0
+	elif pid == "low_g_bounce":
+		m["jump_boost"] = float(m["jump_boost"]) + 1.0
+	elif pid == "jungle_hop":
+		m["jump_boost"] = float(m["jump_boost"]) + 0.7
 
 	# Stack all collected Roguelite Upgrades!
 	for uid_v in picked_ids:

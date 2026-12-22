@@ -55,6 +55,7 @@ var water_spray_particles: CPUParticles3D = null
 var confetti_particles: CPUParticles3D = null
 var dust_t: float = 0.0
 var prev_jumping: float = 0.0
+var fx_root: Node3D = null           # Outside the town, so effects still show in Siren Bay, Moon & Dino worlds
 
 # --- Silly Getaway Car (Police Chase Toy) ---
 var getaway_node: Node3D = null
@@ -65,6 +66,9 @@ var getaway_active: bool = false
 func setup(g, vehicle) -> void:
 	game = g
 	car = vehicle
+	fx_root = Node3D.new()
+	fx_root.name = "WorldFX"
+	game.add_child(fx_root)
 	_build_toy_world()
 
 
@@ -171,7 +175,7 @@ func _build_toy_world() -> void:
 
 	# 10. Pre-allocate FX object pools (zero mid-drive add_child/queue_free churn on Android!)
 	for _i in 34:
-		var pn: MeshInstance3D = toys.part(self, Vector3.ZERO, Vector3.ONE * 0.35, "e5edf5", 1)
+		var pn: MeshInstance3D = toys.part(fx_root, Vector3.ZERO, Vector3.ONE * 0.35, "e5edf5", 1)
 		pn.visible = false
 		puff_pool.append(pn)
 	for _i in 24:
@@ -217,7 +221,7 @@ func _build_particles() -> void:
 	dust_particles.scale_amount_min = 0.5
 	dust_particles.scale_amount_max = 1.25
 	dust_particles.color = Color("e5edf5cc")
-	add_child(dust_particles)
+	fx_root.add_child(dust_particles)
 
 	# Sparkling water cannon mist stream
 	water_spray_particles = CPUParticles3D.new()
@@ -233,7 +237,7 @@ func _build_particles() -> void:
 	water_spray_particles.initial_velocity_max = 19.5
 	water_spray_particles.scale_amount_min = 0.65
 	water_spray_particles.scale_amount_max = 1.3
-	add_child(water_spray_particles)
+	fx_root.add_child(water_spray_particles)
 
 	# 3D celebration confetti burst
 	confetti_particles = CPUParticles3D.new()
@@ -260,7 +264,7 @@ func _build_particles() -> void:
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray([Color("ff424b"), Color("ffd440"), Color("6df3c8"), Color("27b3ff"), Color("ff66b2")])
 	confetti_particles.color_initial_ramp = grad
-	add_child(confetti_particles)
+	fx_root.add_child(confetti_particles)
 
 
 func spawn_confetti_3d(origin: Vector3) -> void:
@@ -379,7 +383,7 @@ func equip_label(v_type: String) -> Array:
 		if not attached_prop.is_empty():
 			return ["📦", "Drop!"]
 		return ["🚁", "Take Off!" if heli_landed else "Land / Lift!"]
-	return ["⭐", "Toy!"]
+	return ["✨", "Super Show!"]
 
 
 func trigger_equipment() -> void:
@@ -501,6 +505,13 @@ func trigger_equipment() -> void:
 			car.sound("18_magic_sparkle.wav")
 		return
 
+	if t in ["custom_truck", "safari_jeep", "moon_rover", "space_shuttle"]:
+		mail_anim_t = 1.0 # Also fires the Super-Truck's roof gadget
+		car.pulse_squash(-3.8)
+		car.sound("18_magic_sparkle.wav")
+		spawn_confetti_3d(car.position + Vector3(0, 2.6, 0))
+		return
+
 	if t.ends_with("helicopter"):
 		if not attached_prop.is_empty():
 			attached_prop.vel = Vector3(car.velocity.x * 0.5, -2.5, car.velocity.z * 0.5)
@@ -576,7 +587,7 @@ func _acquire_puff(origin: Vector3, scale_v: Vector3, color: String) -> MeshInst
 	elif not fx_puffs.is_empty():
 		puff = fx_puffs.pop_front()[0]
 	else:
-		puff = toys.part(self, origin, scale_v, color, 1)
+		puff = toys.part(fx_root, origin, scale_v, color, 1)
 	puff.position = origin
 	puff.scale = scale_v
 	puff.material_override = toys.get_mat(color)
@@ -598,6 +609,9 @@ func tick_fx(dt: float) -> void:
 	dig_anim_t = maxf(0.0, dig_anim_t - dt * 1.6)
 	shove_anim_t = maxf(0.0, shove_anim_t - dt * 2.2)
 	mail_anim_t = maxf(0.0, mail_anim_t - dt * 1.8)
+	if game and game.mode == 4 and game.stage == "drive":
+		_tick_shared_fx(dt) # HarborWorld owns the boats' spray / mail / tow animation state
+		return
 	car.anim_state["spray"] = equip_active and car.vehicle_type == "fire_truck"
 	car.anim_state["dumped"] = (not dump_loaded) and car.vehicle_type == "dump_truck"
 	car.anim_state["dig"] = dig_anim_t
@@ -606,6 +620,10 @@ func tick_fx(dt: float) -> void:
 	car.anim_state["stretcher"] = stretcher_out and car.vehicle_type == "ambulance"
 	car.anim_state["towing"] = (not attached_prop.is_empty()) and (car.vehicle_type in ["tow_truck", "crane"])
 
+	_tick_shared_fx(dt)
+
+
+func _tick_shared_fx(dt: float) -> void:
 	# Landing splash ring after jumping a ramp or trampoline
 	if prev_jumping > 0.0 and car.jumping <= 0.0 and not car.flight:
 		spawn_splash(car.position, "eef7ff", 6)
@@ -774,6 +792,10 @@ func tick(dt: float, clock: float) -> void:
 			car.sound("08_boing_spring.wav")
 			GameManager.haptic(15)
 
+		# Toys at rest need no physics
+		if p.vel == Vector3.ZERO and p.pos.y <= p.home.y and p.get("still", false):
+			continue
+		p["still"] = p.vel == Vector3.ZERO and p.pos.y <= p.home.y
 		# Smooth gravity when dropped from Crane or Helicopter so it lands gently instead of vanishing/floating
 		if p.pos.y > p.home.y:
 			p.vel.y -= 18.0 * dt
@@ -790,8 +812,8 @@ func tick(dt: float, clock: float) -> void:
 			var resolved: Array = game.district.resolve_circle(p.pos, p.vel, p.radius)
 			p.pos = resolved[0]
 			p.vel = resolved[1]
-		p.pos.x = clampf(p.pos.x, -130.0, 130.0)
-		p.pos.z = clampf(p.pos.z, -130.0, 130.0)
+		p.pos.x = clampf(p.pos.x, -41.0, 131.0)
+		p.pos.z = clampf(p.pos.z, -41.0, 131.0)
 		p.node.position = p.pos
 		if Vector2(p.vel.x, p.vel.z).length() > 0.4:
 			p.node.rotation.x += p.vel.z * dt * 0.8

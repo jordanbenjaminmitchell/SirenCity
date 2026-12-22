@@ -53,7 +53,7 @@ func setup(v_type: String, track_wps: Array, laps_count: int, grid_pos: Vector3,
 	boss_phase = 1
 	display_name = str(b_info.get("name", GameManager.get_vehicle_info(v_type).get("name", v_type))) if boss_mode else str(GameManager.get_vehicle_info(v_type).get("name", v_type))
 	is_boss = boss_mode
-	is_heli = v_type.ends_with("helicopter")
+	is_heli = v_type.ends_with("helicopter") or v_type == "space_shuttle"
 	is_boat_v = GameManager.is_boat(v_type)
 	is_water_track = water_track
 	waypoints = track_wps
@@ -150,7 +150,10 @@ func _collect_wheels(node: Node) -> void:
 
 
 func get_progress_score() -> float:
-	return float(lap) * 1000.0 + float(seg_idx) + seg_t
+	# Counted in track segments. Finished racers keep their finishing order ahead of everyone still driving.
+	if finished:
+		return 1000000.0 - finish_time
+	return float((lap - 1) * waypoints.size()) + float(seg_idx) + seg_t
 
 
 func apply_boost(dur: float) -> void:

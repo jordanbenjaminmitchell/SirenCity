@@ -8,13 +8,15 @@ const AMB_PATHS := {
 	"ocean": "res://audio/ambience/ocean_waves.wav",
 	"forest": "res://audio/ambience/forest_birds.wav",
 	"city": "res://audio/ambience/city_breeze.wav",
+	"moon": "res://audio/ambience/moon_hum.wav",
+	"jungle": "res://audio/ambience/jungle.wav",
 }
 const CHUG_PATH := "res://audio/sfx/train_chug.wav"
 const WHISTLE_PATH := "res://audio/sfx/train_whistle.wav"
 const BELL_PATH := "res://audio/sfx/train_bell.wav"
 
 var amb_players: Dictionary = {}
-var amb_levels: Dictionary = {"ocean": 0.0, "forest": 0.0, "city": 0.0}
+var amb_levels: Dictionary = {"ocean": 0.0, "forest": 0.0, "city": 0.0, "moon": 0.0, "jungle": 0.0}
 var chug_player: AudioStreamPlayer = null
 var whistle_player: AudioStreamPlayer = null
 var bell_player: AudioStreamPlayer = null
@@ -89,10 +91,14 @@ func tick(dt: float, listener_pos: Vector3, mode: int, train_pos: Vector3, train
 	if not built:
 		return
 	var duck: float = -7.0 if (not MusicManager.duck_sources.is_empty()) else 0.0
-	var targets: Dictionary = {"ocean": 0.0, "forest": 0.0, "city": 0.0}
+	var targets: Dictionary = {"ocean": 0.0, "forest": 0.0, "city": 0.0, "moon": 0.0, "jungle": 0.0}
 	if mode == 4:
 		# Siren Bay Boating Level -> serene ocean waves!
 		targets["ocean"] = 1.0
+	elif mode == 7:
+		targets["moon"] = 1.0
+	elif mode == 8:
+		targets["jungle"] = 1.0
 	else:
 		# Harbor & Funfair beach proximity
 		if listener_pos.x > 46.0 and listener_pos.z < 46.0:

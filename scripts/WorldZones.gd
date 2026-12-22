@@ -1112,9 +1112,11 @@ func tick(dt: float, clock: float) -> void:
 	for an in animals:
 		var ap = an.get("anim", null)
 		if cp.distance_squared_to(an.home) >= CULL_SQ:
-			if ap != null and is_instance_valid(ap):
-				ap.speed_scale = 0.0
+			if ap != null and is_instance_valid(ap) and ap.active:
+				ap.active = false
 			continue
+		if ap != null and is_instance_valid(ap) and not ap.active:
+			ap.active = true
 		var exc: float = maxf(0.0, float(an.get("excited", 0.0)) - dt)
 		an["excited"] = exc
 		an.angle += dt * float(an.speed) * (1.8 if exc > 0.0 else 1.0)
@@ -1212,7 +1214,8 @@ func tick(dt: float, clock: float) -> void:
 			ec.stage_b.rotation.y += dt * 2.2
 	for c in collectibles:
 		c.node.visible = free_mode and not c.found
-	if not free_mode: return
+	# The menus tick this for the live flyover: don't hand out stars while nobody is driving.
+	if not free_mode or game.stage != "drive": return
 
 	# Dynamic City-Wide Events tick & completion!
 	if not city_events.is_empty():
@@ -1304,7 +1307,7 @@ func tick(dt: float, clock: float) -> void:
 
 
 func update_sky(dt):
-	if auto_cycle and game != null:
+	if auto_cycle and game != null and game.stage != "gp_race": # races use their own forecast sky
 		time_of_day = fposmod(time_of_day + dt * 0.018, 1.0)
 		var sun_h := sin(time_of_day * TAU)
 		var day_t := clampf((sun_h + 0.3) / 1.3, 0.0, 1.0)

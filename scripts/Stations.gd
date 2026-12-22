@@ -205,8 +205,9 @@ func tick(dt: float, clock: float) -> void:
 		var cap = st.get("crew_ap", null)
 		if cap != null and is_instance_valid(cap):
 			if dist > 45.0:
-				cap.speed_scale = 0.0
+				cap.active = false
 			else:
+				cap.active = true
 				var want_a: String = str(st.crew_cheer) if (dist < 8.5 or st.alarm_t > 0.0) else str(st.crew_idle)
 				if want_a != "" and want_a != str(st.crew_anim):
 					cap.play(want_a, 0.2)

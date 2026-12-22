@@ -83,10 +83,29 @@ func solid_cyl(pos,radius,height,parent=self,layer=1,add_to_blocks=true):
 	if parent==self and add_to_blocks:blocks.append(Rect2(Vector2(pos.x-radius,pos.z-radius),Vector2(radius*2.0,radius*2.0)))
 	return body
 
+# Buildings near a point, looked up from a coarse grid instead of checking the whole city every time
+const NEAR_CELL:=12.0
+const NEAR_PAD:=4.0
+var near_grid:Dictionary={}
+var near_count:int=-1
+func _blocks_near(p:Vector3,pad:float)->Array:
+	if pad>NEAR_PAD:return blocks
+	if near_count!=blocks.size():
+		near_count=blocks.size()
+		near_grid.clear()
+		for rect:Rect2 in blocks:
+			var r:=rect.grow(NEAR_PAD)
+			for gx in range(floori(r.position.x/NEAR_CELL),floori(r.end.x/NEAR_CELL)+1):
+				for gz in range(floori(r.position.y/NEAR_CELL),floori(r.end.y/NEAR_CELL)+1):
+					var key:=Vector2i(gx,gz)
+					if not near_grid.has(key):near_grid[key]=[]
+					near_grid[key].append(rect)
+	return near_grid.get(Vector2i(floori(p.x/NEAR_CELL),floori(p.z/NEAR_CELL)),[])
+
 func resolve_circle(pos:Vector3,vel:Vector3,radius:float)->Array:
 	var p:Vector3=pos
 	var v:Vector3=vel
-	for rect:Rect2 in blocks:
+	for rect:Rect2 in _blocks_near(pos,radius):
 		var cx:float=clampf(p.x,rect.position.x,rect.end.x)
 		var cz:float=clampf(p.z,rect.position.y,rect.end.y)
 		var dx:float=p.x-cx
@@ -120,7 +139,7 @@ func resolve_circle(pos:Vector3,vel:Vector3,radius:float)->Array:
 	return [p,v]
 
 func valid(p,pad=2.25):
-	for rect in blocks:
+	for rect in _blocks_near(p,pad):
 		if rect.grow(pad).has_point(Vector2(p.x,p.z)):return false
 	return p.x>-42.5 and p.x<130.5 and p.z>-42.5 and p.z<130.5
 

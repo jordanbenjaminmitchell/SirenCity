@@ -144,6 +144,15 @@ func setup(toys, w, pickup: bool = false) -> void:
 		pickup_badge.render_priority = 4
 		add_child(pickup_badge)
 
+## Hidden walkers stop animating altogether
+func set_shown(on: bool) -> void:
+	if visible == on and (anim_player == null or anim_player.active == on):
+		return
+	visible = on
+	if anim_player != null:
+		anim_player.active = on
+
+
 func sync_walker(w, dt: float, clock: float, is_ambulance: bool = false, car_pos: Vector3 = Vector3.ZERO) -> void:
 	var reaction: float = sin(PI * clampf(float(w.alert) / 1.3, 0.0, 1.0))
 	var hop: float = reaction * 0.28 if use_glb else (absf(sin(float(w.phase))) * 0.18 * float(w.stride) + reaction * 0.34)
