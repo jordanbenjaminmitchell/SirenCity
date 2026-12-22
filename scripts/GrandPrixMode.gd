@@ -52,7 +52,8 @@ var player_profile: Dictionary = {}
 var player_lap: int = 1
 var player_seg_idx: int = 0
 var player_seg_t: float = 0.0
-var player_passed_halfway: bool = false
+var player_prog: float = 0.0     # Segments driven since the start line (negative on the starting grid)
+var player_airborne: bool = false
 var player_rank: int = 1
 var player_finished: bool = false
 var player_finish_time: float = 0.0
@@ -65,9 +66,10 @@ var player_items: Array = []    # Array[String] of item IDs (1 slot default, 2 f
 var max_item_slots: int = 1
 var roulette_t: float = 0.0
 var roulette_pending_id: String = ""
-# Roguelite Cup Run State (Milestone 3!)
+# Roguelite Cup Run State (8-Race World Tour Cup across Town, Harbor, Moon & Dinos!)
 var cup_race_num: int = 1
-var cup_total_races: int = 6
+var cup_total_races: int = 8
+var cup_start_race: int = 1        # Only a cup driven from Race 1 earns a trophy
 var picked_upgrades: Array = [] # Array[int] of upgrade IDs
 var draft_choices: Array = []   # Array[Dictionary] of 3 upgrade cards
 var rerolls_left: int = 1
@@ -84,6 +86,7 @@ var slipstream_t: float = 0.0
 var passive_flash_t: float = 0.0
 var passive_banner: String = ""
 var bump_cd: float = 0.0
+var splash_cd: float = 0.0
 var ai_item_cd: float = 4.0
 var skid_nodes: Array = []
 
@@ -173,6 +176,7 @@ func _load_data() -> void:
 
 func start_new_cup(v_type: String) -> void:
 	cup_race_num = 1
+	cup_start_race = 1
 	cup_points = 0
 	cup_trophy_tier = ""
 	endless_mode = false
@@ -192,7 +196,7 @@ func continue_endless_gauntlet() -> void:
 
 func open_draft() -> Array:
 	var aff: String = str(player_profile.get("affinity", "turbo"))
-	var is_boss_draft: bool = (cup_race_num == 3)
+	var is_boss_draft: bool = (cup_race_num in [3, 6])
 	draft_choices = upg_engine.roll_draft(picked_upgrades, aff, 3, is_boss_draft)
 	return draft_choices
 
@@ -204,7 +208,7 @@ func reroll_draft() -> Array:
 	return open_draft()
 
 
-func pick_upgrade(uid: int) -> void:
+func pick_upgrade(uid: int, launch_race: bool = true) -> void:
 	if not picked_upgrades.has(uid):
 		picked_upgrades.append(uid)
 	GameManager.record_gp_upgrade(uid)
@@ -217,6 +221,8 @@ func pick_upgrade(uid: int) -> void:
 		GameManager.record_gauntlet_race(cup_race_num)
 	else:
 		cup_race_num = mini(cup_total_races, cup_race_num + 1)
+	if not launch_race:
+		return
 	var next_track: int = posmod(cup_race_num - 1, maxi(1, tracks.size()))
 	start_race(player_vehicle, next_track)
 
@@ -324,9 +330,9 @@ func pick_boss_for_race(race_num: int, force_boss_id: String = "") -> Dictionary
 	if force_boss_id != "" and bosses_by_id.has(force_boss_id):
 		return bosses_by_id[force_boss_id]
 	var want_tier: String = ""
-	if race_num == 3 or (endless_mode and race_num % 3 == 0 and race_num % 6 != 0):
+	if race_num in [3, 6] or (endless_mode and race_num % 3 == 0 and race_num % 8 != 0):
 		want_tier = "mid"
-	elif race_num == 6 or (endless_mode and race_num % 6 == 0):
+	elif race_num == 8 or (endless_mode and race_num % 8 == 0):
 		want_tier = "final"
 	else:
 		return {}
@@ -450,6 +456,7 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 			skid_nodes.append(sk)
 	# Helicopters skim at low-hover height so they race cleanly through checkpoint arches!
 	if car.flight:
+		car.hover_alt = 1.9
 		car.model.position.y = 1.9
 	_apply_player_vehicle_stats()
 
@@ -491,7 +498,8 @@ func start_race(v_type: String, track_idx: int = 0, force_forecast_id: String = 
 	player_lap = 1
 	player_seg_idx = 0
 	player_seg_t = 0.0
-	player_passed_halfway = false
+	player_prog = 0.0
+	player_airborne = false
 	player_rank = 3
 	player_finished = false
 	player_finish_time = 0.0
@@ -573,7 +581,11 @@ func _apply_player_vehicle_stats() -> void:
 	# Apply Monster Truck / Titan Chassis 3D vehicle scale live!
 	var sc_add: float = minf(0.55, float(mods.get("scale_mult", 0.0)))
 	if sc_add > 0.01 and is_instance_valid(car) and is_instance_valid(car.model):
-		car.model.scale *= (1.0 + sc_add)
+		car.model.scale = Vector3(1.0 + car.squash * 0.16, 1.0 - car.squash * 0.24, 1.0 + car.squash * 0.16) * (1.0 + sc_add)
+	car.accel_mult = (1.0 + (float(player_profile.get("accel", 3)) - 3.0) * 0.14) * (1.0 + float(mods.get("accel_pct", 0.0)) + float(mods.get("all_stats_pct", 0.0)))
+	var pid: String = str(player_profile.get("passive_id", ""))
+	car.jump_power = 1.3 if pid == "sky_hook" else 1.0
+	car.wall_guard = 0.9 if pid == "life_ring_bounce" else (0.5 if bool(mods.get("wall_guard", false)) else 0.0)
 
 
 func _build_track_dressing() -> void:
@@ -1080,22 +1092,9 @@ func use_player_item() -> String:
 					car.sound("19_robot_beep.wav")
 			"mega_spring":
 				car.jumping = 1.0
-				jumps_count += 1
+				_on_player_takeoff()
 				var jb: float = (1.4 + float(mods.get("jump_boost", 0.0))) * boost_m
 				trigger_player_boost(jb, "🦘 MEGA SPRING HOP!")
-				if int(mods.get("jump_stars", 0)) > 0:
-					_grant_stars(int(mods.get("jump_stars", 0)))
-				if bool(mods.get("jump_spin", false)):
-					for ai in rivals:
-						if car.position.distance_to(ai.position) < 9.0:
-							ai.apply_spin(1.0)
-				if bool(mods.get("jump_suds", false)):
-					_spawn_trap("soap_suds", car.position - fwd * 2.5, "player")
-				if bool(mods.get("jump_ducky", false)):
-					_spawn_projectile("homing_ducky", car.position + fwd * 2.4 + Vector3(0, 1.0, 0), fwd, "player", 22.0, _find_rival_ahead(40.0))
-				var jsh: int = int(mods.get("jump_shield_every", 0))
-				if jsh > 0 and jumps_count % jsh == 0:
-					player_shield_t = maxf(player_shield_t, 3.0)
 				car.sound("15_slide_whistle_up.wav")
 			"convoy_horn":
 				horn_ring_t = 0.65
@@ -1120,6 +1119,30 @@ func use_player_item() -> String:
 	return item_id
 
 
+# Every jump counts: Mega Spring, stunt ramps, moon & log ramps and auto-hops.
+func _on_player_takeoff() -> void:
+	player_airborne = true
+	jumps_count += 1
+	var fwd: Vector3 = car.transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	if float(mods.get("jump_boost", 0.0)) > 0.0:
+		trigger_player_boost(float(mods["jump_boost"]))
+	if int(mods.get("jump_stars", 0)) > 0:
+		_grant_stars(int(mods["jump_stars"]))
+	if bool(mods.get("jump_spin", false)):
+		for ai in rivals:
+			if car.position.distance_to(ai.position) < 9.0:
+				ai.apply_spin(1.0)
+	if bool(mods.get("jump_suds", false)):
+		_spawn_trap("soap_suds", car.position - fwd * 2.5, "player")
+	if bool(mods.get("jump_ducky", false)):
+		_spawn_projectile("homing_ducky", car.position + fwd * 2.4 + Vector3(0, 1.0, 0), fwd, "player", 22.0, _find_rival_ahead(40.0))
+	var jsh: int = int(mods.get("jump_shield_every", 0))
+	if jsh > 0 and jumps_count % jsh == 0:
+		player_shield_t = maxf(player_shield_t, 3.0)
+
+
 func trigger_player_boost(dur: float, label_txt: String = "") -> void:
 	player_boost_t = maxf(player_boost_t, dur)
 	if label_txt != "":
@@ -1134,7 +1157,7 @@ func trigger_player_boost(dur: float, label_txt: String = "") -> void:
 
 
 func get_player_progress_score() -> float:
-	return float(player_lap) * 1000.0 + float(player_seg_idx) + player_seg_t
+	return 1000000.0 - player_finish_time if player_finished else player_prog
 
 
 func tick(dt: float, clock: float) -> void:
@@ -1142,6 +1165,7 @@ func tick(dt: float, clock: float) -> void:
 		return
 	passive_flash_t = maxf(0.0, passive_flash_t - dt)
 	bump_cd = maxf(0.0, bump_cd - dt)
+	splash_cd = maxf(0.0, splash_cd - dt)
 
 	# Spin collectible Track Stars & Wave 3D Victory Flags!
 	for fi in flag_nodes.size():
@@ -1240,10 +1264,6 @@ func tick(dt: float, clock: float) -> void:
 	elif is_instance_valid(car.model):
 		car.model.rotation.y = lerp_angle(car.model.rotation.y, 0.0, minf(1.0, dt * 10.0))
 
-	# Keep low-hover helicopters smoothly skimming at racing height
-	if car.flight and is_instance_valid(car.model):
-		car.model.position.y = lerpf(car.model.position.y, 1.9 + sin(clock * 4.0) * 0.16, minf(1.0, dt * 8.0))
-
 	# Milestone 7: Turbo Drift Sparks (Blue -> Gold -> Rainbow) & Air-Time Trick Boosts!
 	if state == "racing":
 		var yaw_rate: float = absf(angle_difference(last_car_yaw, car.rotation.y)) / maxf(0.01, dt)
@@ -1252,7 +1272,7 @@ func tick(dt: float, clock: float) -> void:
 		drift_spark_cd = maxf(0.0, drift_spark_cd - dt)
 		var twin_drift: bool = car.twin_stick and car.right_drift_active and spd_now > 5.0
 		if (yaw_rate > 1.35 or twin_drift) and spd_now > 5.5 and not car.flight and car.jumping <= 0.0:
-			drift_charge = minf(2.4, drift_charge + dt * (1.35 if twin_drift else 1.0))
+			drift_charge = minf(2.4, drift_charge + dt * (1.35 if twin_drift else 1.0) * (1.4 if str(player_profile.get("passive_id", "")) == "hydro_interceptor" else 1.0))
 			if drift_charge >= 0.55 and drift_spark_cd <= 0.0:
 				drift_spark_cd = 0.14
 				var sp_col: String = "ff66b2" if drift_charge >= 2.0 else ("ffcf44" if drift_charge >= 1.25 else "38bdf8")
@@ -1266,6 +1286,10 @@ func tick(dt: float, clock: float) -> void:
 				if bool(mods.get("drift_spark", false)):
 					_grant_stars(1)
 			drift_charge = maxf(0.0, drift_charge - dt * 3.0)
+		if car.jumping > 0.0 and not player_airborne and not car.flight:
+			_on_player_takeoff()
+		elif car.jumping <= 0.0:
+			player_airborne = false
 		# Air-Time Trick Detection (Stunt Ramps & Mega Spring!)
 		if car.jumping > 0.15 and not car.flight:
 			air_trick_active = true
@@ -1301,13 +1325,12 @@ func tick(dt: float, clock: float) -> void:
 			best_proj = proj
 			best_t = t
 
-	var prev_seg: int = player_seg_idx
+	# Signed progress: the grid sits behind the line, so rolling over it at GO must not count as a lap,
+	# and neither must reversing over the line and back.
+	player_prog += wrapf((float(best_seg) + best_t) - (float(player_seg_idx) + player_seg_t), -float(n_wp) * 0.5, float(n_wp) * 0.5)
 	player_seg_idx = best_seg
 	player_seg_t = best_t
-	if player_seg_idx >= int(n_wp / 2):
-		player_passed_halfway = true
-	if prev_seg > n_wp - 4 and player_seg_idx <= 2 and player_passed_halfway and not player_finished:
-		player_passed_halfway = false
+	if player_prog >= float(player_lap * n_wp) and not player_finished:
 		if player_lap >= total_laps:
 			_finish_player_race()
 		else:
@@ -1348,6 +1371,8 @@ func tick(dt: float, clock: float) -> void:
 			bp["cd"] = 1.6
 			var pd: float = 1.45 * (1.0 + float(mods.get("pad_dur_pct", 0.0))) * pad_wx
 			trigger_player_boost(pd, "TURBO BOOST!")
+			if str(player_profile.get("passive_id", "")) == "rubble_drop":
+				_spawn_trap("bouncy_cone", cp - car.transform.basis.z * 3.4, "player")
 
 	# Check Checkpoint Arches (Airlift Tailwind Glide + Carnival Fanfare upgrades!)
 	for ca in checkpoint_arches:
@@ -1366,6 +1391,8 @@ func tick(dt: float, clock: float) -> void:
 	var star_rad: float = 3.2 + float(mods.get("star_magnet_r", 0.0))
 	if player_magnet_t > 0.0:
 		star_rad = maxf(star_rad, 16.0)
+	if car.jumping > 0.0 and str(player_profile.get("passive_id", "")) == "sky_hook":
+		star_rad = maxf(star_rad, 10.0)
 	for ts in track_stars:
 		if not bool(ts["taken"]):
 			var s_dist: float = Vector2(cp.x - ts["pos"].x, cp.z - ts["pos"].z).length()
@@ -1488,12 +1515,19 @@ func tick(dt: float, clock: float) -> void:
 		var consumed: bool = false
 		for ai in rivals:
 			if Vector2(tr_pos.x - ai.position.x, tr_pos.z - ai.position.z).length() < tr_rad:
+				var mine: bool = str(tr["owner"]) == "player"
+				if mine and not bool(tr.get("paid", false)) and int(mods.get("trap_bonus_stars", 0)) > 0:
+					tr["paid"] = true
+					_grant_stars(int(mods["trap_bonus_stars"]))
 				if str(tr["kind"]) == "bouncy_cone":
-					ai.apply_spin(1.1)
+					ai.apply_spin(1.1 * (1.0 + (float(mods.get("trap_spin_pct", 0.0)) if mine else 0.0)))
 					consumed = true
 					break
 				else:
 					ai.shrink_t = maxf(ai.shrink_t, 0.6)
+		if not consumed and str(tr["kind"]) == "soap_suds" and bool(mods.get("suds_speed_self", false)) and player_boost_t <= 0.0:
+			if Vector2(tr_pos.x - cp.x, tr_pos.z - cp.z).length() < tr_rad:
+				trigger_player_boost(1.2, "🧼 SUDSY SLIPSTREAM!")
 		# Check Player vs AI-dropped Cones (respects Bulldozer smash, Excavator scoop, Hovering helicopters, Jump & Rainbow Shield!)
 		if not consumed and str(tr["owner"]) != "player" and not car.flight and car.jumping <= 0.0:
 			if Vector2(tr_pos.x - cp.x, tr_pos.z - cp.z).length() < tr_rad:
@@ -1563,6 +1597,15 @@ func tick(dt: float, clock: float) -> void:
 		var d_ai: float = to_ai.length()
 		if state == "racing" and d_ai > 2.5 and d_ai < 11.0 and to_ai.normalized().dot(car.transform.basis.z) > 0.78:
 			drafting = true
+		# Helicopter passives: Bucket Splash soaks rivals below, Heavy Downwash blows them aside
+		var pid_h: String = str(player_profile.get("passive_id", ""))
+		if pid_h == "bucket_splash" and d_ai < 3.4 and ai.spin_t <= 0.0 and splash_cd <= 0.0:
+			splash_cd = 3.0
+			ai.apply_spin(0.9)
+			if game and game.toybox:
+				game.toybox.spawn_splash(ai.position + Vector3(0, 1.4, 0), "38bdf8", 7)
+		elif pid_h == "heavy_downwash" and d_ai < 5.0 and d_ai > 0.05:
+			ai.position += to_ai / d_ai * dt * 3.0
 		# Friendly weighted bumper push between Player & Rivals!
 		if state == "racing" and d_ai < 2.35 and d_ai > 0.05 and bump_cd <= 0.0:
 			bump_cd = 0.45
@@ -1610,6 +1653,10 @@ func tick(dt: float, clock: float) -> void:
 func _finish_player_race() -> void:
 	player_finished = true
 	player_finish_time = race_time
+	player_rank = 1
+	for ai in rivals:
+		if ai.finished:
+			player_rank += 1
 	state = "finished"
 	car.enabled = false
 	car.steering = false
@@ -1625,14 +1672,14 @@ func _finish_player_race() -> void:
 			boss_defeated_this_race = true
 			boss_new_unlock = GameManager.record_boss_defeated(str(active_boss["id"]))
 			reward_stars += 3
-	# Cup Trophy Award on completing Race 6!
+	# Cup Trophy Award on completing Race 8 (Full World Tour Cup)!
 	cup_trophy_tier = ""
-	if cup_race_num == cup_total_races and not endless_mode:
-		if cup_points >= 50 or (cup_points >= 44 and boss_defeated_this_race):
+	if cup_race_num == cup_total_races and cup_start_race == 1 and not endless_mode:
+		if cup_points >= 64 or (cup_points >= 56 and boss_defeated_this_race):
 			cup_trophy_tier = "platinum"
-		elif cup_points >= 38:
+		elif cup_points >= 48:
 			cup_trophy_tier = "gold"
-		elif cup_points >= 24:
+		elif cup_points >= 32:
 			cup_trophy_tier = "silver"
 		else:
 			cup_trophy_tier = "bronze"

@@ -41,7 +41,7 @@ var tones=[AudioStreamPlayer.new(),AudioStreamPlayer.new()]
 var fades=[null,null]
 var channel=0
 func pattern_name():
-	match vehicle_type:
+	match str(GameManager.get_vehicle_info(vehicle_type).get("siren_source",vehicle_type)):
 		"fire_truck","fire_boat":return ["Mechanical","Dual wail","Air blast"][signal_mode]
 		"police_car","police_boat":return ["Wail","Yelp","Phaser"][signal_mode]
 		"ambulance","coast_guard_boat":return ["Hi-lo","Sweep","Rapid"][signal_mode]
@@ -98,6 +98,23 @@ var bump=0.0
 var engine_base_pitch=1.0
 var kick=Vector3.ZERO
 var wall_contact_t:float=0.0
+var wall_layer:int=0          # What we last bumped: solids, traffic, water or the world edge
+var wish_dir:=Vector3.ZERO    # Where the driver is asking to go
+var hop_from:=Vector3.ZERO
+var hop_dest:=Vector3.ZERO
+var hop_t:float=0.0
+# Spring over to a clear spot (used when little drivers get stuck)
+func hop_to(dest:Vector3)->void:
+	hop_from=position
+	hop_dest=dest
+	hop_t=1.0
+	velocity=Vector3.ZERO
+	pulse_squash(-5.0)
+func clamp_to_world(p:Vector3)->Vector3:
+	if dino_bounds:return p.clamp(Vector3(-376.0,0,-76.0),Vector3(-224.0,0,76.0))
+	if moon_bounds:return p.clamp(Vector3(-76.0,0,-376.0),Vector3(76.0,0,-224.0))
+	if is_boat:return p.clamp(Vector3(222.0,0,-78.0),Vector3(378.0,0,78.0))
+	return p.clamp(Vector3(-42.5,0,-42.5),Vector3(132.5,0,132.5))
 var smooth_steer:Vector3=Vector3.ZERO
 var jumping=0.0
 var flight=false
@@ -109,6 +126,11 @@ var boat_drag:float=5.0
 var boat_bob_amp:float=0.10
 var boat_turn_speed:float=7.5
 var landed=false
+# Tuned by Grand Prix races, back to normal whenever a vehicle is configured
+var hover_alt:float=5.8
+var accel_mult:float=1.0
+var jump_power:float=1.0
+var wall_guard:float=0.0 # share of the speed lost to a wall bump that is given back
 var crossing_slow=false
 var anim_state:Dictionary={}
 var headlights=SpotLight3D.new()
@@ -116,8 +138,8 @@ var headlights=SpotLight3D.new()
 var twin_stick:bool=false
 var left_touch_id:int=-1
 var right_touch_id:int=-1
-var left_origin:=Vector2(188.0,505.0)
-var right_origin:=Vector2(1092.0,505.0)
+var left_origin:=Vector2(188.0,445.0)
+var right_origin:=Vector2(1092.0,445.0)
 var left_stick:=Vector2.ZERO
 var right_stick:=Vector2.ZERO
 var right_drift_active:bool=false
@@ -176,6 +198,10 @@ func configure_vehicle(v_type: String) -> void:
 	flight=v_type.ends_with("helicopter") or v_type=="space_shuttle"
 	is_boat=GameManager.is_boat(v_type)
 	landed=false
+	hover_alt=5.8
+	accel_mult=1.0
+	jump_power=1.0
+	wall_guard=0.0
 	collision_layer=0 if flight else LAYER_PLAYER
 	collision_mask=LAYER_BOUNDS if flight else ((LAYER_SOLIDS|LAYER_BOUNDS) if is_boat else (LAYER_SOLIDS|LAYER_TRAFFIC|LAYER_WATER|LAYER_BOUNDS))
 	model.position.y=5.8 if flight else 0.0
@@ -184,6 +210,7 @@ func configure_vehicle(v_type: String) -> void:
 		ground_shadow.scale=Vector3(3.1,1.0,4.6) if flight else Vector3(2.8,1.0,4.6)
 		ground_shadow.visible=not is_boat
 	bump=0
+	hop_t=0.0
 	kick=Vector3.ZERO
 	wall_contact_t=0.0
 	smooth_steer=Vector3.ZERO
@@ -312,8 +339,8 @@ func _setup_procedural_audio() -> void:
 func reset_sticks()->void:
 	left_touch_id=-1
 	right_touch_id=-1
-	left_origin=Vector2(188.0,505.0)
-	right_origin=Vector2(1092.0,505.0)
+	left_origin=Vector2(188.0,445.0)
+	right_origin=Vector2(1092.0,445.0)
 	left_stick=Vector2.ZERO
 	right_stick=Vector2.ZERO
 	right_drift_active=false
@@ -333,24 +360,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.pressed:
 				if hp.x<640.0 and left_touch_id==-1:
 					left_touch_id=event.index
-					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,310.0,610.0))
+					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,250.0,520.0))
 					left_stick=Vector2.ZERO
 					steering=true
 				elif hp.x>=640.0 and right_touch_id==-1:
 					right_touch_id=event.index
-					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,310.0,610.0))
+					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,250.0,520.0))
 					right_stick=Vector2.ZERO
 					right_drift_active=true
 			else:
 				if event.index==left_touch_id:
 					left_touch_id=-1
 					left_stick=Vector2.ZERO
-					left_origin=Vector2(188.0,505.0)
+					left_origin=Vector2(188.0,445.0)
 					steering=(right_touch_id!=-1)
 				elif event.index==right_touch_id:
 					right_touch_id=-1
 					right_stick=Vector2.ZERO
-					right_origin=Vector2(1092.0,505.0)
+					right_origin=Vector2(1092.0,445.0)
 					right_drift_active=false
 					steering=(left_touch_id!=-1)
 		elif event is InputEventScreenDrag:
@@ -364,31 +391,31 @@ func _unhandled_input(event: InputEvent) -> void:
 				var mag:float=minf(dv.length(),STICK_RADIUS)
 				right_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
 				right_drift_active=true
-		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.device!=InputEvent.DEVICE_ID_EMULATION:
 			var hp:Vector2=_to_hud_pos(event.position)
 			if event.pressed:
 				if hp.x<640.0:
 					left_touch_id=99
-					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,310.0,610.0))
+					left_origin=Vector2(clampf(hp.x,110.0,360.0),clampf(hp.y,250.0,520.0))
 					left_stick=Vector2.ZERO
 					steering=true
 				else:
 					right_touch_id=99
-					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,310.0,610.0))
+					right_origin=Vector2(clampf(hp.x,920.0,1170.0),clampf(hp.y,250.0,520.0))
 					right_stick=Vector2.ZERO
 					right_drift_active=true
 			else:
 				if left_touch_id==99:
 					left_touch_id=-1
 					left_stick=Vector2.ZERO
-					left_origin=Vector2(188.0,505.0)
+					left_origin=Vector2(188.0,445.0)
 				if right_touch_id==99:
 					right_touch_id=-1
 					right_stick=Vector2.ZERO
-					right_origin=Vector2(1092.0,505.0)
+					right_origin=Vector2(1092.0,445.0)
 					right_drift_active=false
-				steering=false
-		elif event is InputEventMouseMotion and (left_touch_id==99 or right_touch_id==99):
+				steering=(left_touch_id!=-1 or right_touch_id!=-1)
+		elif event is InputEventMouseMotion and event.device!=InputEvent.DEVICE_ID_EMULATION and (left_touch_id==99 or right_touch_id==99):
 			var hp:Vector2=_to_hud_pos(event.position)
 			if left_touch_id==99:
 				var dv:Vector2=hp-left_origin
@@ -458,9 +485,20 @@ func _physics_process(delta: float) -> void:
 	var key_input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if not twin_stick and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		steering=false
+	wish_dir=Vector3.ZERO
 	if not enabled:
 		velocity=Vector3.ZERO
 		reset_sticks()
+		return
+	if hop_t>0.0:
+		hop_t=maxf(0.0,hop_t-delta*1.7)
+		position=hop_from.lerp(hop_dest,smoothstep(0.0,1.0,1.0-hop_t))
+		if not is_boat and terrain_provider!=null and terrain_provider.has_method("get_ground_height"):
+			terrain_y=lerpf(terrain_y,float(terrain_provider.get_ground_height(position.x,position.z)),1.0-exp(-delta*16.0))
+		model.position.y=terrain_y+sin(hop_t*PI)*4.4
+		if is_instance_valid(ground_shadow):ground_shadow.position.y=terrain_y+0.055
+		velocity=Vector3.ZERO
+		if hop_t==0.0:pulse_squash(5.0)
 		return
 	key_input+=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	if key_input.length() > 0.1:
@@ -488,12 +526,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		smooth_steer = Vector3.ZERO
 
+	wish_dir=move_dir*power
 	var target_steer:float=0.0
 	if move_dir != Vector3.ZERO:
 		var speed_cap=minf(max_speed,3.2) if (crossing_slow and not flight and not is_boat) else max_speed
 		var desired=move_dir*speed_cap*power
 		var response=4.4 if flight else (boat_drag if is_boat else 7.6)
-		velocity=velocity.lerp(desired,1-exp(-response*delta))
+		velocity=velocity.lerp(desired,1-exp(-response*accel_mult*delta))
 		var target_angle=atan2(move_dir.x,move_dir.z)
 		target_steer=clampf(angle_difference(rotation.y,target_angle)*1.4,-0.44,0.44)
 		var eff_turn:float=(boat_turn_speed if is_boat else turn_speed)*(1.28 if (twin_stick and right_drift_active) else 1.0)
@@ -513,6 +552,7 @@ func _physics_process(delta: float) -> void:
 	var incoming=velocity
 	bump=maxf(0,bump-delta)
 	wall_contact_t=maxf(0.0,wall_contact_t-delta)
+	if wall_contact_t<=0.0:wall_layer=0
 	# Apply the rebound once. Steering and drag take over on subsequent ticks.
 	velocity+=kick
 	velocity.y=0
@@ -529,10 +569,14 @@ func _physics_process(delta: float) -> void:
 			if strength>max_strength:
 				max_strength=strength
 				best_normal=normal
+				var hit_body=get_slide_collision(i).get_collider()
+				wall_layer=hit_body.collision_layer if hit_body is CollisionObject3D else 0
 			if velocity.dot(normal)<0.0:
 				velocity=velocity.slide(normal)
 		if max_strength>3.6 and bump<=0.04 and wall_contact_t<=0.0 and best_normal!=Vector3.ZERO:
-			kick=best_normal*minf(2.6,0.2*max_strength)
+			kick=best_normal*minf(2.6,0.2*max_strength)*(1.0-wall_guard)
+			if wall_guard>0.0 and velocity.length()>0.3:
+				velocity=velocity.normalized()*lerpf(velocity.length(),incoming.length(),wall_guard)
 			bump=.26
 			spring=minf(4.5,max_strength*.42)
 			pitch_rate=-1.15
@@ -548,7 +592,7 @@ func _physics_process(delta: float) -> void:
 			if align>0.30 and align<0.93:
 				_corner_glide_assist(move_dir,best_normal,delta)
 	velocity.y=0
-	var clamped:Vector3=position.clamp(Vector3(-376.0,0,-76.0),Vector3(-224.0,0,76.0)) if dino_bounds else (position.clamp(Vector3(-76.0,0,-376.0),Vector3(76.0,0,-224.0)) if moon_bounds else (position.clamp(Vector3(222.0,0,-78.0),Vector3(378.0,0,78.0)) if is_boat else position.clamp(Vector3(-42.5,0,-42.5),Vector3(132.5,0,132.5))))
+	var clamped:Vector3=clamp_to_world(position)
 	if clamped.x!=position.x:velocity.x=0.0
 	if clamped.z!=position.z:velocity.z=0.0
 	position=clamped
@@ -582,7 +626,7 @@ func _physics_process(delta: float) -> void:
 	pitch_rate+=((wanted_pitch-pitch)*145-17*pitch_rate)*delta
 	pitch+=pitch_rate*delta
 	if flight:
-		var target_alt:=terrain_y+0.25 if landed else (maxf(0.0,terrain_y)+5.8+.19*sin(Time.get_ticks_msec()*.0032))
+		var target_alt:=terrain_y+0.25 if landed else (maxf(0.0,terrain_y)+hover_alt+.19*sin(Time.get_ticks_msec()*.0032))
 		model.position.y=lerpf(model.position.y,target_alt,1.0-exp(-delta*6.5))
 		model.rotation.x=0.0 if landed else pitch
 	elif is_boat:
@@ -599,7 +643,7 @@ func _physics_process(delta: float) -> void:
 		spring+=(-132*lift-11*spring)*delta
 		lift+=spring*delta
 		var idle_bob:=sin(Time.get_ticks_msec()*0.007)*0.022 if spd<0.25 else 0.0
-		var jump_h:float=(23.0 if low_gravity else 12.0)*jumping*(1-jumping)
+		var jump_h:float=(23.0 if low_gravity else 12.0)*jump_power*jumping*(1-jumping)
 		model.position.y=terrain_y+jump_h+maxf(-.075,lift)+sin(distance*1.76)*.033*minf(1,spd/6)+idle_bob
 		model.rotation.x=slope_pitch+pitch-sin(jumping*TAU)*.19
 	# Critically damped squash-and-stretch spring for silky toy-vehicle feel

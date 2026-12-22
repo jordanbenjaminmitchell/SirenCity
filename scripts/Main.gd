@@ -64,6 +64,7 @@ func _ready():
 	ui.size=Vector2(1280,720)
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.draw.connect(paint)
+	_build_overlay()
 	setup_town()
 	town.add_child(district)
 	district.build(self)
@@ -100,20 +101,27 @@ func _ready():
 	train.add_child(train_col)
 	train.position=Vector3(train_x,0,31)
 	train.reset_physics_interpolation()
+	add_child(job_voice)
+	town.add_child(train_jobs)
+	train_jobs.setup(self,toys)
 	town.add_child(props)
 	props.hide()
 	town.add_child(crossings)
 	crossings.build(toys)
 	build_walkers()
+	town_anims=town.find_children("*","AnimationPlayer",true,false)
+	town.visibility_changed.connect(_rest_town_anims)
 	combine_static()
 	add_child(burst)
 	burst.volume_db=-11
 	for kind in ["pop","splash","clank"]:
 		burst_cache[kind]=load("res://audio/"+kind+".wav")
+	get_tree().quit_on_go_back=false
+	_queue_warm_up()
 	open_title()
 func collect_static(node,groups):
 	for child in node.get_children():
-		if child==car or child==beacon or child==town or child==harbor_world or child==moon_world or child==dino_world or child==gp or child.has_meta("glb_model"):continue
+		if child==car or child==beacon or child==town or child==harbor_world or child==moon_world or child==dino_world or child==gp or child==toybox.fx_root or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
 			if not (child.material_override is StandardMaterial3D):continue
 			var key=child.mesh.get_class()
@@ -209,8 +217,18 @@ func box(x,y,w,h,c,r=24):
 		b.set_corner_radius_all(r)
 		box_cache[key]=b
 	ui.draw_style_box(b,Rect2(x,y,w,h))
+var fit_cache:Dictionary={}
+# Largest font size up to `size` that fits `words` in width w, so text shrinks instead of being cut off.
+func fit_size(words:String,w:float,size:int,smallest:int=12)->int:
+	var key:=words+"|"+str(int(w))+"|"+str(size)
+	if fit_cache.has(key):return fit_cache[key]
+	if fit_cache.size()>600:fit_cache.clear()
+	var fitted:=size
+	while fitted>smallest and ThemeDB.fallback_font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>w:fitted-=1
+	fit_cache[key]=fitted
+	return fitted
 func label(words,x,y,w,size,c=cream):
-	ui.draw_string(ThemeDB.fallback_font,Vector2(x,y),words,HORIZONTAL_ALIGNMENT_CENTER,w,size,Color(c))
+	ui.draw_string(ThemeDB.fallback_font,Vector2(x,y),words,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(str(words),w,int(size)),Color(c))
 func btn(x,y,w,h,icon,title,fn,color=cream):
 	var b=Button.new()
 	b.focus_mode=Control.FOCUS_NONE
@@ -229,7 +247,7 @@ func btn(x,y,w,h,icon,title,fn,color=cream):
 		b.add_theme_stylebox_override(state,style)
 	b.draw.connect(func():
 		if icon=="":
-			b.draw_string(ThemeDB.fallback_font,Vector2(0,h/2+8),title,HORIZONTAL_ALIGNMENT_CENTER,w,22,Color(ink))
+			b.draw_string(ThemeDB.fallback_font,Vector2(0,h/2+8),title,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(title,w-12,22),Color(ink))
 		elif icon.length()>1:
 			var width=minf(w-10,(h-36)*1.35)
 			var top_offset=maxf(0,(h-width/1.35-36)/2)
@@ -237,13 +255,24 @@ func btn(x,y,w,h,icon,title,fn,color=cream):
 			b.draw_circle(Vector2.ZERO,width*.32,Color("28456320"))
 			b.draw_set_transform(Vector2.ZERO)
 			b.draw_texture_rect(art(icon),Rect2((w-width)/2,top_offset,width,width/1.35),false)
-			b.draw_string(ThemeDB.fallback_font,Vector2(0,h-17),title,HORIZONTAL_ALIGNMENT_CENTER,w,20 if w<210 else 25,Color(ink))
+			b.draw_string(ThemeDB.fallback_font,Vector2(0,h-17),title,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(title,w-10,20 if w<210 else 25),Color(ink))
 		else:
 			var side=minf(h-22,76)
+			if title and (h>=130 or (h>=64 and (w<130 or fit_size(title,w-side-32,22)<20))):
+				# No room beside the icon: put the words underneath it.
+				var text_size:=fit_size(title,w-12,22 if h>=130 else 16)
+				side=minf(h-text_size-(44 if h>=130 else 18),84)
+				var top:float=(h-side-text_size-8)/2-1
+				b.draw_texture_rect(art(icon),Rect2((w-side)/2,top,side,side),false)
+				b.draw_string(ThemeDB.fallback_font,Vector2(0,top+side+text_size+3),title,HORIZONTAL_ALIGNMENT_CENTER,w,text_size,Color(ink))
+				return
 			var left=18 if title else (w-side)/2
 			b.draw_texture_rect(art(icon),Rect2(left,(h-side)/2,side,side),false)
-			if title:b.draw_string(ThemeDB.fallback_font,Vector2(side+20,h/2+10),title,HORIZONTAL_ALIGNMENT_CENTER,w-side-32,22,Color(ink))
+			if title:b.draw_string(ThemeDB.fallback_font,Vector2(side+20,h/2+10),title,HORIZONTAL_ALIGNMENT_CENTER,w-side-32,fit_size(title,w-side-32,22),Color(ink))
 	)
+	b.pivot_offset=b.size/2
+	b.button_down.connect(func():b.create_tween().tween_property(b,"scale",Vector2.ONE*0.92,0.05))
+	b.button_up.connect(func():b.create_tween().tween_property(b,"scale",Vector2.ONE,0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	b.pressed.connect(fn)
 	ui.add_child(b)
 	return b
@@ -266,7 +295,8 @@ var builder_tab:int=0
 var builder_test_t:float=0.0
 var train_throttle:float=0.0
 var train_speed:float=0.0
-var train_station_idx:int=0
+var train_jobs=preload("res://scripts/TrainJobs.gd").new()
+var train_btn_key:String=""
 var train_rescues:int=0
 var train_bell_cd:float=0.0
 const TRAIN_STATIONS:Array=[
@@ -289,6 +319,7 @@ var shot_busy=false
 var photo_note=0.0
 var props=preload("res://scripts/JobProps.gd").new()
 var crossings=preload("res://scripts/Crossings.gd").new()
+const QuestKit=preload("res://scripts/QuestKit.gd")
 const Walker=preload("res://scripts/Sidewalk.gd")
 const Walker3D=preload("res://scripts/Walker3D.gd")
 var trail=[]
@@ -387,8 +418,13 @@ func clear():
 	steer_release_t=0.0
 	retract_nodes.clear()
 	stage="idle"
+	job_voice.clear()
+	job_wait=0.0
+	_set_town_hazards(true)
+	train_jobs.clear()
 	VoiceManager.stop()
 	wipe()
+	cam.rotation_degrees.y=0.0
 	if is_instance_valid(preview):preview.hide();preview.queue_free()
 	if is_instance_valid(shop_bay):shop_bay.hide();shop_bay.queue_free()
 	shop_bay=null
@@ -415,6 +451,172 @@ func clear():
 	gp.deactivate()
 	soundscape.set_silent()
 	set_weather(0)
+# Drawn above every button: screen fades and the sticker pop
+var overlay:=Control.new()
+var veil:float=0.0
+var seen_scene:String=""
+var pop_icon:String=""
+var pop_t:float=0.0
+const POP_TIME:=2.6
+func _build_overlay():
+	var layer:=CanvasLayer.new()
+	layer.layer=5
+	add_child(layer)
+	layer.add_child(overlay)
+	overlay.size=Vector2(1280,720)
+	overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	overlay.draw.connect(_paint_overlay)
+func _scene_group()->String:
+	if stage in ["drive","swap"]:return "drive"+str(mode)
+	if stage in ["action","win"]:return "action"
+	if stage in ["settings","transfer","players","name","album","missions","stickers","garage","title"]:return "menu"
+	return stage
+func _overlay_tick(dt:float):
+	var now:=_scene_group()
+	if now!=seen_scene:
+		if seen_scene!="":veil=1.0
+		seen_scene=now
+	var busy:bool=veil>0.0 or pop_t>0.0
+	veil=maxf(0.0,veil-dt*3.6)
+	pop_t=maxf(0.0,pop_t-dt)
+	if busy:overlay.queue_redraw()
+func _paint_overlay():
+	if veil>0.0:overlay.draw_rect(Rect2(-200,-200,1680,1120),Color(0.07,0.2,0.34,smoothstep(0.0,1.0,veil)))
+	if pop_t<=0.0:return
+	var t:=POP_TIME-pop_t
+	var grow:=clampf(t/0.35,0.0,1.0)
+	var size:=1.0+sin(grow*PI)*0.35 if grow<1.0 else 1.0+sin(t*6.0)*0.03
+	size*=smoothstep(0.0,1.0,minf(grow*1.6,1.0))
+	var fly:=smoothstep(0.0,1.0,clampf((t-1.9)/0.7,0.0,1.0))
+	var at:=Vector2(640,300).lerp(Vector2(640,-120),fly)
+	overlay.draw_set_transform(at,sin(t*3.0)*0.08,Vector2.ONE*size)
+	for i in 12:
+		var ray:=Vector2.RIGHT.rotated(i*TAU/12+t*0.7)
+		overlay.draw_line(ray*120,ray*172,Color("ffcf44"),12,true)
+	overlay.draw_circle(Vector2(0,6),122,Color("0d274588"))
+	overlay.draw_circle(Vector2.ZERO,120,Color.WHITE)
+	overlay.draw_circle(Vector2.ZERO,106,Color("6df3c8"))
+	var tex:Texture2D=art(pop_icon)
+	var box_size:=Vector2(150,150)
+	if pop_icon.length()>1:box_size=Vector2(176,130)
+	overlay.draw_texture_rect(tex,Rect2(-box_size/2,box_size),false)
+	overlay.draw_set_transform(Vector2.ZERO)
+
+const BOOK:=[["town","🚨"],["dino","🦖"],["moon","🚀"],["bay","⛵"],["train","🚂"]]
+func book_total()->int:
+	var n:=0
+	for b in BOOK:n+=book_ids(b[0]).size()
+	return n
+func book_ids(world:String)->Array:
+	QuestKit.info(world,"")
+	return QuestKit._catalog.get(world,{}).keys()
+func sticker_icon(world:String,id:String)->String:
+	return id if world=="town" else str(QuestKit.info(world,id)["icon"])
+# True when this finished game earned a new sticker
+func give_sticker(world:String,id:String)->bool:
+	if not book_ids(world).has(id) or not gm.add_sticker(world,id):return false
+	pop_icon=sticker_icon(world,id)
+	pop_t=POP_TIME
+	if gm.sticker_count(world)>=book_ids(world).size():
+		gm.total_stars+=5
+		gm.save_profile()
+		book_done=world
+	return true
+var book_done:String=""
+# Every mini-game ends here: praise, plus a sticker the first time
+func finish_minigame(world:String,id:String):
+	if give_sticker(world,id):
+		VoiceManager.speak(str(QuestKit.info("stickers","page" if book_done==world else "new")["say"]))
+		if book_done==world:car.sound("07_party_kazoo.wav")
+		book_done=""
+	else:VoiceManager.named("Great work, {kid}!")
+var book_page:String="town"
+func open_stickers(page_id:String=""):
+	var arriving:bool=stage!="stickers"
+	clear()
+	stage="stickers"
+	if page_id!="":book_page=page_id
+	btn(26,18,96,82,"🏡","",open_title)
+	for i in BOOK.size():
+		btn(26,126+i*114,140,102,BOOK[i][1],"%d/%d"%[gm.sticker_count(BOOK[i][0]),book_ids(BOOK[i][0]).size()],open_stickers.bind(BOOK[i][0]),yellow if book_page==BOOK[i][0] else cream)
+	var ids:=book_ids(book_page)
+	var cols:int=7 if ids.size()>8 else 4
+	var rows:int=ceili(float(ids.size())/cols)
+	var w:float=1060.0/cols
+	var h:float=minf(570.0/rows,250.0)
+	for i in ids.size():
+		var id:String=ids[i]
+		var got:bool=gm.has_sticker(book_page,id)
+		var b:Button=btn(190+(i%cols)*w,126+(i/cols)*h,w-12,h-14,sticker_icon(book_page,id),"" if book_page!="town" else str(gm.get_vehicle_info(id).get("name",id)),play_sticker.bind(book_page,id),mint if got else "7f97b3")
+		if not got:b.modulate=Color(1,1,1,0.8)
+	if arriving:VoiceManager.speak(str(QuestKit.info("stickers","book")["say"]))
+# Tapping a picture plays that game
+func play_sticker(world:String,id:String):
+	gm.haptic(18)
+	match world:
+		"moon":
+			garage(7)
+			pick("moon_rover")
+			moon_world.play_now(id)
+		"dino":
+			garage(8)
+			pick("safari_jeep")
+			dino_world.play_now(id)
+		"bay":
+			garage(4)
+			var b_pick:String="fire_boat"
+			match id:
+				"tow":b_pick="tug_boat"
+				"mail":b_pick="mail_ferry"
+				"ring":b_pick="coast_guard_boat"
+				"slalom":b_pick="police_boat"
+				"cleanup","treasure":b_pick="hovercraft"
+			pick(b_pick)
+			harbor_world.play_now(id)
+		"train":
+			start_train_mode()
+			train_jobs.start(id,1.6)
+		_:
+			garage(2)
+			pick(id)
+			jobs_said.erase(id)
+
+# Get slow first-time loads out of the way on the title screen, a little each frame
+var warm_list:Array=[]
+func _warm_tick():
+	if warm_list.is_empty():return
+	var job=warm_list.pop_back()
+	if job[0]=="art":art(job[1])
+	elif job[0]=="horn":
+		if not car.horn_cache.has(job[1]):car.horn_cache[job[1]]=load("res://audio/horns/"+job[1])
+	elif job[0]=="wheel":_make_color_wheel()
+	elif job[0]=="truck":
+		var probe:=Node3D.new()
+		toys.truck(probe,job[1],{})
+		probe.free()
+func _queue_warm_up():
+	warm_list.append(["wheel",""])
+	for t in gm.VEHICLE_CATALOG.keys()+gm.get_boat_vehicles()+["custom_truck","safari_jeep","moon_rover","space_shuttle"]:
+		warm_list.append(["truck",t])
+	for f in ["07_party_kazoo.wav","13_dino_roar.wav","15_slide_whistle_up.wav","05_duck_quack.wav","03_awooga.wav","16_tuba_oompah.wav"]:warm_list.append(["horn",f])
+	for t in gm.VEHICLE_CATALOG.keys()+gm.get_boat_vehicles()+["custom_truck","safari_jeep","moon_rover","space_shuttle"]:warm_list.append(["art",t])
+
+# Android's back swipe used to close the game mid-drive. Now it steps back through menus and is ignored while driving.
+var quit_ask_t:float=0.0
+func _notification(what):
+	if what!=NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree():return
+	match stage:
+		"title":
+			if quit_ask_t>0.0:get_tree().quit()
+			else:quit_ask_t=2.5
+		"drive","swap","action","train","gp_race","gp_draft","handoff":pass
+		"garage","stickers","builder","gp_pick":open_title()
+		"gp_museum":open_gp_pick(false)
+		"transfer":settings()
+		"name":switch_kid()
+		"shop":leave_shop()
+		"album":garage(3)
+		_:garage(mode)
 func open_title():
 	MusicManager.set_carnival_proximity(0.0,1.0)
 	harbor_world.deactivate()
@@ -431,11 +633,10 @@ func open_title():
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
 	btn(390,468,500,118,"⭐","PLAY SIREN CITY!",garage.bind(0),yellow)
-	btn(48,604,224,84,"🏁","Grand Prix",open_gp_pick,"ff66b2")
-	btn(288,604,224,84,"🛠","Build Truck",open_truck_builder.bind(0),"ffd440")
-	btn(528,604,224,84,"⛵","Boats",garage.bind(4),"72e1ff")
-	btn(768,604,224,84,"🚂","Drive Train",start_train_mode,"ff832a")
-	btn(1008,604,224,84,"🛞","Free Drive",garage.bind(2),mint)
+	btn(140,478,226,98,"🌟","Stickers",open_stickers.bind(""),"ffdfef")
+	btn(914,478,226,98,"🎨","Paint",garage.bind(3),"ffdfef")
+	var row:=[["🛞","Free Drive",garage.bind(2),mint],["🦖","Dinos",garage.bind(8),"a6df95"],["🚀","Moon",garage.bind(7),"c9a7ff"],["⛵","Boats",garage.bind(4),"72e1ff"],["🚂","Drive Train",start_train_mode,"ff832a"],["🛠","Build Truck",open_truck_builder.bind(0),"ffd440"],["🏁","Grand Prix",open_gp_pick,"ff9ebb"]]
+	for i in row.size():btn(26+i*176,596,170,100,row[i][0],row[i][1],row[i][2],row[i][3])
 	VoiceManager.named("Welcome, {kid}!")
 
 func open_gp_pick(speak_intro:bool=true):
@@ -457,7 +658,7 @@ func open_gp_pick(speak_intro:bool=true):
 	var flt_lbl:String="🚨 Trucks" if gp_boats_tab else "⛵ Boats"
 	btn(554,18,166,78,"🚨" if gp_boats_tab else "⛵",flt_lbl,func():gp_boats_tab=not gp_boats_tab;gm.haptic(16);open_gp_pick(false),"72e1ff" if not gp_boats_tab else yellow)
 	var tr_icon:String="🏆"
-	var tr_lbl:String="6-Cup"
+	var tr_lbl:String="8-Cup"
 	if gp.selected_track_idx>=0 and gp.selected_track_idx<gp.tracks.size():
 		var trd:Dictionary=gp.tracks[gp.selected_track_idx]
 		tr_icon=str(trd.get("icon","🏁"))
@@ -491,6 +692,7 @@ func open_gp_museum():
 
 func start_gp_cup(v_type:String):
 	gp.cup_race_num=1 if gp.selected_track_idx<0 else (gp.selected_track_idx+1)
+	gp.cup_start_race=gp.cup_race_num
 	gp.cup_points=0
 	gp.cup_trophy_tier=""
 	gp.endless_mode=false
@@ -522,8 +724,16 @@ func start_gp_race(v_type:String,track_i:int=-1):
 	_update_gp_item_button(true)
 	weather_button()
 	set_weather(int(gp.active_forecast.get("weather_idx",weather)))
-	if gp.is_moon_track:
-		_apply_moon_lighting()
+	_set_town_hazards(gp.is_water_track or gp.is_moon_track or gp.is_dino_track)
+
+# The train and traffic only move in the driving modes. Left parked on a race circuit they were solid walls.
+func _set_town_hazards(on:bool):
+	train.visible=on
+	train.collision_layer=4 if on else 0
+	for a in district.traffic:
+		a[0].visible=on
+		a[0].collision_layer=4 if on else 0
+	if not on:crossings.tick(10.0,-200.0,clock,car)
 
 func _update_gp_item_button(force:bool=false):
 	if stage!="gp_race" or gp.state=="finished":return
@@ -557,7 +767,7 @@ func on_gp_race_finished():
 		else:
 			btn(924,566,240,108,"🏡","Garage",garage.bind(0),cream)
 	else:
-		btn(90,566,340,106,"⚡","Endless Gauntlet (R7+)",func():gp.endless_mode=true;open_gp_draft(true),"c084fc")
+		btn(90,566,340,106,"⚡","Endless Gauntlet (R9+)",func():gp.endless_mode=true;open_gp_draft(true),"c084fc")
 		btn(450,566,246,106,"🏆","Trophy Room",open_gp_museum,yellow)
 		btn(716,566,246,106,"🏁","New Cup!",open_gp_pick,mint)
 		btn(982,566,210,106,"🏡","Garage",garage.bind(0),cream)
@@ -580,7 +790,7 @@ func open_gp_draft(roll_fresh:bool=true):
 		var b:Button=btn(cx,162,356,374,str(u["icon"]),str(u["name"]),func():
 			gm.haptic(28)
 			car.sound("20_trumpet_charge.wav")
-			gp.pick_upgrade(uid)
+			gp.pick_upgrade(uid,false)
 			start_gp_race(gp.player_vehicle)
 		,col)
 		b.pivot_offset=b.size/2
@@ -610,8 +820,8 @@ func start_train_mode():
 	train.position=Vector3(train_x,0,31)
 	train.reset_physics_interpolation()
 	beacon.show()
-	var st_x:float=float(TRAIN_STATIONS[train_station_idx]["x"])
-	beacon.position=Vector3(st_x,0.18,31.0)
+	train_jobs.start("passengers",1.6)
+	beacon.position=Vector3(train_jobs.target_x(),0.18,31.0)
 	cam.size=20.0
 	cam.rotation_degrees.x=-44
 	btn(22,20,88,82,"🏡","",garage.bind(0))
@@ -623,32 +833,33 @@ func start_train_mode():
 	btn(210,582,158,104,"🛑","Stop",func():train_throttle=0.0;gm.haptic(16),cream)
 	btn(382,582,172,104,"➡","Chug!",func():train_throttle=1.0;gm.haptic(16),mint)
 	btn(568,582,178,104,"⚡","Fast!",func():train_throttle=1.8;gm.haptic(18),yellow)
-	train_action_btn=btn(766,582,254,104,"⭐","Pick Up!",train_pickup_station,mint)
+	train_btn_key=""
+	_update_train_button()
 	btn(1036,582,216,104,"🔔","Whistle!",train_blast_whistle,"ffcf44")
 	train_blast_whistle()
 
 func train_blast_whistle():
 	soundscape.play_whistle()
+	train_jobs.whistle()
 	gm.haptic(26)
 	toybox.spawn_splash(Vector3(train_x-3.0,3.8,31.0),"ffffff",9)
 	zones.on_horn_honked(Vector3(train_x,0,31))
 
 func train_pickup_station():
-	var st_x:float=float(TRAIN_STATIONS[train_station_idx]["x"])
-	if absf(train_x-st_x)<9.5:
-		train_rescues+=1
-		train_station_idx=(train_station_idx+1)%TRAIN_STATIONS.size()
-		var nxt_x:float=float(TRAIN_STATIONS[train_station_idx]["x"])
-		beacon.position=Vector3(nxt_x,0.18,31.0)
-		gm.total_stars+=1
-		if gm.turn_taking:gm.team_rescues+=1
-		gm.save_profile()
-		gm.haptic(38)
-		toybox.spawn_confetti_3d(Vector3(train_x,2.6,31.0))
-		soundscape.play_whistle()
-		VoiceManager.named("Great work, {kid}!")
-	else:
+	if not train_jobs.act():
 		train_blast_whistle()
+	_update_train_button()
+
+func _update_train_button():
+	var face:Array=train_jobs.button()
+	var key:=str(face[0])+str(face[1])
+	if key!=train_btn_key or not is_instance_valid(train_action_btn):
+		train_btn_key=key
+		if is_instance_valid(train_action_btn):
+			train_action_btn.hide()
+			train_action_btn.queue_free()
+		train_action_btn=btn(766,582,254,104,face[0],face[1],train_pickup_station,mint)
+	train_action_btn.modulate=Color("fff2a1") if face[2] else Color("cfe3f8")
 
 func garage(m):
 	if m==5:
@@ -682,6 +893,7 @@ func garage(m):
 	btn(32,18,312,76,"👥",gm.kid,switch_kid,mint if gm.slot=="Ezra" else "85cfff")
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
+	btn(700,16,124,82,"🌟","★ "+str(gm.total_stars),open_stickers.bind(""),"ffdfef")
 	for i in 9:
 		btn(26+122*i,111,116,80,["🚨","🚧","🛞","🎨","⛵","🚂","🏁","🚀","🦖"][i],["Rescue","Build","Free","Paint","Boats","Train","Race","Moon","Dinos"][i],garage.bind(i),yellow if mode==i else cream)
 	btn(1134,111,110,80,"🚓","",patrol,yellow)
@@ -691,9 +903,9 @@ func garage(m):
 	elif mode==3:
 		btn(76,605,356,88,"🏆","My truck photos",open_album,mint)
 		btn(462,605,356,88,"🛠","Build Super-Truck!",open_truck_builder.bind(0),yellow)
-		var b_lbl:String="🚨 Paint Trucks (15)" if paint_boats_tab else "⛵ Paint Boats (6)"
+		var b_lbl:String="🚨 Paint Trucks (18)" if paint_boats_tab else "⛵ Paint Boats (6)"
 		btn(848,605,356,88,"⛵" if not paint_boats_tab else "🚨",b_lbl,func():paint_boats_tab=not paint_boats_tab;gm.haptic(16);garage(3),"72e1ff" if not paint_boats_tab else yellow)
-	var fleet_list:Array=gm.get_dino_vehicles() if m==8 else (gm.get_space_vehicles() if m==7 else (gm.get_boat_vehicles() if (m==4 or (m==3 and paint_boats_tab)) else (gm.get_mode_vehicles() if m<2 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys() if m==2 else gm.VEHICLE_CATALOG.keys()))))
+	var fleet_list:Array=gm.get_dino_vehicles() if m==8 else (gm.get_space_vehicles() if m==7 else (gm.get_boat_vehicles() if (m==4 or (m==3 and paint_boats_tab)) else (gm.get_mode_vehicles() if m<2 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys() if m==2 else ["safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys()))))
 	grid(fleet_list,pick,315 if m<2 else 212,365 if m<2 else (380 if m==3 else 464))
 func grid(fleet,callback,y,h):
 	var cols=8 if fleet.size()>14 else (7 if fleet.size()>10 else (3 if fleet.size()==6 else 5))
@@ -743,6 +955,8 @@ func open_turn_handoff(from_free:bool=false):
 	var saved_v:String=car.vehicle_type if is_instance_valid(car) else "fire_truck"
 	clear()
 	gm.advance_turn()
+	zones.restore_stars()
+	apply_power()
 	stage="handoff"
 	handoff_timer=0.0
 	gm.haptic(28)
@@ -760,6 +974,9 @@ func open_turn_handoff(from_free:bool=false):
 				town.hide()
 				harbor_world.activate(saved_v)
 				start_drive(saved_v)
+			elif mode==7 or mode==8:
+				stage="garage"
+				pick(saved_v)
 			else:
 				town.show()
 				start_drive(saved_v)
@@ -814,10 +1031,47 @@ func settings():
 	btn(378,336,244,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream)
 	btn(636,336,244,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),func():gm.toggle_turn_taking();gm.haptic(18);settings(),mint if gm.turn_taking else cream)
 	btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint)
-	btn(294,600,692,85,"⚡","Battery saver   "+("ON  •  30 fps" if gm.profile.get("eco",false) else "OFF  •  60 fps"),toggle_setting.bind("eco"),cream)
+	btn(294,600,338,85,"⚡","Battery saver "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream)
+	btn(648,600,338,85,"💾","Move progress",open_transfer,"72e1ff")
 	var b=btn(292,472,696,88,"🔓" if gm.profile.all else "🔒","Hold 3 seconds • "+("Use star unlocks" if gm.profile.all else "Unlock all"),func():pass,yellow)
 	b.button_down.connect(func():secret=true;parent_time=0)
 	b.button_up.connect(func():secret=false)
+var transfer_note:String=""
+var transfer_bundle:Dictionary={}
+# Grown-up screen: copy every player's progress as a text code, or paste one from another device
+func open_transfer(note:String=""):
+	clear()
+	stage="transfer"
+	transfer_note=note
+	btn(28,22,94,86,"⬅","",settings)
+	if transfer_bundle.is_empty():
+		btn(120,170,1040,110,"📤","Copy my progress code",func():
+			DisplayServer.clipboard_set(gm.export_code())
+			gm.haptic(20)
+			open_transfer("Copied! Paste it into a message or note, then open that on the other device.")
+		,mint)
+		btn(120,310,1040,110,"📥","Paste a progress code",func():
+			transfer_bundle=gm.read_code(DisplayServer.clipboard_get())
+			open_transfer("That doesn't look like a whole Siren City code. Copy the entire message and try again." if transfer_bundle.is_empty() else "")
+		,yellow)
+		if gm.can_undo_import():
+			btn(120,450,1040,90,"🔄","Undo the last paste",func():
+				var ok:bool=gm.undo_import()
+				apply_power()
+				open_transfer("Back to how it was before." if ok else "Couldn't undo. Nothing was changed.")
+			,cream)
+	else:
+		btn(120,520,500,110,"❌","Keep what's here",func():transfer_bundle={};open_transfer(),cream)
+		var b=btn(660,520,500,110,"✅","Hold 3 seconds to replace",func():pass,yellow)
+		b.button_down.connect(func():secret=true;parent_time=0)
+		b.button_up.connect(func():secret=false)
+func finish_transfer():
+	secret=false
+	parent_time=0
+	var ok:bool=gm.import_bundle(transfer_bundle)
+	transfer_bundle={}
+	apply_power()
+	open_transfer("Done! Progress moved to this device." if ok else "Something went wrong saving. Please try again.")
 func toggle_setting(key):
 	gm.profile[key]=not gm.profile.get(key,false)
 	apply_power()
@@ -833,6 +1087,7 @@ func pick(t):
 		turntable_spin=true
 		tab=0
 		page=0
+		paint_undo.clear()
 		shop()
 		return
 	if mode<2 and t!=s.vehicle_type:
@@ -944,6 +1199,7 @@ func start_drive(t):
 		_register_retract(btn(1150,20,104,82,"🚓","",convoy,mint),Vector2(240,-60))
 		if t in ["police_car","ambulance"]:
 			for i in 8:spawn_person(i==0)
+			say_town_job(4.4)
 		update_unified_action_button(true)
 		set_weather(weather)
 func _register_retract(b:Button,offset:Vector2)->Button:
@@ -1067,7 +1323,7 @@ func on_unified_action():
 		toybox.trigger_equipment()
 	update_unified_action_button(true)
 func follow(dt=0.0):
-	cam.rotation_degrees.x=-50
+	cam.rotation_degrees=Vector3(-50,0,0)
 	cam.size=23 if car.flight else 18.8
 	var anchor=car.get_global_transform_interpolated().origin if dt>0 else car.position
 	if dt==0 or camera_focus.distance_to(anchor)>9:
@@ -1078,6 +1334,10 @@ func follow(dt=0.0):
 		cam_lead=cam_lead.lerp(car.velocity*0.05,1.0-exp(-dt*6.0))
 		camera_focus=camera_focus.lerp(anchor+cam_lead,1.0-exp(-dt*11.0))
 	cam.position=camera_focus+Vector3(0,23.835+car.terrain_y*0.65+(1.3 if car.flight else 0.0),20)
+	var launch:float=smoothstep(0.0,1.0,moon_world.launch_view())
+	if launch>0.0:
+		cam.size=lerpf(cam.size,46.0,launch)
+		cam.position=cam.position.lerp(Vector3(-40.0,52.0,-312.0),launch)
 func open_swap():
 	if stage!="drive" or jail_time>0 or hospital_time>0:return
 	hud_retract=0.0
@@ -1102,13 +1362,8 @@ func swap_to(t):
 		update_unified_action_button(true)
 	else:
 		start_drive(t)
-		if mode==4:
-			harbor_world.activate(t)
-		elif mode==7:
-			moon_world.activate(t)
+		if mode==7:
 			_apply_moon_lighting()
-		elif mode==8:
-			dino_world.activate(t)
 		car.play_horn()
 	swaps.clear()
 func _build_shop_garage_bay()->void:
@@ -1202,7 +1457,7 @@ func open_truck_builder(tab_i:int=-1):
 	btn(26,486,96,68,"⬅","",func():turntable_spin=false;turn=wrapf(turn-0.65,-PI,PI);if is_instance_valid(preview):preview.rotation.y=turn)
 	btn(134,486,236,68,"✨","Surprise Me!",func():gm.randomize_custom_truck();car.sound("18_magic_sparkle.wav");gm.haptic(26);toybox.spawn_confetti_3d(Vector3(-10.65,2.6,0));open_truck_builder(builder_tab),"ff66b2")
 	btn(382,486,102,68,"➡","",func():turntable_spin=false;turn=wrapf(turn+0.65,-PI,PI);if is_instance_valid(preview):preview.rotation.y=turn)
-	btn(26,574,224,114,"🛞","Drive!",func():mode=2;town.show();start_drive("custom_truck"),mint)
+	btn(26,574,224,114,"🛞","Drive!",func():mode=2;stage="garage";pick("custom_truck"),mint)
 	btn(262,574,224,114,"🏁","Race GP!",func():start_gp_cup("custom_truck"),yellow)
 	# Right Mix-and-Match Panel: 3 Save Slots + 6 Category Tabs + Part Cards!
 	var cur_slot:int=gm.get_custom_slot()
@@ -1251,6 +1506,16 @@ func open_truck_builder(tab_i:int=-1):
 			var by:int=384+(ai/4)*74
 			btn(bx,by,172,62,"✨" if acol==cur_a else "","",func():gm.set_custom_part("accent",acol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),acol)
 
+func _make_color_wheel():
+	if wheel_texture!=null:return
+	var img=Image.create(288,288,false,Image.FORMAT_RGBA8)
+	for y in 288:
+		for x in 288:
+			var d=Vector2(x-143.5,y-143.5)/143.5
+			var radius=d.length()
+			if radius<=1:img.set_pixel(x,y,Color.from_hsv(fposmod(d.angle()/TAU,1),radius,1.0))
+	wheel_texture=ImageTexture.create_from_image(img)
+
 func shop():
 	MusicManager.set_carnival_proximity(0.0,1.0)
 	clear()
@@ -1262,7 +1527,7 @@ func shop():
 	preview=Node3D.new()
 	preview.physics_interpolation_mode=Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(preview)
-	preview.position=Vector3(-10.65,1.6 if selected.ends_with("helicopter") else 0.84,0)
+	preview.position=Vector3(-10.65,1.6 if (selected.ends_with("helicopter") or selected=="space_shuttle") else 0.84,0)
 	preview.rotation.y=turn
 	preview.scale=Vector3.ONE*1.94
 	toys.truck(preview,selected,draft)
@@ -1275,14 +1540,7 @@ func shop():
 		btn(522+i*184,25,174,78,["🎨","📣","👑","✨"][i],["Paint","Horn","Top","Decal"][i],set_tab.bind(i),yellow if i==tab else cream)
 	var item=gm.item(selected)
 	if tab==0:
-		if wheel_texture==null:
-			var img=Image.create(288,288,false,Image.FORMAT_RGBA8)
-			for y in 288:
-				for x in 288:
-					var d=Vector2(x-143.5,y-143.5)/143.5
-					var radius=d.length()
-					if radius<=1:img.set_pixel(x,y,Color.from_hsv(fposmod(d.angle()/TAU,1),radius,1.0))
-			wheel_texture=ImageTexture.create_from_image(img)
+		_make_color_wheel()
 		btn(35,424,96,68,"⬅","",rotate_preview.bind(-1))
 		var gold_ready:bool=(zones.secrets_found>=4 or gm.profile.all)
 		btn(141,424,248,68,"👑" if gold_ready else "🔒","Gold Paint!" if gold_ready else ("Gold %d/4"%zones.secrets_found),apply_gold_fill,yellow if gold_ready else "98aabc")
@@ -1290,10 +1548,8 @@ func shop():
 		for i in paint_colors.size():
 			var color=paint_colors[i]
 			btn(1002+i%3*80,177+i/3*73,68,61,"","",brush_color.bind(color),color)
-		btn(535,498,170,66,"🎨","Fill All",fill_all_vehicle,yellow)
-		btn(715,498,170,66,"🌈","Rainbow",apply_rainbow_fill,"ff99cc")
-		btn(895,498,166,66,"💾","Save",save_skin,mint)
-		btn(1071,498,176,66,"⭐","Original",equip.bind(-1),cream)
+		var tools:=[["🎨","Fill All",fill_all_vehicle,yellow],["🌈","Rainbow",apply_rainbow_fill,"ff99cc"],["🎁","Surprise!",surprise_paint,"ffd440"],["🔄","Undo",undo_paint,cream],["💾","Save",save_skin,mint],["⭐","Original",equip.bind(-1),cream]]
+		for i in tools.size():btn(535+i*119,498,113,68,tools[i][0],tools[i][1],tools[i][2],tools[i][3])
 		# 10 Fun Patterns row (Zebra, Leopard, Rainbow, Dots, Stars, Flames, Camo, Checkers, Tie-Dye, Hearts)
 		var pat_icons=["🦓","🐆","🌈","🔵","⭐","🔥","🌿","🏁","🌀","❤"]
 		var pat_cols=["fffaf0","f5b942","ff99cc","3ec1f3","acbdff","ff9659","a6df95","e2e8f0","c084fc","fff2f6"]
@@ -1334,7 +1590,7 @@ func leave_shop():
 func drive_painted():
 	if draft!=gm.skin(selected):gm.save_look(selected,draft)
 	cam.rotation_degrees.x=-50
-	mode=2
+	mode=4 if gm.is_boat(selected) else 2
 	stage="garage"
 	pick(selected)
 func set_tab(i):
@@ -1383,7 +1639,38 @@ func select_pattern(pname:String):
 	else:
 		fill_all_vehicle()
 	shop()
+var paint_undo:Array=[]
+func remember_paint():
+	paint_undo.append(draft.duplicate(true))
+	if paint_undo.size()>20:paint_undo.pop_front()
+func undo_paint():
+	if paint_undo.is_empty():
+		car.sound("08_boing_spring.wav")
+		return
+	draft=paint_undo.pop_back()
+	gm.haptic(15)
+	shop()
+const HAPPY_COLORS:=[["ff424b","ffd440","fffaf0"],["27b3ff","ffffff","ff832a"],["a65cef","6df3c8","ffd440"],["f66ec3","72e1ff","fffaf0"],["1fc7a3","ffd440","3e58ed"],["ff832a","283853","ffe894"],["9bdd43","ff66b2","ffffff"]]
+# A new matching color set every tap, sometimes with a pattern
+func surprise_paint():
+	remember_paint()
+	var set_c:Array=HAPPY_COLORS.pick_random().duplicate()
+	set_c.shuffle()
+	var accent:String="pat:"+str(toys.PATTERNS.pick_random()) if randf()<0.45 else set_c[2]
+	draft["fill"]=set_c[0]
+	draft["parts"]={}
+	for mesh in toys.paint_parts(preview):
+		if mesh.has_meta("no_bevel") or not mesh.has_meta("paint_id"):continue
+		var id:=int(mesh.get_meta("paint_id"))
+		if id%4==1:draft.parts[str(id)]=set_c[1]
+		elif id%4==3:draft.parts[str(id)]=accent
+	shop()
+	shop_bounce=1.0
+	gm.haptic(26)
+	car.sound("18_magic_sparkle.wav")
+	toybox.spawn_confetti_3d(Vector3(-10.65,2.6,0))
 func fill_all_vehicle():
+	remember_paint()
 	var val=("pat:"+brush_pattern) if brush_pattern!="" else brush.to_html(false)
 	draft["fill"]=val
 	draft["parts"]={}
@@ -1398,6 +1685,7 @@ func apply_rainbow_fill():
 	fill_all_vehicle()
 	shop()
 func paint_mesh(mesh):
+	if mesh!=paint_target or paint_drag==0:remember_paint()
 	paint_target=mesh
 	if not draft.has("parts"):draft["parts"]={}
 	var val=("pat:"+brush_pattern) if brush_pattern!="" else brush.to_html(false)
@@ -1506,9 +1794,21 @@ const EVENTS={
 	"police_helicopter":["🐶","🔦","Spotlight!"],
 	"medevac_helicopter":["🩹","❤","Air heal!"],
 	"sar_helicopter":["⛵","🧺","Hoist!"],
-	"skycrane_helicopter":["📦","🏗","Air lift!"]
+	"skycrane_helicopter":["📦","🏗","Air lift!"],
+	"custom_truck":["🔥","💧","Spray!"],
+	"safari_jeep":["🐶","❤","Rescue!"],
+	"moon_rover":["📦","🚀","Beam up!"],
+	"space_shuttle":["🧸","🚀","Beam up!"]
 }
 var town=Node3D.new()
+var town_anims:Array=[]
+# Townsfolk and animals only animate while the town is on screen
+func _rest_town_anims():
+	for ap in town_anims:
+		if is_instance_valid(ap):ap.active=town.visible
+	if town.visible:
+		for rig in walker_rigs:
+			if rig.anim_player!=null:rig.anim_player.active=rig.visible
 var buddy
 var train=AnimatableBody3D.new()
 var rollers=[]
@@ -1624,8 +1924,11 @@ func set_weather(i):
 	for rmat in static_road_mats:
 		if rmat is StandardMaterial3D:
 			rmat.roughness=0.26 if i==1 else 0.80
+	# No weather on the Moon: keep its black sky whatever the forecast or weather button says.
+	if moon_world.visible:_apply_moon_lighting()
 var sky_button
 func weather_button():
+	if moon_world.visible:return # no weather on the Moon
 	var glyph="🔁" if zones.auto_cycle else "🌞🌧❄🌙🌈"[weather]
 	var col=yellow if zones.auto_cycle else ("ffdfef" if weather==4 else cream)
 	sky_button=_register_retract(btn(1044,20,92,82,glyph,"",cycle_weather,col),Vector2(240,-60))
@@ -1707,6 +2010,14 @@ func spawn_person(first=false):
 	rig.setup(toys,w,true)
 	rig.position=Vector3(pos.x,0.0,pos.z)
 	people.append([pos,face,w,rig])
+var job_voice=QuestKit.new()
+var job_wait:float=0.0
+var jobs_said:Dictionary={}
+# Tell non-readers what the job is, but only the first two times for each vehicle
+func say_town_job(delay:float=0.2):
+	var t:String=car.vehicle_type
+	jobs_said[t]=int(jobs_said.get(t,0))+1
+	if jobs_said[t]<=2:job_voice.announce(str(QuestKit.info("town",t)["say"]),delay)
 func spawn_event():
 	var t=car.vehicle_type
 	for i in 20:
@@ -1720,6 +2031,7 @@ func spawn_event():
 	active=true
 	beacon.position=Vector3(target.x,target.y+zones.get_ground_height(target.x,target.z),target.z)
 	beacon.show()
+	say_town_job()
 func do_event():
 	if stage!="drive":return
 	if car.vehicle_type in ["police_car","ambulance"]:
@@ -1747,12 +2059,14 @@ func do_event():
 		beacon.hide()
 		reward()
 func pop_sound(t):
-	var kind="splash" if t.begins_with("fire") else ("clank" if t in ["crane","tow_truck","dump_truck","skycrane_helicopter"] else "pop")
+	var kind="splash" if t.begins_with("fire") else ("clank" if t in ["crane","tow_truck","dump_truck","skycrane_helicopter"] else ("splash" if t=="custom_truck" else "pop"))
 	if not burst_cache.has(kind):
 		burst_cache[kind]=load("res://audio/"+kind+".wav")
 	burst.stream=burst_cache[kind]
 	burst.play()
 func reward(line="Great work, {kid}!"):
+	if line=="Great work, {kid}!":finish_minigame.call_deferred("town",car.vehicle_type)
+	else:give_sticker("town",car.vehicle_type)
 	pop_sound(car.vehicle_type)
 	toybox.spawn_confetti_3d(car.position+Vector3(0,1.8,0))
 	gm.total_stars+=1
@@ -1773,7 +2087,7 @@ func build_walkers():
 		var rig=Walker3D.new()
 		walker_root.add_child(rig)
 		rig.setup(toys,w,false)
-		rig.visible=false
+		rig.set_shown(false)
 		walker_rigs.append(rig)
 	for x in [-90,0,90]:
 		for z in [-90,0,90]:
@@ -1785,7 +2099,7 @@ func build_walkers():
 				var rig=Walker3D.new()
 				walker_root.add_child(rig)
 				rig.setup(toys,w,false)
-				rig.visible=false
+				rig.set_shown(false)
 				walker_rigs.append(rig)
 func walk_tick(dt):
 	var hide_even:bool=(mode==2 and car.vehicle_type=="police_car")
@@ -1796,11 +2110,11 @@ func walk_tick(dt):
 		var d2:float=w.pos.distance_squared_to(car.position)
 		if d2<625.0:
 			w.tick(dt,clock,car,district)
-			rig.visible=not (hide_even and i%2==0)
+			rig.set_shown(not (hide_even and i%2==0))
 			if rig.visible:
 				rig.sync_walker(w,dt,clock,false,car.position)
 		else:
-			rig.visible=false
+			rig.set_shown(false)
 	for rider in people:
 		var w=rider[2]
 		var d2:float=w.pos.distance_squared_to(car.position)
@@ -1808,7 +2122,7 @@ func walk_tick(dt):
 			w.tick(dt,clock,car,district)
 			rider[0]=w.pos
 		if rider.size()>3 and is_instance_valid(rider[3]):
-			rider[3].visible=d2<900.0
+			rider[3].set_shown(d2<900.0)
 			if rider[3].visible:
 				rider[3].sync_walker(w,dt,clock,is_amb,car.position)
 func paint_walkers():
@@ -1837,6 +2151,7 @@ func draw_walker(a,w):
 		ui.draw_circle(bubble,22*reaction,Color(cream))
 		pic("🚨",bubble.x,bubble.y,34*reaction)
 func _physics_process(dt):
+	if stage=="drive" or stage=="gp_race":_stuck_tick(dt)
 	if stage!="drive":return
 	if mode==4 or mode==7 or mode==8:return
 	district.traffic_tick(dt,car)
@@ -1868,13 +2183,13 @@ var ball_delay=0.0
 func drive_tick(dt):
 	if mode==8:
 		dino_world.tick(dt,clock)
-		soundscape.tick(dt,car.position,0,train.position,0.0)
+		soundscape.tick(dt,car.position,8,train.position,0.0)
 		toybox.tick_fx(dt)
 		update_unified_action_button()
 		return
 	if mode==7:
 		moon_world.tick(dt,clock)
-		soundscape.tick(dt,car.position,0,train.position,0.0)
+		soundscape.tick(dt,car.position,7,train.position,0.0)
 		toybox.tick_fx(dt)
 		update_unified_action_button()
 		return
@@ -1908,8 +2223,8 @@ func drive_tick(dt):
 		var ball_res=district.resolve_circle(ball_pos,ball_vel,1.1)
 		ball_pos=ball_res[0]
 		ball_vel=ball_res[1]
-		ball_pos.x=clampf(ball_pos.x,-130.0,130.0)
-		ball_pos.z=clampf(ball_pos.z,-130.0,130.0)
+		ball_pos.x=clampf(ball_pos.x,-41.0,131.0)
+		ball_pos.z=clampf(ball_pos.z,-41.0,131.0)
 		ball_pos.y=1.1+absf(sin(clock*5.0))*minf(0.9,ball_vel.length()*0.08)
 		ball_node.position=ball_pos
 		ball_node.rotation.x+=ball_vel.z*dt*0.6
@@ -1958,6 +2273,12 @@ func drive_tick(dt):
 				car.jumping=1
 				car.pulse_squash(-4.5)
 				car.sound("08_boing_spring.wav")
+	job_voice.tick_voice(dt)
+	# Stopping beside a job for a moment does it too, so nobody has to find the button
+	job_wait=job_wait+minf(dt,0.1) if (is_job_ready() and car.velocity.length()<1.5) else 0.0
+	if job_wait>3.0:
+		job_wait=0.0
+		do_event()
 	fx=maxf(0,fx-dt)
 	props.refresh(car.vehicle_type,target,car.position,clock,fx,active)
 	if car.vehicle_type in ["police_car","ambulance"]:
@@ -2010,23 +2331,117 @@ func _apply_moon_lighting():
 	cam.environment.fog_light_energy=0.35
 	car.headlights.visible=true
 
+# Arrow by the vehicle plus a picture bubble that sticks to the screen edge while the goal is far away
+func paint_goal(goal_pos:Vector3,icon:String):
+	var pt=cam.unproject_position(goal_pos)
+	var d=(pt-Vector2(640,360)).normalized()
+	var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
+	if pt.distance_to(Vector2(640,360))>136:
+		for size in [44,34]:
+			var points=PackedVector2Array()
+			for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
+				points.append(center+v.rotated(d.angle())*size)
+			ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+	var edge=pt.clamp(Vector2(65,190),Vector2(1040 if hud_retract<0.5 else 1215,505))
+	if edge!=pt:
+		ui.draw_circle(edge,46,Color(yellow))
+		pic(icon,edge.x,edge.y+sin(clock*4)*5,58)
+# "How many" without reading or counting: one picture per item, bright once it's done
+func paint_pips(about:Array):
+	var count:int=about[2]
+	if count<2:return
+	var w:float=64.0*count+20.0
+	box(640-w/2,92,w,64,"103255dd",20)
+	for i in count:
+		var at:=Vector2(640-w/2+42+i*64,124)
+		ui.draw_circle(at,27,Color(mint if i<int(about[1]) else "3b5377"))
+		ui.draw_texture_rect(art(about[0]),Rect2(at-Vector2(19,19),Vector2(38,38)),false,Color.WHITE if i<int(about[1]) else Color(1,1,1,0.38))
+# A big finger that shows what to do
+func paint_hand(at:Vector2,down:bool=true):
+	if down:ui.draw_arc(at,30,0,TAU,28,Color("ffffffcc"),6,true)
+	pic("👆",at.x+4,at.y+(44 if down else 58),96)
+# Bouncing finger above a button, pointing down at it
+func paint_press_here(x:float,button_top:float):
+	ui.draw_set_transform(Vector2(x,button_top-58-absf(sin(clock*5.0))*18),PI)
+	pic("👆",0,0,96)
+	ui.draw_set_transform(Vector2.ZERO)
+const DRIVE_HINT_WAIT:=4.0
+var idle_t:float=0.0
+func paint_drive_hint():
+	# In the right place for the big button: point at it
+	var press_now:bool=(mode==4 and harbor_world.is_action_ready()) or (mode==7 and moon_world.quest.near_poke()) or (mode==8 and dino_world.quest.near_poke()) or (mode==2 and is_job_ready())
+	if press_now:
+		if car.velocity.length()<4.0:paint_press_here(640,573)
+		return
+	if idle_t<DRIVE_HINT_WAIT or car.twin_stick:return
+	var goal_pos=null
+	if mode<2 or (mode==2 and active):goal_pos=target
+	elif mode==4 and harbor_world.mission_active:goal_pos=harbor_world.mission_pos
+	elif mode==7 and moon_world.mission_active:goal_pos=moon_world.mission_pos
+	elif mode==8 and dino_world.mission_active:goal_pos=dino_world.mission_pos
+	var d:=Vector2(1,-0.4).normalized()
+	if goal_pos!=null:
+		var to_goal:Vector2=cam.unproject_position(goal_pos)-Vector2(640,360)
+		if to_goal.length()<60:return
+		d=to_goal.normalized()
+	var u:=fposmod(idle_t,2.2)/2.2
+	paint_hand(Vector2(640,360)+d*lerpf(40,190,smoothstep(0.1,0.8,u)),u<0.88)
+var stuck_t:float=0.0
+var stuck_from:=Vector3.ZERO
+# Pushing at a building and getting nowhere for a couple of seconds? Hop to the nearest clear spot.
+func _stuck_tick(dt:float):
+	var pushing:bool=car.enabled and not car.flight and car.hop_t<=0.0 and car.wish_dir.length()>0.45 and car.wall_contact_t>0.0 and (car.wall_layer&1)!=0 and not car.crossing_slow
+	if not pushing or car.position.distance_to(stuck_from)>1.4:
+		stuck_t=0.0
+		stuck_from=car.position
+		return
+	stuck_t+=dt
+	if stuck_t<2.2:return
+	stuck_t=0.0
+	var spot=_clear_spot_near(car.position,car.wish_dir.normalized())
+	if spot!=null:
+		car.hop_to(spot)
+		car.sound("08_boing_spring.wav")
+		toybox.spawn_splash(car.position,"ffcf44",6)
+		gm.haptic(26)
+func _clear_spot_near(from:Vector3,dir:Vector3):
+	var space:=get_world_3d().direct_space_state
+	var room:=PhysicsShapeQueryParameters3D.new()
+	var shape:=CylinderShape3D.new()
+	shape.radius=2.0
+	shape.height=1.6
+	room.shape=shape
+	room.collision_mask=1|4|8|16
+	room.exclude=[car.get_rid()]
+	var best=null
+	var best_score:=-INF
+	for ring in range(3,10):
+		for i in 20:
+			var way:=Vector3.RIGHT.rotated(Vector3.UP,i*TAU/20)
+			var p:=from+way*ring
+			var score:=way.dot(dir)*3.0-ring*0.35
+			if score<=best_score or car.clamp_to_world(p).distance_to(p)>0.01:continue
+			room.transform=Transform3D(Basis.IDENTITY,p+Vector3.UP)
+			if not space.intersect_shape(room,1).is_empty():continue
+			# Never hop across water, the railway or the edge of the world
+			var line:=PhysicsRayQueryParameters3D.create(from+Vector3.UP,p+Vector3.UP,4|8|16)
+			line.exclude=[car.get_rid()]
+			if not space.intersect_ray(line).is_empty():continue
+			if town.visible and signf(from.z-31.0)!=signf(p.z-31.0):continue
+			best_score=score
+			best=p
+	return best
+
 func paint_dino():
 	var d_lbl:String=dino_world.mission_label if dino_world.mission_active else "Dinosaur Park Safari! Honk to Roar!"
 	box(312,18,656,68,"143623dd",22)
 	pic("🦖",352,52,44)
 	label(d_lbl,382,62,494,24,yellow)
+	if dino_world.mission_active:paint_pips(dino_world.mission_info())
 	pic("⭐",896,52,32)
 	label(str(dino_world.dino_rescues),914,62,48,25,mint)
 	if dino_world.mission_active:
-		var pt=cam.unproject_position(dino_world.mission_pos)
-		var d=(pt-Vector2(640,360)).normalized()
-		var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
-		if pt.distance_to(Vector2(640,360))>136:
-			for size in [44,34]:
-				var points=PackedVector2Array()
-				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
-					points.append(center+v.rotated(d.angle())*size)
-				ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+		paint_goal(dino_world.mission_pos,dino_world.mission_info()[0])
 	if gm.profile.get("minimap",true):
 		var mx=1086.0+hud_retract*220.0
 		var my=114.0
@@ -2049,18 +2464,11 @@ func paint_moon():
 	box(312,18,656,68,"103255dd",22)
 	pic("🚀",352,52,44)
 	label(m_lbl,382,62,494,24,yellow)
+	if moon_world.mission_active:paint_pips(moon_world.mission_info())
 	pic("⭐",896,52,32)
 	label(str(moon_world.moon_rescues),914,62,48,25,mint)
 	if moon_world.mission_active:
-		var pt=cam.unproject_position(moon_world.mission_pos)
-		var d=(pt-Vector2(640,360)).normalized()
-		var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
-		if pt.distance_to(Vector2(640,360))>136:
-			for size in [44,34]:
-				var points=PackedVector2Array()
-				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
-					points.append(center+v.rotated(d.angle())*size)
-				ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+		paint_goal(moon_world.mission_pos,moon_world.mission_info()[0])
 	if gm.profile.get("minimap",true):
 		var mx=1086.0+hud_retract*220.0
 		var my=114.0
@@ -2093,25 +2501,14 @@ func paint_harbor():
 	box(322,18,636,68,"103255dd",22)
 	pic("⛵",362,52,44)
 	label(h_lbl,390,62,478,24,yellow)
+	if harbor_world.mission_active:paint_pips(harbor_world.mission_info())
 	pic("⭐",888,52,32)
 	label(str(harbor_world.harbor_rescues),906,62,48,25,mint)
 	if car.siren_active:
 		ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
 	# Directional Arrow pointing to active Harbor Water Mini-Game!
 	if harbor_world.mission_active:
-		var pt=cam.unproject_position(harbor_world.mission_pos)
-		var d=(pt-Vector2(640,360)).normalized()
-		var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
-		if pt.distance_to(Vector2(640,360))>136:
-			for size in [44,34]:
-				var points=PackedVector2Array()
-				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
-					points.append(center+v.rotated(d.angle())*size)
-				ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
-		var clamped_pt=pt.clamp(Vector2(65,162),Vector2(1215,505))
-		if clamped_pt!=pt:
-			ui.draw_circle(clamped_pt,46,Color(yellow))
-			pic(str(harbor_world.get_action_meta()["icon"]),clamped_pt.x,clamped_pt.y+sin(clock*4)*5,58)
+		paint_goal(harbor_world.mission_pos,harbor_world.mission_info()[0])
 	# Shimmering Blue Siren Bay Archipelago Minimap (top-right, retracts while steering!)
 	if gm.profile.get("minimap",true):
 		var mx=1086.0+hud_retract*220.0
@@ -2178,7 +2575,11 @@ func paint_free():
 				if heal_p>=0.4:pic("❤",px,295-heal_p*35,34)
 	else:
 		var cur_z=zones.get_zone_at(car.position)
-		label("%s  •  ★ %d  •  🏆 %d/4"%[cur_z.name,gm.total_stars,zones.secrets_found],390,74,500,22)
+		if active:
+			var about:Dictionary=QuestKit.info("town",car.vehicle_type)
+			pic(str(about["icon"]),424,62,46)
+			label(str(about["label"]),452,72,420,25,yellow)
+		else:label("%s  •  ★ %d  •  🏆 %d/4"%[cur_z.name,gm.total_stars,zones.secrets_found],390,74,500,22)
 	if fx>0:
 		var p=1-fx/1.65
 		var a=cam.unproject_position(target)
@@ -2240,6 +2641,7 @@ func arrive():
 	progress=0.0
 	step=0
 	action_time=0
+	last_touch_t=0.0
 	flash=0
 	step_pulse=0.0
 	action_pops.clear()
@@ -2254,8 +2656,10 @@ func arrive():
 	car.show()
 	var ty:float=zones.get_ground_height(target.x,target.z)
 	var stage_center:=Vector3(target.x,ty,target.z)
-	car.position=Vector3(target.x-3.4,0.0,target.z)
-	car.rotation.y=PI*0.5
+	action_yaw=_pick_action_yaw(stage_center)
+	var stage_basis:=Basis(Vector3.UP,action_yaw)
+	car.position=Vector3(target.x,0.0,target.z)+stage_basis*Vector3(-3.4*action_side,0,0)
+	car.rotation.y=PI*0.5*action_side+action_yaw
 	car.terrain_y=ty
 	car.model.position.y=ty+(3.2 if car.flight else 0.0)
 	car.model.rotation=Vector3.ZERO
@@ -2264,11 +2668,44 @@ func arrive():
 		car.ground_shadow.position.y=ty+0.055
 	beacon.hide()
 	cam.size=12.6
-	cam.rotation_degrees.x=-26
-	cam.position=stage_center+Vector3(-1.1,6.4,11.6)
+	cam.rotation=Vector3(deg_to_rad(action_tilt),action_yaw,0)
+	cam.position=stage_center+stage_basis*_action_eye()
 	props.refresh_mission(s.vehicle_type,stage_center,car.position+Vector3(0,ty,0),clock,0.0)
 	prepare_task()
 	action_ui()
+var action_yaw:float=0.0
+var action_side:float=1.0      # 1 parks the vehicle on the left of the scene, -1 on the right
+var action_tilt:float=-26.0
+func _action_eye(side:float=action_side,tilt:float=action_tilt)->Vector3:
+	return Vector3(-1.1*side,6.4,11.6) if tilt>-30.0 else Vector3(-1.1*side,11.6,8.6)
+# Turn the rescue close-up to a side where no building hides the scene or overlaps the parked vehicle.
+func _pick_action_yaw(center:Vector3)->float:
+	var space:=get_world_3d().direct_space_state
+	var best:=0.0
+	var best_score:=-INF
+	for tilt in [-26.0,-52.0]:
+		for side in [1.0,-1.0]:
+			for deg in range(-180,180,30):
+				var yaw:=deg_to_rad(deg)
+				var turned:=Basis(Vector3.UP,yaw)
+				var parked:=center+turned*Vector3(-3.4*side,0,0)
+				var eye:=center+turned*_action_eye(side,tilt)
+				var score:float=-absf(deg)*0.004-(0.0 if side>0 else 0.1)-(0.0 if tilt>-30 else 1.0)
+				if district.valid(parked,1.5):score+=4.0
+				elif district.valid(parked,0.9):score+=2.5
+				for spot in [center,parked,parked+turned*Vector3(-1.6*side,0,0),center+turned*Vector3(1.5*side,0,0)]:
+					# The camera sways gently, so the view has to stay clear at both ends
+					var clear_view:=true
+					for sway in [-0.6,0.6]:
+						var ray:=PhysicsRayQueryParameters3D.create(eye+turned*Vector3(sway,0,0),spot+Vector3.UP*1.0,1)
+						clear_view=clear_view and space.intersect_ray(ray).is_empty()
+					if clear_view:score+=5.0 if spot in [center,parked] else 1.5
+				if score>best_score:
+					best_score=score
+					best=yaw
+					action_side=side
+					action_tilt=tilt
+	return best
 func action_ui():
 	wipe()
 	btn(26,20,96,86,"🏡","",garage.bind(mode))
@@ -2441,6 +2878,7 @@ func prepare_task():
 		total=path_points.size()
 
 func task_input(e):
+	last_touch_t=action_time
 	if e is InputEventMouseButton and e.button_index==1:
 		cursor=e.position
 		if not e.pressed:
@@ -2506,11 +2944,11 @@ func task_input(e):
 					return
 		elif not tokens.is_empty():
 			for i in total:
-				if not i in hits and cursor.distance_to(tokens[i])<94:
+				if not i in hits and cursor.distance_to(tokens[i])<102:
 					carried=i
 					break
 		elif task in ["hose","search"]:grabbed=true
-		else:grabbed=cursor.distance_to(path_points[step])<100
+		else:grabbed=cursor.distance_to(path_points[step])<135
 	elif e is InputEventMouseMotion and dragging:
 		cursor=e.position
 		if carried>=0:
@@ -2541,17 +2979,17 @@ func task_input(e):
 			var q=pointer.lerp(cursor,float(j+1)/count)
 			if task in ["hose","search"]:
 				for k in total:
-					if not k in hits and q.distance_to(path_points[k])<79:
+					if not k in hits and q.distance_to(path_points[k])<98:
 						advance(k)
 						break
 			elif path_points.size()>step:
-				if q.distance_to(path_points[step])<58:
+				if q.distance_to(path_points[step])<82:
 					advance(step)
 			if stage!="action":return
 		pointer=cursor
 
 func drop_token():
-	if carried>=0 and cursor.distance_to(docks[carried])<88:
+	if carried>=0 and cursor.distance_to(docks[carried])<112:
 		var k=carried
 		carried=-1
 		advance(k)
@@ -2576,6 +3014,45 @@ func advance(index):
 	if total<10 or step%7==0:pop_sound(s.vehicle_type)
 	progress=maxf(progress,float(step)/total)
 	if step>=total:win()
+
+var last_touch_t:float=0.0
+# Shows the next move with a moving hand once a child has paused for a few seconds
+func paint_task_hint():
+	if dragging or action_time-last_touch_t<3.0:return
+	var u:=fposmod(action_time,1.8)/1.8
+	var tap:=fposmod(action_time,0.9)<0.55
+	var next:=0
+	while next<total and next in hits:next+=1
+	match task:
+		"pattern":paint_hand(Vector2(436+204*pattern[mini(step,pattern.size()-1)],610),tap)
+		"pop_bubbles":
+			if next<path_points.size():paint_hand(path_points[next]+Vector2(sin(clock*2.2+next)*26,cos(clock*2.6+next)*22),tap)
+		"catch_drop":
+			if next<path_points.size():paint_hand(Vector2(path_points[next].x,fposmod(path_points[next].y+action_time*68.0-165.0,310.0)+165.0),tap)
+		"count_tap":
+			if step<path_points.size():paint_hand(path_points[step],tap)
+		"pump":paint_hand(Vector2(640,360),tap)
+		"traffic_wave":
+			if wave_green:paint_hand(Vector2(640,435),tap)
+		"memory_peek":
+			for k in 4:
+				if not k in hits and k!=mem_pick and (mem_pick<0 or mem_icons[k]==mem_icons[mem_pick]):
+					paint_hand(path_points[k],tap)
+					break
+		"spin_crank":paint_hand(Vector2(640,340)+Vector2.RIGHT.rotated(u*TAU)*88)
+		"scrub":paint_hand(Vector2(640+sin(action_time*5.0)*120,335))
+		"hose","search":
+			var left:Array=[]
+			for k in total:
+				if not k in hits:left.append(path_points[k])
+			if left.size()==1:paint_hand(left[0]+Vector2(sin(action_time*5.0)*50,0))
+			elif left.size()>1:paint_hand(left[0].lerp(left[1],smoothstep(0.1,0.9,u)))
+		_:
+			if not tokens.is_empty():
+				if next<tokens.size():paint_hand(tokens[next].lerp(docks[next],smoothstep(0.15,0.85,u)),u<0.9)
+			elif step<path_points.size():
+				var ahead:int=mini(path_points.size()-1,step+int(smoothstep(0.1,0.9,u)*16.0))
+				paint_hand(path_points[ahead])
 
 func disc(a,r,glyph,c):
 	ui.draw_circle(a+Vector2(0,5),r+4,Color("14325799"))
@@ -2701,10 +3178,12 @@ func _input(e):
 				fast_travel_to_zone(zones.ZONES[row*2+col])
 				get_viewport().set_input_as_handled()
 				return
-	if stage!="drive" or not gm.profile.get("coop",false):return
+	# Phones only turn the FIRST finger into mouse clicks, so while one thumb steers, taps from
+	# another finger have to be handed to the buttons here (works in 1-Finger, Twin-Stick & Grand Prix!).
+	if stage!="gp_race" and stage!="drive":return
 	if e is InputEventScreenTouch and e.index>0 and e.pressed:
 		for b in ui.get_children():
-			if b is Button and b.visible and not b.is_queued_for_deletion() and (b.position.x>225 or b.position.y>540) and b.get_global_rect().has_point(e.position):
+			if b is Button and b.visible and b.mouse_filter!=Control.MOUSE_FILTER_IGNORE and not b.is_queued_for_deletion() and (b.position.x>225 or b.position.y>540) and b.get_global_rect().has_point(e.position):
 				get_viewport().set_input_as_handled()
 				b.pressed.emit()
 				return
@@ -2712,6 +3191,7 @@ func fast_travel_to_zone(z:Dictionary):
 	var dest:Vector3=district.safe(Vector3(z.cx,0.0,z.cz),2.2)
 	car.position=dest
 	car.velocity=Vector3.ZERO
+	car.hop_t=0.0
 	car.steering=false
 	car.reset_physics_interpolation()
 	camera_focus=dest
@@ -2725,7 +3205,7 @@ func _unhandled_input(e):
 		gp.use_player_item()
 		_update_gp_item_button(true)
 		return
-	if stage=="drive" and (mode==2 or mode==4) and e.is_action_pressed("action_trigger"):
+	if stage=="drive" and mode in [2,4,7,8] and e.is_action_pressed("action_trigger"):
 		on_unified_action()
 		return
 	if stage=="shop" and tab==0:
@@ -2739,6 +3219,7 @@ func win():
 	var ty:float=zones.get_ground_height(target.x,target.z)
 	toybox.spawn_confetti_3d(Vector3(target.x,ty+1.8,target.z))
 	gm.complete_current_mission()
+	give_sticker("town",s.vehicle_type)
 	VoiceManager.named("You did it, {kid}! "+s.celebration_line)
 	cheer=0
 	if gm.turn_taking:
@@ -2748,6 +3229,9 @@ func win():
 	btn(28,24,106,98,"🏡","",garage.bind(mode))
 func _process(delta):
 	clock+=delta
+	quit_ask_t=maxf(0.0,quit_ask_t-delta)
+	_overlay_tick(delta)
+	if stage in ["title","garage"]:_warm_tick()
 	photo_note=maxf(0,photo_note-delta)
 	if stage=="title" or stage=="garage" or stage=="gp_pick" or stage=="gp_draft" or stage=="gp_museum":
 		# Live 3D Orbital Flyover over Rescue Downtown & Harbor!
@@ -2769,10 +3253,10 @@ func _process(delta):
 			soundscape.tick(delta,car.position,4,train.position,0.0)
 		elif gp.is_moon_track:
 			moon_world.tick_scenery(delta,clock)
-			soundscape.tick(delta,car.position,0,train.position,0.0)
+			soundscape.tick(delta,car.position,7,train.position,0.0)
 		elif gp.is_dino_track:
 			dino_world.tick_scenery(delta,clock)
-			soundscape.tick(delta,car.position,0,train.position,0.0)
+			soundscape.tick(delta,car.position,8,train.position,0.0)
 		else:
 			zones.tick(delta,clock)
 			streetscape.tick(delta,clock)
@@ -2783,8 +3267,8 @@ func _process(delta):
 		var key_x:float=float(int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)))
 		if absf(key_x)>0.1:
 			train_throttle=-key_x*1.4
-		var target_spd:float=train_throttle*8.5
-		train_speed=lerpf(train_speed,target_spd,1.0-exp(-delta*3.8))
+		var target_spd:float=train_jobs.limit_speed(train_throttle*8.5)
+		train_speed=train_jobs.limit_speed(lerpf(train_speed,target_spd,1.0-exp(-delta*3.8)))
 		train_x-=train_speed*delta
 		if train_x<-56.0:train_x=54.0
 		elif train_x>56.0:train_x=-54.0
@@ -2800,15 +3284,16 @@ func _process(delta):
 		toybox.tick_fx(delta)
 		soundscape.tick(delta,Vector3(train_x,0,31),5,Vector3(train_x,0,31),train_speed)
 		cam.position=cam.position.lerp(Vector3(train_x,18.5,50.5),1.0-exp(-delta*5.0))
-		if is_instance_valid(train_action_btn):
-			var near_st:bool=absf(train_x-float(TRAIN_STATIONS[train_station_idx]["x"]))<9.5
-			train_action_btn.modulate=Color("fff2a1") if near_st else Color("cfe3f8")
+		train_jobs.tick(delta,clock)
+		beacon.position=Vector3(train_jobs.target_x(),0.18,31.0)
+		_update_train_button()
 		ui.queue_redraw()
 	elif stage=="drive":
+		idle_t=0.0 if (car.velocity.length()>0.5 or car.steering) else idle_t+delta
 		follow(delta)
 		drive_tick(delta)
 		_update_hud_retract(delta)
-		if mode<2 and car.position.distance_to(target)<3.6:arrive()
+		if mode<2 and car.position.distance_to(target)<4.8:arrive()
 	elif stage=="shop" or stage=="builder":
 		shop_bounce=maxf(0.0,shop_bounce-delta*2.4)
 		builder_test_t=maxf(0.0,builder_test_t-delta)
@@ -2853,7 +3338,10 @@ func _process(delta):
 	elif stage=="settings" and secret:
 		parent_time+=delta
 		if parent_time>=3:toggle_setting("all")
-	if stage in ["drive","action","win","shop","settings","handoff"]:ui.queue_redraw()
+	elif stage=="transfer" and secret:
+		parent_time+=delta
+		if parent_time>=3:finish_transfer()
+	if stage in ["drive","action","win","shop","settings","transfer","handoff"]:ui.queue_redraw()
 func _update_hud_retract(dt:float):
 	if car.steering:
 		steer_hold_t+=dt
@@ -3055,9 +3543,10 @@ func paint():
 		var pulse:float=sin(clock*3.2)*6.0
 		box(322,138+pulse,636,142,"123557e0",36)
 		box(332,148+pulse,616,122,"1b4b7ee8",28)
-		label("SIREN CITY 4.0",332,218+pulse,616,58,yellow)
-		label("GRAND PRIX  •  LAND  •  SEA  •  SKY  •  RAIL",332,258+pulse,616,21,mint)
-		label("★ "+str(gm.total_stars)+" STARS",500,68,280,28,yellow)
+		label("SIREN CITY 4.3",332,218+pulse,616,58,yellow)
+		label("LAND  •  SEA  •  SKY  •  SPACE  •  DINOS",332,258+pulse,616,21,mint)
+		label("★ "+str(gm.total_stars)+" STARS",360,68,450,28,yellow)
+		if quit_ask_t>0.0:label("Swipe back again to close",360,100,450,22,cream)
 		return
 	elif stage=="gp_pick":
 		panel()
@@ -3141,18 +3630,26 @@ func paint():
 		paint_gp()
 		return
 	elif stage=="train":
-		var st_name:String=str(TRAIN_STATIONS[train_station_idx]["name"])
-		var near_st:bool=absf(train_x-float(TRAIN_STATIONS[train_station_idx]["x"]))<9.5
+		var near_st:bool=train_jobs.button()[2]
 		box(316,18,648,68,"103255dd",22)
 		pic("🚂",356,52,44)
-		label(("ARRIVED! Tap Pick Up!" if near_st else "Next Stop: "+st_name),384,62,482,24,yellow if near_st else cream)
+		label(train_jobs.label(),384,62,482,24,yellow if near_st else cream)
+		var job_info:Array=train_jobs.mission_info()
+		paint_pips(job_info)
+		if train_jobs.next_t<=0.0:
+			var way:float=train_jobs.target_x()-train_x
+			if absf(way)>14.0:
+				var tip:=Vector2(1160 if way>0 else 120,330)
+				ui.draw_circle(tip,58+sin(clock*5)*4,Color(yellow))
+				pic(job_info[0],tip.x,tip.y,62)
+				pic("➡" if way>0 else "⬅",tip.x,tip.y+84,46)
+			if near_st:paint_press_here(893,582)
 		pic("⭐",884,52,32)
 		label(str(train_rescues),904,62,48,25,mint)
 		return
 	if stage=="garage":
 		panel()
-		label("SIREN CITY",342,72,391,44)
-		label("★ "+str(gm.total_stars),684,68,145,26,yellow)
+		label("SIREN CITY",352,72,340,42)
 		if mode<2:
 			pic(s.pic,184,253,76)
 			ui.draw_multiline_string(ThemeDB.fallback_font,Vector2(242,237),s.dispatch_script,HORIZONTAL_ALIGNMENT_LEFT,875,23,3,Color(cream))
@@ -3161,6 +3658,10 @@ func paint():
 		panel()
 		label(("Build" if mode==1 else "Rescue")+" Missions",0,78,1280,44)
 		label("Page %d"%[mission_page+1],580,664,120,28,yellow)
+	elif stage=="stickers":
+		panel()
+		label("My Sticker Book",190,74,760,46)
+		label("%d / %d stickers"%[gm.profile.stickers.size(),book_total()],960,70,270,28,yellow)
 	elif stage=="album":
 		panel()
 		label("My Truck Photos",0,78,1280,44)
@@ -3169,7 +3670,8 @@ func paint():
 		else:
 			if album_tex:
 				ui.draw_texture_rect(album_tex,Rect2(397,107,486,486),false)
-			label("%d / %d"%[album_idx+1,album_photos.size()],580,664,120,28,yellow)
+			if album_asking:label("Delete this photo?",900,262,320,30,yellow)
+			else:label("%d / %d"%[album_idx+1,album_photos.size()],580,664,120,28,yellow)
 	elif stage=="players":
 		panel()
 		label("Who’s playing?",0,92,1280,49)
@@ -3199,8 +3701,27 @@ func paint():
 	elif stage=="settings":
 		panel()
 		label(gm.kid+"’s settings",0,85,1280,44)
-		label("Family controls",0,426,1280,24)
+		label("Family controls",0,456,1280,24)
 		if secret:box(292,565,696*parent_time/3,14,mint,7)
+	elif stage=="transfer":
+		panel()
+		label("Move progress",0,92,1280,46)
+		if transfer_bundle.is_empty():
+			label("Stars, missions, paint jobs and trucks for every player. Photos stay on this device.",60,144,1160,22,cream)
+		else:
+			label("Replace this device's progress with the code's?",0,150,1280,30,yellow)
+			var row:=0
+			for id in ["Ezra","Liam","Custom"]:
+				if not transfer_bundle.players.has(id):continue
+				var who:String=str(transfer_bundle.get("custom_name","")).left(12) if id=="Custom" else id
+				var now=gm._parse_save("user://save_"+id.to_lower()+".json")
+				var here:int=gm.code_stars({"players":{id:now}},id)
+				box(240,186+row*100,800,84,"1b4b7e",20)
+				label(who,260,238+row*100,260,32,cream)
+				label("★ "+str(here)+"   ->   ★ "+str(gm.code_stars(transfer_bundle,id)),540,238+row*100,480,32,yellow)
+				row+=1
+			if secret:box(660,640,500*parent_time/3,16,mint,7)
+		if transfer_note!="":label(transfer_note,60,610,1160,26,yellow)
 	elif stage=="swap":
 		box(0,0,1280,720,"103255ed",0)
 		label("Switch vehicles",0,76,1280,43)
@@ -3243,15 +3764,18 @@ func paint():
 		var pill_col:=Color(ink)
 		pill_col.a=lerpf(1.0,0.58,hud_retract)
 		pill_style.bg_color=pill_col
-		ui.draw_style_box(pill_style,Rect2(388,24,504,76))
+		if mode<3:ui.draw_style_box(pill_style,Rect2(388,24,504,76)) # Bay, Moon & Dinos draw their own banner
 		if mode==8:
 			paint_dino()
+			paint_drive_hint()
 			return
 		if mode==7:
 			paint_moon()
+			paint_drive_hint()
 			return
 		if mode==4:
 			paint_harbor()
+			paint_drive_hint()
 			return
 		if mode==2:paint_free()
 		else:
@@ -3274,6 +3798,7 @@ func paint():
 			label(zones.banner_text,492,by+42,350,25,ink)
 		if car.siren_active:ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
 		_draw_twin_sticks()
+		paint_drive_hint()
 		if mode==2 and not active:return
 		var pt=cam.unproject_position(target)
 		var aim=pt
@@ -3333,7 +3858,7 @@ func _tick_live_rescue_3d(delta:float)->void:
 	car.model.scale=Vector3(1.0+car.squash*0.16,1.0-car.squash*0.24,1.0+car.squash*0.16)
 	var hover_y:float=(3.2+sin(clock*3.2)*0.22) if car.flight else (sin(clock*4.0)*0.04 if stage=="win" else 0.0)
 	car.model.position.y=ty+hover_y
-	cam.position=stage_center+Vector3(-1.1+sin(clock*0.85)*0.55,6.4,11.6)
+	cam.position=stage_center+Basis(Vector3.UP,action_yaw)*(_action_eye()+Vector3(sin(clock*0.85)*0.55,0,0))
 	props.refresh_mission(vt,stage_center,car.position+Vector3(0,ty,0),clock,1.0 if stage=="win" else progress)
 	for i in range(action_pops.size()-1,-1,-1):
 		action_pops[i][2]-=delta
@@ -3377,10 +3902,19 @@ func rescue():
 		for i in 60:
 			if i>=progress*60:break
 			ui.draw_arc(at,54,i*TAU/60-PI/2,(i+1.15)*TAU/60-PI/2,3,Color.from_hsv(i/60.0,0.65,1),12)
+		if not holding and action_time>2.5:paint_press_here(700,560)
 	else:
 		task_draw()
+		paint_task_hint()
 
 
+var album_asking:bool=false
+func delete_photo():
+	if not album_asking or album_idx>=album_photos.size():return
+	DirAccess.remove_absolute(album_photos[album_idx])
+	gm.haptic(20)
+	car.sound("08_boing_spring.wav")
+	open_album(mini(album_idx,maxi(0,album_photos.size()-2)))
 func open_missions(p:int=0):
 	clear()
 	stage="missions"
@@ -3400,7 +3934,7 @@ func open_missions(p:int=0):
 		var col=mint if done else ["ffe2db","d4ecff","cffae7","fff2b9","efe6ff"][i%5]
 		var bx=46+(i%5)*240
 		var by=140+(i/5)*220
-		btn(bx,by,224,200,sc.pic,("#%d "%int(sc.id))+sc.title.left(13),start_chosen_mission.bind(int(sc.id)),col)
+		btn(bx,by,224,200,sc.pic,("#%d "%int(sc.id))+sc.title,start_chosen_mission.bind(int(sc.id)),col)
 
 func start_chosen_mission(sid:int):
 	s=gm.pick_scenario_by_id(sid)
@@ -3433,7 +3967,7 @@ func snap_photo():
 	gm.haptic(25)
 	VoiceManager.named("Great work, {kid}!")
 
-func open_album(idx:int=0):
+func open_album(idx:int=0,asking:bool=false):
 	clear()
 	stage="album"
 	album_photos=[]
@@ -3452,7 +3986,14 @@ func open_album(idx:int=0):
 	if not album_photos.is_empty():
 		var image=Image.load_from_file(album_photos[album_idx])
 		if image and not image.is_empty():album_tex=ImageTexture.create_from_image(image)
+	album_asking=asking and not album_photos.is_empty()
 	btn(26,20,96,82,"🏡","",garage.bind(3))
+	if album_asking:
+		btn(910,300,300,110,"❤","Keep it",open_album.bind(album_idx),mint)
+		btn(910,440,300,110,"🗑","Delete photo",delete_photo,"ffbd9a")
+		return
+	if not album_photos.is_empty():
+		btn(1130,610,110,84,"🗑","",open_album.bind(album_idx,true),cream)
 	if album_photos.size()>1:
 		btn(420,610,160,84,"⬅","",open_album.bind(album_idx-1),yellow)
 		btn(700,610,160,84,"➡","",open_album.bind(album_idx+1),yellow)

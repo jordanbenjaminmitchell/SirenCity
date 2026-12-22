@@ -8,6 +8,10 @@ extends Node3D
 ## (T-Rex, Triceratops, Brontosaurus, Baby Stegosaurus), wooden log ramps & 4 Dino Safari Mini-Games!
 
 var toys = preload("res://scripts/Toys.gd").new()
+const ORDER: Array = ["berries", "wake", "eggs", "parade", "geyser", "fossil", "jeep", "footprints"]
+const QuestKit = preload("res://scripts/QuestKit.gd")
+var quest = QuestKit.new()
+var skeleton: Array = []        # Dug-up bones on show outside the Fossil Lodge
 
 const ORIGIN := Vector3(-300.0, 0.0, 0.0)
 const BOUNDS_MIN := Vector3(-376.0, 0.0, -76.0)
@@ -52,6 +56,9 @@ func setup(g, c) -> void:
 	mission_root = Node3D.new()
 	mission_root.name = "DinoMissionProps"
 	add_child(mission_root)
+	add_child(quest)
+	quest.setup(game, car, toys, get_ground_height)
+	_build_skeleton()
 	visible = false
 
 
@@ -183,9 +190,10 @@ func _build_landmarks() -> void:
 		lava_bubbles.append({"node": lb, "base": base_p, "phase": float(bi) * 0.2})
 	_dino_sign(vl + Vector3(0, 18.8, 0), "MT. RUMBLE", "ff832a")
 
-	# 2. DINO PARK TIMBER ARCH GATE (South: -300, +48)
+	# 2. DINO PARK TIMBER ARCH GATE (South: -300, +48) — Twin pillar colliders so kids can drive right through!
 	var gt := Vector3(-300.0, 0.0, 48.0)
-	_add_solid_cyl(gt, 9.5)
+	_add_solid_cyl(gt + Vector3(-5.4, 0.0, 0.0), 1.65, 9.0)
+	_add_solid_cyl(gt + Vector3(5.4, 0.0, 0.0), 1.65, 9.0)
 	landmark_centers.append({"pos": gt, "r": 10.5, "name": "Dino Gate"})
 	for s in [-5.4, 5.4]:
 		toys.part(self, gt + Vector3(s, 4.5, 0), Vector3(2.2, 9.0, 2.2), "7f5539", 2)
@@ -341,7 +349,7 @@ func activate(v_type: String) -> void:
 		car.enabled = true
 		car.show()
 		car.reset_physics_interpolation()
-	_spawn_next_mission()
+	_spawn_next_mission(4.4)
 
 
 func activate_scenery_only() -> void:
@@ -364,20 +372,27 @@ func deactivate() -> void:
 
 
 func _clear_mission_props() -> void:
+	quest.clear()
 	mission_targets.clear()
 	if is_instance_valid(mission_root):
 		for ch in mission_root.get_children():
 			ch.queue_free()
 
 
-func _spawn_next_mission() -> void:
+func _spawn_next_mission(say_delay: float = 0.3) -> void:
 	_clear_mission_props()
-	var order: Array = ["berries", "eggs", "geyser", "jeep"]
-	mission_type = str(order[mission_index % order.size()])
+	mission_type = str(ORDER[mission_index % ORDER.size()])
 	mission_index += 1
 	mission_active = true
+	var about: Dictionary = QuestKit.info("dino", mission_type)
+	mission_label = str(about["label"])
+	if mission_type in ["wake", "parade", "fossil", "footprints"]:
+		quest.start(_quest_def(mission_type))
+		quest.announce(str(about["say"]), say_delay)
+		_sync_quest()
+		return
+	quest.announce(str(about["say"]), say_delay)
 	if mission_type == "berries":
-		mission_label = "Feed 3 Baby Dinos Berries! (0/3)"
 		var pts: Array = [Vector3(-286, 0, -24), Vector3(-318, 0, -24), Vector3(-326, 0, 18)]
 		for p in pts:
 			var nd := Node3D.new()
@@ -388,7 +403,6 @@ func _spawn_next_mission() -> void:
 			mission_targets.append({"node": nd, "pos": p, "done": false})
 		mission_pos = pts[0]
 	elif mission_type == "eggs":
-		mission_label = "Find 3 Golden Dino Eggs! (0/3)"
 		var epts: Array = [Vector3(-272, 0, -10), Vector3(-274, 0, 22), Vector3(-326, 0, -10)]
 		for ep in epts:
 			var en := Node3D.new()
@@ -400,7 +414,6 @@ func _spawn_next_mission() -> void:
 		mission_pos = epts[0]
 	elif mission_type == "geyser":
 		mission_pos = Vector3(-276, 0, -24)
-		mission_label = "Cool the Bubbling Volcano Geyser!"
 		var gn := Node3D.new()
 		gn.position = Vector3(-276, 1.4, -24)
 		mission_root.add_child(gn)
@@ -409,7 +422,6 @@ func _spawn_next_mission() -> void:
 		mission_targets.append({"node": gn, "pos": mission_pos, "done": false})
 	else: # jeep
 		mission_pos = Vector3(-326, 0, 12)
-		mission_label = "Rescue the Mud-Stuck Safari Jeep!"
 		var jn := Node3D.new()
 		jn.position = Vector3(-326, 0.2, 12)
 		mission_root.add_child(jn)
@@ -418,6 +430,99 @@ func _spawn_next_mission() -> void:
 		mission_targets.append({"node": jn, "pos": mission_pos, "done": false})
 	if is_instance_valid(dino_beacon):
 		dino_beacon.position = Vector3(mission_pos.x, 0.15, mission_pos.z)
+		dino_beacon.visible = true
+
+
+func _build_skeleton() -> void:
+	var root := Node3D.new()
+	root.position = Vector3(-337.0, 0.0, -14.0)
+	root.rotation.y = 0.9
+	add_child(root)
+	toys.part(root, Vector3(0, 0.25, 0), Vector3(3.4, 0.5, 8.4), "7f5539")
+	for i in 4:
+		var piece := Node3D.new()
+		root.add_child(piece)
+		skeleton.append(piece)
+		piece.visible = false
+	var bone: String = "fff7db"
+	toys.part(skeleton[0], Vector3(0, 2.0, -2.8), Vector3(0.45, 0.45, 2.6), bone, 1) # tail
+	for rz in [-0.9, 0.0, 0.9]:
+		toys.part(skeleton[1], Vector3(0, 2.1, rz), Vector3(1.9, 1.7, 0.28), bone, 1) # ribs
+	for s in [-0.7, 0.7]:
+		toys.part(skeleton[2], Vector3(s, 1.1, 0.0), Vector3(0.4, 1.8, 0.4), bone, 2) # legs
+	toys.part(skeleton[3], Vector3(0, 3.1, 2.5), Vector3(1.5, 1.3, 2.0), bone, 1) # skull
+	for s in [-0.4, 0.4]:
+		toys.part(skeleton[3], Vector3(s, 3.35, 3.15), Vector3(0.36, 0.36, 0.3), "1e293b", 1)
+
+
+func _quest_def(id: String) -> Dictionary:
+	match id:
+		"wake":
+			return {
+				"kind": "poke",
+				"spots": dinos.map(func(dn): return dn["home"]),
+				"build": func(nd, _i): quest.badge(nd, "💤", 5.2),
+				"on_done": func(i):
+					dinos[i]["cheer"] = 4.0
+					car.sound("13_dino_roar.wav"),
+			}
+		"parade":
+			var cols: Array = ["22c55e", "38bdf8", "ff832a"]
+			return {
+				"kind": "lead", "goal": Vector3(-266, 0, 24), "reach": 5.0,
+				"spots": [Vector3(-318, 0, -12), Vector3(-284, 0, -12), Vector3(-312, 0, 18)],
+				"build": func(nd, i): quest.baby_dino(nd, cols[i]),
+				"build_goal": func(nd): quest.badge(nd, "❤", 5.5),
+				"on_done": func(_i): dinos[2]["cheer"] = 4.0,
+			}
+		"fossil":
+			for piece in skeleton:
+				piece.visible = false
+			return {
+				"kind": "collect", "reach": 4.6,
+				"spots": [Vector3(-320, 0, -26), Vector3(-286, 0, 14), Vector3(-318, 0, 26), Vector3(-284, 0, -20)],
+				"build": func(nd, _i):
+					toys.part(nd, Vector3(0, 0.35, 0), Vector3(3.6, 1.3, 3.6), "8d5b34", 1)
+					toys.part(nd, Vector3(0, 1.2, 0), Vector3(0.45, 0.45, 2.0), "fff7db", 1)
+					for s in [-0.95, 0.95]:
+						toys.part(nd, Vector3(0, 1.25, s), Vector3(0.8, 0.6, 0.55), "fff7db", 1),
+				"on_done": func(i): skeleton[i].visible = true,
+			}
+		_: # footprints
+			return {
+				"kind": "collect", "ordered": true, "reach": 4.8,
+				"spots": [Vector3(-300, 0, 12), Vector3(-314, 0, 2), Vector3(-318, 0, -16), Vector3(-302, 0, -24), Vector3(-284, 0, -16), Vector3(-276, 0, 6)],
+				"build": func(nd, i):
+					if i == 5:
+						quest.baby_dino(nd, "ff66b2")
+						return
+					for step in 3:
+						var side: float = -0.6 if step % 2 == 0 else 0.6
+						var at := Vector3(side, 0.55, -1.6 + float(step) * 1.6)
+						toys.part(nd, at, Vector3(1.0, 0.08, 1.0), "6b3f1d", 2)
+						for toe in [-0.4, 0.0, 0.4]:
+							toys.part(nd, at + Vector3(toe, 0.0, 0.65), Vector3(0.3, 0.08, 0.45), "6b3f1d", 2),
+			}
+
+
+## Jump straight to one game (from the sticker book)
+func play_now(id: String) -> void:
+	mission_index = maxi(0, ORDER.find(id))
+	_spawn_next_mission(4.4)
+
+
+## [picture, done, total] for the picture banner
+func mission_info() -> Array:
+	var pic: String = str(QuestKit.info("dino", mission_type)["icon"])
+	if quest.active:
+		return [pic, quest.lit_count(), quest.total()]
+	return [pic, mission_targets.filter(func(mt): return bool(mt["done"])).size(), mission_targets.size()]
+
+
+func _sync_quest() -> void:
+	mission_pos = quest.target
+	if is_instance_valid(dino_beacon):
+		dino_beacon.position = Vector3(mission_pos.x, get_ground_height(mission_pos.x, mission_pos.z) + 0.12, mission_pos.z)
 		dino_beacon.visible = true
 
 
@@ -452,12 +557,13 @@ func _complete_mission() -> void:
 	if game and game.toybox:
 		game.toybox.spawn_confetti_3d(car.position + Vector3(0, 2.6, 0))
 	car.sound("07_party_kazoo.wav" if dino_rescues % 2 == 0 else "13_dino_roar.wav")
-	VoiceManager.named("Great work, {kid}!")
+	game.finish_minigame("dino", mission_type)
 
 
 func on_horn_honked(origin: Vector3) -> void:
 	if not visible:
 		return
+	quest.poke()
 	var roared: bool = false
 	for dn in dinos:
 		if origin.distance_to(dn["home"]) < 52.0:
@@ -511,6 +617,7 @@ func tick(dt: float, clock: float) -> void:
 	if not visible or not is_instance_valid(car):
 		return
 	tick_scenery(dt, clock)
+	quest.tick_voice(dt)
 	if is_instance_valid(dino_beacon) and dino_beacon.visible:
 		var ps: float = 1.0 + sin(clock * 5.0) * 0.10
 		dino_beacon.scale = Vector3(ps, 1.0, ps)
@@ -518,6 +625,12 @@ func tick(dt: float, clock: float) -> void:
 		mission_cooldown -= dt
 		if mission_cooldown <= 0.0:
 			_spawn_next_mission()
+		return
+	if quest.active:
+		if quest.tick(dt, clock):
+			_complete_mission()
+		else:
+			_sync_quest()
 		return
 	var cp: Vector3 = car.position
 	if mission_type in ["berries", "eggs"]:
@@ -538,7 +651,6 @@ func tick(dt: float, clock: float) -> void:
 						game.toybox.spawn_splash(mt["pos"] + Vector3(0, 1.4, 0), "ffd440" if mission_type == "eggs" else "ff424b", 7)
 			if bool(mt["done"]):
 				done_cnt += 1
-		mission_label = ("Feed 3 Baby Dinos Berries! (%d/3)" if mission_type == "berries" else "Find 3 Golden Dino Eggs! (%d/3)") % [done_cnt]
 		if done_cnt >= 3:
 			_complete_mission()
 		else:

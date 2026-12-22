@@ -8,6 +8,11 @@ extends Node3D
 ## 4 friendly waving Moon Aliens, Moon-Dust puffs, and 4 interactive Moon Mini-Games!
 
 var toys = preload("res://scripts/Toys.gd").new()
+const ORDER: Array = ["stars", "rocket", "satellite", "mice", "mail", "aliens", "crystals", "tow"]
+const QuestKit = preload("res://scripts/QuestKit.gd")
+var quest = QuestKit.new()
+var rocket_ship: Node3D = null
+var rocket_t: float = 0.0       # Counts down while the fuelled rocket flies its lap of honour
 
 const ORIGIN := Vector3(0.0, 0.0, -300.0)
 const BOUNDS_MIN := Vector3(-76.0, 0.0, -376.0)
@@ -62,6 +67,8 @@ func setup(g, c) -> void:
 	mission_root = Node3D.new()
 	mission_root.name = "MoonMissionProps"
 	add_child(mission_root)
+	add_child(quest)
+	quest.setup(game, car, toys, get_ground_height)
 	visible = false
 
 
@@ -206,16 +213,19 @@ func _build_landmarks() -> void:
 	landmark_centers.append({"pos": rk, "r": 11.0, "name": "Siren Rocket"})
 	toys.part(self, rk + Vector3(0, 0.35, 0), Vector3(18.0, 0.7, 18.0), "475569", 2)
 	toys.part(self, rk + Vector3(0, 0.75, 0), Vector3(13.5, 0.25, 13.5), "ffd440", 2)
-	toys.part(self, rk + Vector3(0, 6.2, 0), Vector3(4.6, 10.8, 4.6), "f8fafc", 2)
-	toys.part(self, rk + Vector3(0, 8.2, 0), Vector3(4.8, 1.6, 4.8), "ff424b", 2)
-	toys.part(self, rk + Vector3(0, 13.6, 0), Vector3(4.6, 4.2, 4.6), "ff424b", 4) # Rocket nose cone!
-	toys.part(self, rk + Vector3(0, 6.8, 2.35), Vector3(1.8, 1.8, 0.45), "72e1ff", 1) # Porthole window
+	rocket_ship = Node3D.new()
+	rocket_ship.position = rk
+	add_child(rocket_ship)
+	toys.part(rocket_ship, Vector3(0, 6.2, 0), Vector3(4.6, 10.8, 4.6), "f8fafc", 2)
+	toys.part(rocket_ship, Vector3(0, 8.2, 0), Vector3(4.8, 1.6, 4.8), "ff424b", 2)
+	toys.part(rocket_ship, Vector3(0, 13.6, 0), Vector3(4.6, 4.2, 4.6), "ff424b", 4) # Rocket nose cone!
+	toys.part(rocket_ship, Vector3(0, 6.8, 2.35), Vector3(1.8, 1.8, 0.45), "72e1ff", 1) # Porthole window
 	for fi in 4:
 		var fa: float = float(fi) * PI * 0.5
-		toys.part(self, rk + Vector3(cos(fa) * 3.1, 2.4, sin(fa) * 3.1), Vector3(1.8, 3.6, 0.55), "ff424b").rotation.y = -fa
+		toys.part(rocket_ship, Vector3(cos(fa) * 3.1, 2.4, sin(fa) * 3.1), Vector3(1.8, 3.6, 0.55), "ff424b").rotation.y = -fa
 	rocket_flames = Node3D.new()
-	rocket_flames.position = rk + Vector3(0, 1.1, 0)
-	add_child(rocket_flames)
+	rocket_flames.position = Vector3(0, 1.1, 0)
+	rocket_ship.add_child(rocket_flames)
 	var rfl: MeshInstance3D = toys.part(rocket_flames, Vector3.ZERO, Vector3(3.2, 1.6, 3.2), "ff832a", 1)
 	rfl.set_meta("finish", "emissive_lamp")
 	_moon_sign(rk + Vector3(0, 17.5, 0), "SIREN ROCKET", "ffcf44")
@@ -389,7 +399,7 @@ func activate(v_type: String) -> void:
 		car.show()
 		car.reset_physics_interpolation()
 		_attach_space_helmet()
-	_spawn_next_mission()
+	_spawn_next_mission(4.4)
 
 
 func activate_scenery_only() -> void:
@@ -417,21 +427,28 @@ func deactivate() -> void:
 
 
 func _clear_mission_props() -> void:
+	quest.clear()
 	mission_targets.clear()
 	if is_instance_valid(mission_root):
 		for ch in mission_root.get_children():
 			ch.queue_free()
 
 
-func _spawn_next_mission() -> void:
+func _spawn_next_mission(say_delay: float = 0.3) -> void:
 	_clear_mission_props()
-	var order: Array = ["stars", "satellite", "mail", "crystals"]
-	mission_type = str(order[mission_index % order.size()])
+	mission_type = str(ORDER[mission_index % ORDER.size()])
 	mission_index += 1
 	mission_active = true
 	mission_progress = 0.0
+	var about: Dictionary = QuestKit.info("moon", mission_type)
+	mission_label = str(about["label"])
+	if mission_type in ["rocket", "mice", "aliens", "tow"]:
+		quest.start(_quest_def(mission_type))
+		quest.announce(str(about["say"]), say_delay)
+		_sync_quest()
+		return
+	quest.announce(str(about["say"]), say_delay)
 	if mission_type == "stars":
-		mission_label = "Collect 3 Moon Cheese-Stars! (0/3)"
 		var pts: Array = [Vector3(-18, 0, -280), Vector3(18, 0, -318), Vector3(0, 0, -352)]
 		for p in pts:
 			var nd := Node3D.new()
@@ -443,7 +460,6 @@ func _spawn_next_mission() -> void:
 		mission_pos = pts[0]
 	elif mission_type == "satellite":
 		mission_pos = Vector3(26, 0, -286)
-		mission_label = "Zap & Fix the Satellite Drone!"
 		var sat := Node3D.new()
 		sat.position = Vector3(26, 2.4, -286)
 		mission_root.add_child(sat)
@@ -453,9 +469,7 @@ func _spawn_next_mission() -> void:
 		mission_targets.append({"node": sat, "pos": mission_pos, "done": false})
 	elif mission_type == "mail":
 		mission_pos = Vector3(34, 0, -330)
-		mission_label = "Deliver Space Mail to Lunar Dome!"
 	else: # crystals
-		mission_label = "Bounce 3 Meteor Crystals! (0/3)"
 		var cpts: Array = [Vector3(-24, 0, -312), Vector3(24, 0, -310), Vector3(22, 0, -268)]
 		for cp in cpts:
 			var cn := Node3D.new()
@@ -470,6 +484,82 @@ func _spawn_next_mission() -> void:
 		moon_beacon.visible = true
 
 
+func _quest_def(id: String) -> Dictionary:
+	match id:
+		"rocket":
+			return {
+				"kind": "carry", "goal": Vector3(-34, 0, -329), "reach": 5.0,
+				"spots": [Vector3(-14, 0, -318), Vector3(20, 0, -300), Vector3(-26, 0, -286)],
+				"build": func(nd, _i):
+					var can: MeshInstance3D = toys.part(nd, Vector3(0, 1.3, 0), Vector3(1.5, 2.1, 1.5), "22c55e", 2)
+					can.set_meta("finish", "emissive_lamp")
+					toys.part(nd, Vector3(0, 2.45, 0), Vector3(0.9, 0.3, 0.9), "fff7db", 2)
+					toys.part(nd, Vector3(0, 0.6, 0), Vector3(1.6, 0.25, 1.6), "ffd440", 2),
+				"build_goal": func(nd): quest.badge(nd, "🚀", 5.5),
+				"on_done": func(_i):
+					if quest.done_count() == quest.total():
+						rocket_t = 7.0
+						car.sound("20_trumpet_charge.wav"),
+			}
+		"mice":
+			return {
+				"kind": "collect", "ordered": true, "reach": 4.6,
+				"spots": [Vector3(6, 0, -322), Vector3(22, 0, -330), Vector3(20, 0, -290), Vector3(-6, 0, -276), Vector3(-22, 0, -300)],
+				"build": func(nd, _i):
+					toys.part(nd, Vector3(0, 0.12, 0), Vector3(3.0, 0.2, 3.0), "64748b", 2)
+					toys.part(nd, Vector3(0, 1.0, 0), Vector3(1.5, 1.6, 1.4), "cbd5e1", 1)
+					for s in [-0.55, 0.55]:
+						toys.part(nd, Vector3(s, 1.95, 0), Vector3(0.8, 0.8, 0.3), "ff9ebb", 1)
+						toys.part(nd, Vector3(s * 0.55, 1.3, 0.62), Vector3(0.2, 0.26, 0.16), "0f172a", 1)
+					toys.part(nd, Vector3(0, 1.0, 0.75), Vector3(0.26, 0.22, 0.26), "ff66b2", 1),
+			}
+		"aliens":
+			return {
+				"kind": "poke",
+				"spots": aliens.map(func(al): return al[1]),
+				"build": func(nd, _i): quest.badge(nd, "👋", 5.0),
+				"on_done": func(i): aliens[i][3] = 4.0,
+			}
+		_: # tow
+			return {
+				"kind": "lead", "goal": Vector3(32, 0, -326), "reach": 5.0,
+				"spots": [Vector3(-22, 0, -312)],
+				"build": func(nd, _i):
+					var rover := Node3D.new()
+					rover.scale = Vector3.ONE * 0.75
+					nd.add_child(rover)
+					toys.truck(rover, "moon_rover", {})
+					quest.badge(nd, "🛞", 4.4),
+				"build_goal": func(nd): quest.badge(nd, "🏠", 5.5),
+			}
+
+
+## Jump straight to one game (from the sticker book)
+func play_now(id: String) -> void:
+	mission_index = maxi(0, ORDER.find(id))
+	_spawn_next_mission(4.4)
+
+
+## [picture, done, total] for the picture banner
+func mission_info() -> Array:
+	var pic: String = str(QuestKit.info("moon", mission_type)["icon"])
+	if quest.active:
+		return [pic, quest.lit_count(), quest.total()]
+	return [pic, mission_targets.filter(func(mt): return bool(mt["done"])).size(), mission_targets.size()]
+
+
+func _sync_quest() -> void:
+	mission_pos = quest.target
+	if is_instance_valid(moon_beacon):
+		moon_beacon.position = Vector3(mission_pos.x, get_ground_height(mission_pos.x, mission_pos.z) + 0.12, mission_pos.z)
+		moon_beacon.visible = true
+
+
+## 0 to 1 while the rocket is flying, so the camera can pull back and watch
+func launch_view() -> float:
+	return clampf(minf(rocket_t, 7.0 - rocket_t) * 1.2, 0.0, 1.0) if visible else 0.0
+
+
 func trigger_moon_action() -> void:
 	if not visible or not is_instance_valid(car):
 		return
@@ -479,6 +569,7 @@ func trigger_moon_action() -> void:
 		car.jumping = 1.0
 		car.pulse_squash(-4.2)
 		car.sound("15_slide_whistle_up.wav")
+	quest.poke()
 	if mission_active:
 		var cp: Vector3 = car.position
 		if mission_type == "satellite" and cp.distance_to(mission_pos) < 12.0:
@@ -506,12 +597,13 @@ func _complete_mission() -> void:
 	if game and game.toybox:
 		game.toybox.spawn_confetti_3d(car.position + Vector3(0, 2.6, 0))
 	car.sound("07_party_kazoo.wav" if moon_rescues % 2 == 0 else "20_trumpet_charge.wav")
-	VoiceManager.named("Great work, {kid}!")
+	game.finish_minigame("moon", mission_type)
 
 
 func on_horn_honked(origin: Vector3) -> void:
 	if not visible:
 		return
+	quest.poke()
 	var cheered: bool = false
 	for al in aliens:
 		if origin.distance_to(al[1]) < 32.0:
@@ -537,6 +629,12 @@ func tick_scenery(dt: float, clock: float) -> void:
 	if is_instance_valid(rocket_flames):
 		var sc: float = 0.85 + sin(clock * 18.0) * 0.25
 		rocket_flames.scale = Vector3(sc, sc, sc)
+	if is_instance_valid(rocket_ship):
+		rocket_t = maxf(0.0, rocket_t - dt)
+		var fly: float = sin((1.0 - rocket_t / 7.0) * PI) if rocket_t > 0.0 else 0.0
+		rocket_ship.position.y = fly * fly * 26.0
+		if rocket_t > 0.0 and game and game.toybox and randf() < 0.3:
+			game.toybox.spawn_splash(rocket_ship.position + Vector3(0, 1.0, 0), "ffcf44", 2)
 	for st in sky_stars:
 		var m: MeshInstance3D = st[0]
 		if is_instance_valid(m):
@@ -573,6 +671,7 @@ func tick(dt: float, clock: float) -> void:
 	if not visible or not is_instance_valid(car):
 		return
 	tick_scenery(dt, clock)
+	quest.tick_voice(dt)
 	if is_instance_valid(moon_beacon) and moon_beacon.visible:
 		var ps: float = 1.0 + sin(clock * 5.0) * 0.10
 		moon_beacon.scale = Vector3(ps, 1.0, ps)
@@ -580,6 +679,12 @@ func tick(dt: float, clock: float) -> void:
 		mission_cooldown -= dt
 		if mission_cooldown <= 0.0:
 			_spawn_next_mission()
+		return
+	if quest.active:
+		if quest.tick(dt, clock):
+			_complete_mission()
+		else:
+			_sync_quest()
 		return
 	var cp: Vector3 = car.position
 	if mission_type in ["stars", "crystals"]:
@@ -600,7 +705,6 @@ func tick(dt: float, clock: float) -> void:
 						game.toybox.spawn_splash(mt["pos"] + Vector3(0, 1.4, 0), "ffd440" if mission_type == "stars" else "c084fc", 7)
 			if bool(mt["done"]):
 				done_cnt += 1
-		mission_label = ("Collect 3 Moon Cheese-Stars! (%d/3)" if mission_type == "stars" else "Bounce 3 Meteor Crystals! (%d/3)") % [done_cnt]
 		if done_cnt >= 3:
 			_complete_mission()
 		else:

@@ -6,8 +6,9 @@ const red="ff3935"
 const glass="72e1ff"
 const blue="2375ee"
 const gray="99b7cc"
-var mats={}
-var finish_mats={}
+# Shared by every Toys instance, so a second truck of the same kind costs almost nothing to build
+static var mats={}
+static var finish_mats={}
 var custom_builder=preload("res://scripts/CustomTruckBuilder.gd").new()
 static var _paint_shader:Shader
 static var _shared_box:BoxMesh
@@ -157,7 +158,9 @@ func _apply_vehicle_shading(root:Node, t:String)->void:
 					var col:Color=smat.albedo_color
 					var hex:String=col.to_html(false).to_lower()
 					var fin:String=role_fin
-					if mi.has_meta("headlight") or hex in ["fff59a","fa454c","ffaa1d","fff6b3","ffffc7"] or (in_siren and hex in ["ff3935","2375ee","ffb421","fff7db"]):
+					if mi.has_meta("finish"):
+						fin=str(mi.get_meta("finish"))
+					elif mi.has_meta("headlight") or hex in ["fff59a","fa454c","ffaa1d","fff6b3","ffffc7"] or (in_siren and hex in ["ff3935","2375ee","ffb421","fff7db"]):
 						fin="emissive_lamp"
 					elif hex==glass:
 						fin="tinted_glass"
@@ -210,13 +213,9 @@ func truck(p,t,skin: Dictionary = {}):
 		return
 	if t == "moon_rover" or t == "space_shuttle":
 		_build_space_vehicle(p, t, skin)
-		_apply_vehicle_shading(p, "fire_truck")
-		return
-	if t == "safari_jeep":
+	elif t == "safari_jeep":
 		_build_safari_jeep(p, skin)
-		_apply_vehicle_shading(p, "fire_truck")
-		return
-	if is_boat_type(t):
+	elif is_boat_type(t):
 		_build_boat(p,t,skin)
 	else:
 		_build_truck(p,t,skin)
@@ -1316,7 +1315,7 @@ func animate(p,dt,state:Dictionary={}):
 			child.scale=h_base*1.18 if (bool(state.get("idle",false)) and blink) else h_base
 
 # A small rounded edge catches light on the toy cabins. Share meshes by size.
-var beveled={}
+static var beveled={}
 func rounded_block(size):
 	if beveled.has(size):return beveled[size]
 	var radius=minf(.095,size[size.min_axis_index()]*.23)

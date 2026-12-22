@@ -195,10 +195,11 @@ func load_profile():
 func read_save():
 	kid=custom_name if slot=="Custom" else slot
 	var path="user://save_"+slot.to_lower()+".json"
-	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false,"defeated_bosses":[]}
-	if FileAccess.file_exists(path):
-		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Dictionary:profile.merge(data,true)
+	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false,"defeated_bosses":[],"secret_zones":[],"stickers":[],"gp_trophies":{"bronze":0,"silver":0,"gold":0,"platinum":0},"gp_discovered_upgrades":[],"gp_best_gauntlet":0,"twin_stick":false,"custom_slot":0,"custom_trucks":[]}
+	var data=_parse_save(path)
+	if not (data is Dictionary):data=_parse_save(path+".bak")
+	if data is Dictionary:
+		profile.merge(_clean_profile(data),true)
 	elif slot=="Ezra" and FileAccess.file_exists("user://stars.txt"):
 		profile.stars=int(FileAccess.get_file_as_string("user://stars.txt"))
 	if not profile.has("defeated_bosses") or not (profile["defeated_bosses"] is Array):
@@ -207,6 +208,11 @@ func read_save():
 		profile["gp_trophies"]={"bronze":0,"silver":0,"gold":0,"platinum":0}
 	if not profile.has("gp_discovered_upgrades") or not (profile["gp_discovered_upgrades"] is Array):
 		profile["gp_discovered_upgrades"]=[]
+	# JSON hands numbers back as floats, and [3.0].has(3) is false: normalise so upgrades aren't counted twice.
+	var found_upgrades:Array=[]
+	for uid in profile["gp_discovered_upgrades"]:
+		if not found_upgrades.has(int(uid)):found_upgrades.append(int(uid))
+	profile["gp_discovered_upgrades"]=found_upgrades
 	if not profile.has("gp_best_gauntlet"):
 		profile["gp_best_gauntlet"]=0
 	if not profile.has("twin_stick"):
@@ -219,6 +225,28 @@ func read_save():
 			custom_builder.default_recipe(1),
 			custom_builder.default_recipe(2),
 		]
+	if not profile.has("interactive_v16"):
+		profile.hold=false
+		profile.interactive_v16=true
+	if not (profile.done is Array):profile.done=[]
+	if not (profile.secret_zones is Array):profile.secret_zones=[]
+	total_stars=int(profile.stars)
+	completed_ids=profile.done
+	if not (profile.stickers is Array):profile.stickers=[]
+	# Missions finished before the sticker book existed still count
+	for sc in all_scenarios:
+		if completed_ids.has(sc["id"]) and not has_sticker("town",sc["vehicle_type"]):profile.stickers.append("town:"+str(sc["vehicle_type"]))
+
+func has_sticker(world:String,id:String)->bool:
+	return profile.stickers.has(world+":"+id)
+func sticker_count(world:String)->int:
+	return profile.stickers.filter(func(k):return str(k).begins_with(world+":")).size()
+# True the first time a game is finished
+func add_sticker(world:String,id:String)->bool:
+	if has_sticker(world,id):return false
+	profile.stickers.append(world+":"+id)
+	save_profile()
+	return true
 
 func get_custom_slot()->int:
 	return clampi(int(profile.get("custom_slot",0)),0,2)
@@ -312,16 +340,121 @@ func record_gauntlet_race(race_n:int)->void:
 	if race_n>int(profile.get("gp_best_gauntlet",0)):
 		profile["gp_best_gauntlet"]=race_n
 		save_profile()
-	if not profile.has("interactive_v16"):
-		profile.hold=false
-		profile.interactive_v16=true
-	total_stars=int(profile.stars)
-	completed_ids=profile.done
 func save_profile():
 	profile.stars=total_stars
 	profile.done=completed_ids
-	var f=FileAccess.open("user://save_"+slot.to_lower()+".json",FileAccess.WRITE)
-	if f:f.store_string(JSON.stringify(profile))
+	# Write beside the save, then swap it in, so a crash or dead battery mid-write can't wipe progress.
+	var path="user://save_"+slot.to_lower()+".json"
+	var f=FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not f:return
+	var stored:bool=f.store_string(JSON.stringify(profile))
+	f.close()
+	if not stored:return
+	if _parse_save(path) is Dictionary:
+		DirAccess.copy_absolute(path,path+".bak")
+	DirAccess.rename_absolute(path+".tmp",path)
+func _parse_save(path:String):
+	if not FileAccess.file_exists(path):return null
+	var json:=JSON.new()
+	return json.data if json.parse(FileAccess.get_file_as_string(path))==OK else null
+# Drop anything with the wrong shape, so a damaged or hand-edited save can't break the game.
+func _clean_profile(data:Dictionary)->Dictionary:
+	var out:={}
+	for key in data:
+		var v=data[key]
+		var want=profile.get(key)
+		if want is bool and not (v is bool):continue
+		if want is int and not (v is int or v is float):continue
+		if want is Array and not (v is Array):continue
+		if want is Dictionary and not (v is Dictionary):continue
+		out[key]=v
+	if out.has("stars"):out.stars=clampi(int(out.stars),0,999999)
+	if out.has("items"):
+		var clean:={}
+		for t in out.items:
+			var x=out.items[t]
+			if not (x is Dictionary):continue
+			var looks:Array=(x.get("looks") if x.get("looks") is Array else []).filter(func(l):return l is Dictionary).slice(0,6)
+			for l in looks:
+				if l.has("parts") and not (l.parts is Dictionary):l.erase("parts")
+			var num=func(k,lo,hi):return clampi(int(x[k]),lo,hi) if (x.get(k) is int or x.get(k) is float) else lo
+			clean[t]={"looks":looks,"active":num.call("active",-1,looks.size()-1),"horn":num.call("horn",-1,horns.size()-1),"topper":num.call("topper",0,toppers.size()-1),"decal":num.call("decal",0,DECALS.size()-1)}
+		out.items=clean
+	if out.has("custom_trucks") and (not (out.custom_trucks is Array) or out.custom_trucks.any(func(r):return not (r is Dictionary))):out.erase("custom_trucks")
+	return out
+
+# One text code holds every player's progress on this device, so it can be sent to another phone or tablet.
+const CODE_START:="SIREN1."
+const UNDO_PATH:="user://before_import.txt"
+func export_code()->String:
+	save_profile()
+	var bundle:={"custom_name":custom_name,"players":{}}
+	for id in ["Ezra","Liam","Custom"]:
+		var data=_parse_save("user://save_"+id.to_lower()+".json")
+		if data is Dictionary:bundle.players[id]=data
+	var packed:=JSON.stringify(bundle).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP)
+	var body:=Marshalls.raw_to_base64(packed)
+	return CODE_START+body.md5_text().left(8)+"."+body
+
+# Returns {} unless the whole code arrived. Extra words or line breaks from a messaging app are fine.
+func read_code(text:String)->Dictionary:
+	var at:=text.find(CODE_START)
+	if at<0:return {}
+	var check:=text.substr(at+CODE_START.length(),8)
+	var body:=""
+	var whole:=false
+	# Add one piece at a time until the checksum matches, in case an app wrapped the code or added a signature.
+	for piece in text.substr(at+CODE_START.length()+9).replace("\r"," ").replace("\n"," ").replace("\t"," ").split(" ",false):
+		body+=piece
+		if body.md5_text().left(8)==check:
+			whole=true
+			break
+	if not whole:return {}
+	var raw:=Marshalls.base64_to_raw(body).decompress_dynamic(4000000,FileAccess.COMPRESSION_GZIP)
+	var json:=JSON.new()
+	if raw.is_empty() or json.parse(raw.get_string_from_utf8())!=OK or not (json.data is Dictionary):return {}
+	var players=json.data.get("players")
+	if not (players is Dictionary) or players.is_empty():return {}
+	for id in players:
+		if id not in ["Ezra","Liam","Custom"] or not (players[id] is Dictionary):return {}
+	return json.data
+
+func code_stars(bundle:Dictionary,id:String)->int:
+	var data=bundle.get("players",{}).get(id)
+	var stars=data.get("stars",0) if data is Dictionary else 0
+	return int(stars) if (stars is int or stars is float) else 0
+
+func import_bundle(bundle:Dictionary,keep_undo:bool=true)->bool:
+	if keep_undo:
+		var undo=FileAccess.open(UNDO_PATH,FileAccess.WRITE)
+		if not undo:return false
+		undo.store_string(export_code())
+		undo.close()
+	for id in bundle.players:
+		var path:String="user://save_"+str(id).to_lower()+".json"
+		var f=FileAccess.open(path,FileAccess.WRITE)
+		if not f:return false
+		f.store_string(JSON.stringify(bundle.players[id]))
+		f.close()
+		DirAccess.remove_absolute(path+".bak")
+	var new_name:=str(bundle.get("custom_name","")).strip_edges().left(12)
+	if new_name!="":
+		custom_name=new_name
+		var n=FileAccess.open("user://custom_name.txt",FileAccess.WRITE)
+		if n:n.store_string(custom_name)
+	if slot=="Custom" and custom_name=="":slot="Ezra"
+	read_save()
+	return true
+
+func can_undo_import()->bool:
+	return FileAccess.file_exists(UNDO_PATH)
+
+func undo_import()->bool:
+	var before:=read_code(FileAccess.get_file_as_string(UNDO_PATH))
+	if before.is_empty() or not import_bundle(before,false):return false
+	DirAccess.remove_absolute(UNDO_PATH)
+	return true
+
 func switch():
 	choose("Liam" if slot=="Ezra" else "Ezra")
 func get_turn_roster()->Array:

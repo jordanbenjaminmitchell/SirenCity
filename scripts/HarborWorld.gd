@@ -8,6 +8,9 @@ extends Node3D
 
 const ModelKit = preload("res://scripts/ModelKit.gd")
 var toys = preload("res://scripts/Toys.gd").new()
+const ORDER: Array = ["fire", "cleanup", "ring", "treasure", "tow", "dolphins", "mail", "slalom"]
+const QuestKit = preload("res://scripts/QuestKit.gd")
+var quest = QuestKit.new()
 
 const ORIGIN := Vector3(300.0, 0.0, 0.0)
 const BOUNDS_MIN := Vector3(222.0, 0.0, -78.0)
@@ -41,6 +44,7 @@ var harbor_rescues: int = 0
 var boat_action_t: float = 0.0
 var spray_hold_t: float = 0.0
 var horn_cd: float = 0.0
+var wait_t: float = 0.0          # Waiting beside a job for a moment does it too
 
 # Mini-game prop nodes
 var mission_root: Node3D = null
@@ -69,6 +73,8 @@ func setup(g, c) -> void:
 	mission_root = Node3D.new()
 	mission_root.name = "HarborMissionProps"
 	add_child(mission_root)
+	add_child(quest)
+	quest.setup(game, car, toys)
 	visible = false
 
 
@@ -362,7 +368,7 @@ func activate(boat_type: String) -> void:
 		wake_fx.emitting = false
 	if spray_fx:
 		spray_fx.emitting = false
-	_spawn_mission_for_boat(boat_type, true)
+	_spawn_mission_for_boat(boat_type, true, 4.8)
 
 
 func deactivate() -> void:
@@ -378,6 +384,7 @@ func deactivate() -> void:
 
 func _clear_mission_props() -> void:
 	mission_active = false
+	quest.clear()
 	fire_flames.clear()
 	ring_targets.clear()
 	tow_boat_node = null
@@ -406,25 +413,31 @@ func _pick_water_spot(min_dist: float = 22.0) -> Vector3:
 	return good[randi() % good.size()]
 
 
-func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false) -> void:
+func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false, say_delay: float = 0.3) -> void:
 	_clear_mission_props()
 	var info: Dictionary = GameManager.get_vehicle_info(boat_type)
-	var order: Array = ["fire", "ring", "tow", "mail", "slalom"]
 	var spec: String = str(info.get("job", "fire"))
 	if spec == "patrol":
 		spec = "slalom"
-	if prefer_specialty and spec in order:
+	if prefer_specialty and spec in ORDER:
 		mission_type = spec
 	else:
-		mission_index = (mission_index + 1) % order.size()
-		mission_type = order[mission_index]
+		mission_index = (mission_index + 1) % ORDER.size()
+		mission_type = ORDER[mission_index]
 	mission_progress = 0.0
 	mission_active = true
 	harbor_beacon.visible = true
+	var about: Dictionary = QuestKit.info("bay", mission_type)
+	mission_label = str(about["label"])
+	if mission_type in ["cleanup", "treasure", "dolphins"]:
+		quest.start(_quest_def(mission_type))
+		quest.announce(str(about["say"]), say_delay)
+		_sync_quest()
+		return
+	quest.announce(str(about["say"]), say_delay)
 
 	if mission_type == "fire":
 		mission_pos = _pick_water_spot(20.0)
-		mission_label = "Spray the Barge Fire!"
 		var barge := Node3D.new()
 		barge.position = mission_pos
 		mission_root.add_child(barge)
@@ -438,7 +451,6 @@ func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false) 
 		harbor_beacon.position = mission_pos
 
 	elif mission_type == "ring":
-		mission_label = "Toss Life Rings to Friends! (0/3)"
 		var base_p: Vector3 = _pick_water_spot(22.0)
 		var offsets: Array = [Vector3(-9.0, 0, -6.0), Vector3(9.5, 0, -2.0), Vector3(0.0, 0, 10.0)]
 		for i in 3:
@@ -458,7 +470,6 @@ func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false) 
 
 	elif mission_type == "tow":
 		mission_pos = _pick_water_spot(24.0)
-		mission_label = "Hook & Tow the Sailboat to Marina!"
 		tow_hooked = false
 		tow_boat_node = Node3D.new()
 		tow_boat_node.position = mission_pos
@@ -486,7 +497,6 @@ func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false) 
 		harbor_beacon.position = mission_pos
 
 	else: # slalom
-		mission_label = "Zip Through the Splash Hoops! (0/4)"
 		var ring_pts: Array = [
 			Vector3(294.0, 0.0, -24.0), Vector3(320.0, 0.0, -18.0),
 			Vector3(322.0, 0.0, 18.0), Vector3(292.0, 0.0, 22.0)
@@ -507,9 +517,76 @@ func _spawn_mission_for_boat(boat_type: String, prefer_specialty: bool = false) 
 		harbor_beacon.position = mission_pos
 
 
+func _quest_def(id: String) -> Dictionary:
+	match id:
+		"cleanup":
+			return {
+				"kind": "collect", "reach": 5.2,
+				"spots": [Vector3(296, 0, -30), Vector3(318, 0, -10), Vector3(306, 0, 18), Vector3(290, 0, -8), Vector3(324, 0, 26)],
+				"build": func(nd, i):
+					var col: String = ["22c55e", "ff66b2", "ffcf44", "38bdf8", "ff832a"][i]
+					var tilt := Node3D.new()
+					tilt.rotation.z = 0.9
+					tilt.position.y = 0.7
+					nd.add_child(tilt)
+					toys.part(tilt, Vector3.ZERO, Vector3(1.3, 2.0, 1.3), col, 2)
+					toys.part(tilt, Vector3(0, 1.3, 0), Vector3(0.6, 0.8, 0.6), col, 2)
+					toys.part(tilt, Vector3(0, 1.75, 0), Vector3(0.7, 0.25, 0.7), "ffffff", 2),
+			}
+		"treasure":
+			return {
+				"kind": "collect", "ordered": true, "reach": 5.4,
+				"spots": [Vector3(300, 0, -48), Vector3(334, 0, 8), Vector3(310, 0, 30), Vector3(292, 0, 44)],
+				"build": func(nd, i):
+					if i == 3:
+						toys.part(nd, Vector3(0, 0.8, 0), Vector3(2.8, 1.5, 1.9), "9c6644")
+						toys.part(nd, Vector3(0, 1.75, -0.7), Vector3(2.9, 0.5, 1.9), "7f5539").rotation.x = -0.7
+						for gi in 5:
+							toys.part(nd, Vector3(-0.9 + float(gi) * 0.45, 1.7, 0.1), Vector3(0.6, 0.6, 0.6), "ffd440", 1)
+						return
+					toys.part(nd, Vector3(0, 0.3, 0), Vector3(3.2, 0.5, 3.2), "f4d58d", 2)
+					for r in [-1, 1]:
+						toys.part(nd, Vector3(0, 0.65, 0), Vector3(0.6, 0.2, 2.8), "ff424b").rotation.y = float(r) * PI * 0.25,
+			}
+		_: # dolphins
+			return {
+				"kind": "poke",
+				"spots": dolphins.map(func(dl): return Vector3(dl[0].position.x, 0, dl[0].position.z)),
+				"build": func(nd, _i): quest.badge(nd, "🐟", 3.4),
+				"on_done": func(i): dolphins[i][3] = 3.0,
+			}
+
+
+## Jump straight to one game (from the sticker book)
+func play_now(id: String) -> void:
+	mission_index = maxi(0, ORDER.find(id)) - 1
+	_spawn_mission_for_boat(car.vehicle_type, false, 4.8)
+
+
+## [picture, done, total] for the picture banner
+func mission_info() -> Array:
+	var pic: String = str(QuestKit.info("bay", mission_type)["icon"])
+	if quest.active:
+		return [pic, quest.lit_count(), quest.total()]
+	if mission_type == "ring":
+		return [pic, ring_targets.filter(func(rt): return bool(rt["saved"])).size(), ring_targets.size()]
+	if mission_type == "slalom":
+		return [pic, slalom_gates.filter(func(sg): return bool(sg["passed"])).size(), slalom_gates.size()]
+	if mission_type == "fire":
+		return [pic, floori(mission_progress * 3.0), 3]
+	return [pic, 0, 1]
+
+
+func _sync_quest() -> void:
+	mission_pos = quest.target
+	harbor_beacon.position = mission_pos
+
+
 func is_action_ready() -> bool:
 	if not visible or not mission_active or not is_instance_valid(car):
 		return false
+	if quest.active:
+		return quest.near_poke()
 	var cp: Vector3 = car.position
 	if mission_type == "fire":
 		return cp.distance_to(mission_pos) < 11.5
@@ -535,8 +612,10 @@ func get_action_meta() -> Dictionary:
 			return {"icon": "🛟", "label": "TOSS RING!", "col": "ff9f43"}
 		"tow":
 			return {"icon": "⛵", "label": "HOOK TOW!", "col": "ffcf44"}
+		"dolphins":
+			return {"icon": "🐟", "label": "FEED!", "col": "ffcf44"}
 		"mail":
-			return {"icon": "🚢", "label": "DROP MAIL!", "col": "85cfff"}
+			return {"icon": "📦", "label": "DROP MAIL!", "col": "85cfff"}
 		_:
 			return {"icon": "🌊", "label": "SPLASH!", "col": "6df3c8"}
 
@@ -552,6 +631,8 @@ func trigger_boat_action() -> void:
 		car.sound("18_magic_sparkle.wav")
 		return
 
+	if quest.poke():
+		return
 	var cp: Vector3 = car.position
 	if mission_type == "fire" and cp.distance_to(mission_pos) < 12.0:
 		spray_hold_t = 0.85
@@ -580,7 +661,6 @@ func trigger_boat_action() -> void:
 					game.toybox.spawn_splash(rt["pos"] + Vector3(0, 0.8, 0), "ffcf44", 7)
 			if bool(rt["saved"]):
 				total_saved += 1
-		mission_label = "Toss Life Rings to Friends! (%d/3)" % [total_saved]
 		if total_saved >= 3:
 			_complete_mission()
 		else:
@@ -620,6 +700,21 @@ func _complete_mission() -> void:
 	mission_cooldown = 2.6
 	harbor_rescues += 1
 	harbor_beacon.visible = false
+	quest.clear()
+	tow_hooked = false
+	if is_instance_valid(tow_rope_mesh):
+		tow_rope_mesh.visible = false
+	if is_instance_valid(tow_boat_node):
+		tow_boat_node.visible = false
+	for fl in fire_flames:
+		if is_instance_valid(fl):
+			fl.visible = false
+	for rt in ring_targets:
+		if is_instance_valid(rt["node"]):
+			rt["node"].visible = false
+	for sg in slalom_gates:
+		if is_instance_valid(sg["node"]):
+			sg["node"].visible = false
 	GameManager.total_stars += 1
 	if GameManager.turn_taking:
 		GameManager.team_rescues += 1
@@ -628,12 +723,13 @@ func _complete_mission() -> void:
 	if game and game.toybox:
 		game.toybox.spawn_confetti_3d(car.position + Vector3(0, 2.4, 0))
 	car.sound("07_party_kazoo.wav" if harbor_rescues % 3 == 0 else "20_trumpet_charge.wav")
-	VoiceManager.named("Great work, {kid}!")
+	game.finish_minigame("bay", mission_type)
 
 
 func on_horn_honked(origin: Vector3) -> void:
 	if not visible:
 		return
+	quest.poke()
 	if car.vehicle_type == "mail_ferry":
 		car.anim_state["mail"] = 1.0
 	var excited_any: bool = false
@@ -651,11 +747,9 @@ func activate_scenery_only() -> void:
 	visible = true
 	mission_active = false
 	mission_cooldown = 999.0
+	_clear_mission_props()
 	if is_instance_valid(harbor_beacon):
 		harbor_beacon.visible = false
-	if is_instance_valid(mission_root):
-		for ch in mission_root.get_children():
-			ch.queue_free()
 	if is_instance_valid(spray_fx):
 		spray_fx.emitting = false
 
@@ -684,6 +778,11 @@ func tick_scenery(dt: float, clock: float) -> void:
 func tick(dt: float, clock: float) -> void:
 	if not visible or not is_instance_valid(car):
 		return
+	quest.tick_voice(dt)
+	wait_t = wait_t + dt if (is_action_ready() and car.velocity.length() < 2.5) else 0.0
+	if wait_t > 2.6:
+		wait_t = 1.4
+		trigger_boat_action()
 	horn_cd = maxf(0.0, horn_cd - dt)
 	boat_action_t = maxf(0.0, boat_action_t - dt * 1.3)
 	spray_hold_t = maxf(0.0, spray_hold_t - dt)
@@ -750,6 +849,12 @@ func tick(dt: float, clock: float) -> void:
 			_spawn_mission_for_boat(car.vehicle_type, false)
 		return
 
+	if quest.active:
+		if quest.tick(dt, clock):
+			_complete_mission()
+		else:
+			_sync_quest()
+		return
 	var cp: Vector3 = car.position
 	if mission_type == "fire":
 		var rem: float = maxf(0.15, 1.0 - mission_progress)
@@ -806,7 +911,6 @@ func tick(dt: float, clock: float) -> void:
 					dl[3] = 2.0
 			if bool(sg["passed"]):
 				passed_cnt += 1
-		mission_label = "Zip Through the Splash Hoops! (%d/4)" % [passed_cnt]
 		if passed_cnt >= 4:
 			_complete_mission()
 		else:
