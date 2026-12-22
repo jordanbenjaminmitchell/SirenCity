@@ -381,7 +381,7 @@ func go():
 	g.paint_boats_tab = false
 
 	# 34. Verify Siren City 4.0 Milestone 1: Siren Grand Prix Core Racing Engine (21 Profiles, 5 AI Rivals, Boost Pads & Assist!)
-	assert(g.gp.vehicle_profiles.size() == 21, "Expected all 21 vehicle Grand Prix profiles, found: %d" % [g.gp.vehicle_profiles.size()])
+	assert(g.gp.vehicle_profiles.size() >= 21, "Expected >= 21 vehicle Grand Prix profiles, found: %d" % [g.gp.vehicle_profiles.size()])
 	assert(g.gp.tracks.size() >= 1, "Expected Grand Prix tracks loaded")
 	g.open_gp_pick()
 	assert(g.stage == "gp_pick" and g.mode == 6, "Grand Prix racer picker did not open")
@@ -425,7 +425,7 @@ func go():
 	assert(g.gp.picked_upgrades.size() == 1 and g.gp.cup_race_num == 2, "Picking upgrade did not advance Cup race")
 
 	# 37. Verify Siren City 4.0 Milestone 4: All 6 Race Circuits, Siren Bay Water GP Pontoons & 5 Chaos Forecast Weather Modifiers!
-	assert(g.gp.tracks.size() == 6, "Expected 6 Grand Prix tracks, found: %d" % [g.gp.tracks.size()])
+	assert(g.gp.tracks.size() >= 6, "Expected >= 6 Grand Prix tracks, found: %d" % [g.gp.tracks.size()])
 	assert(g.gp.forecasts.size() == 5, "Expected 5 Chaos Forecast weather modes, found: %d" % [g.gp.forecasts.size()])
 	for ti in 6:
 		g.start_gp_race("fire_truck", ti)
@@ -484,7 +484,73 @@ func go():
 			var vpath: String = "res://voice/" + line_txt.md5_text() + ".mp3"
 			assert(ResourceLoader.exists(vpath), "Missing 4.0 Emma GP voice clip: %s (%s)" % [line_txt, vpath])
 
-	print("All 40 Siren City 4.0 Grand Prix regression checks PASSED!")
+	# 41. Verify Toddler 1-Finger Assist is DEFAULT & Optional Twin-Stick Controls Work Cleanly!
+	assert(g.gp.assist_mode == true, "Toddler Assist mode must be ON by default")
+	assert(not g.gm.is_twin_stick(), "Toddler 1-Finger controls must be DEFAULT (twin_stick=false)")
+	assert(g.gm.toggle_twin_stick() == true, "Twin-Stick toggle failed to enable")
+	g.car.twin_stick = true
+	g.car.enabled = true
+	g.car.left_stick = Vector2(1.0, 0.0)
+	g.car.right_stick = Vector2(0.0, 1.0)
+	g.car.right_drift_active = true
+	g.car._physics_process(0.1)
+	assert(g.car.velocity.length() > 0.5, "Twin-Stick left joystick did not drive vehicle")
+	g.car.reset_sticks()
+	assert(g.car.left_stick == Vector2.ZERO and not g.car.right_drift_active, "reset_sticks() did not zero joysticks")
+	g.gm.toggle_twin_stick()
+	g.car.twin_stick = false
+
+	# 42. Verify Build-a-Super-Truck Mix-and-Match Toy Creator (3 Save Slots, 3D Rig, Dynamic GP Stats & Playable Everywhere!)
+	var bcat: Dictionary = g.gm.custom_builder.load_catalog()
+	assert(bcat.get("chassis", []).size() == 6 and bcat.get("wheels", []).size() == 6 and bcat.get("roof", []).size() == 6, "Custom truck parts catalog incomplete")
+	assert(bcat.get("bumper", []).size() == 5 and bcat.get("tail", []).size() == 5, "Custom truck bumper/tail catalog incomplete")
+	assert(ResourceLoader.exists("res://art/custom_truck.png"), "Missing custom_truck.png vehicle card")
+	g.open_truck_builder(0)
+	assert(g.stage == "builder" and is_instance_valid(g.preview) and g.preview.has_node("CustomBody"), "3D Build-a-Super-Truck Studio failed to build preview")
+	g.gm.select_custom_slot(1)
+	g.gm.set_custom_part("roof", "royal_crown")
+	var cprof: Dictionary = g.gp.get_profile("custom_truck")
+	assert(str(cprof.get("passive_id", "")) == "guardian_aura", "Custom truck dynamic GP passive did not match Royal Crown roof")
+	g.gm.randomize_custom_truck()
+	g.start_gp_race("custom_truck", 0)
+	assert(g.stage == "gp_race" and g.gp.player_vehicle == "custom_truck" and g.car.model.has_node("CustomBody"), "Custom Super-Truck failed to launch in Siren Grand Prix")
+	g.gp.deactivate()
+
+	# 43. Verify Siren Moon Base Low-Gravity Level, Moon Rover, Space Shuttle & Track 7 Crater Zero-G Grand Prix!
+	assert(g.gp.vehicle_profiles.size() >= 23 and g.gp.tracks.size() >= 7, "Expected Moon vehicles & Track 7 loaded")
+	for scard in ["res://art/moon_rover.png", "res://art/space_shuttle.png"]:
+		assert(ResourceLoader.exists(scard), "Missing space vehicle card: %s" % [scard])
+	g.garage(7)
+	assert(g.stage == "garage" and g.mode == 7, "Moon Base garage mode failed to open")
+	g.pick("moon_rover")
+	assert(g.stage == "drive" and g.moon_world.visible and not g.town.visible and g.car.low_gravity and g.car.moon_bounds, "Siren Moon Base low-gravity mode failed to activate")
+	assert(g.moon_world.landmark_centers.size() == 4 and g.moon_world.mission_active, "Moon Base landmarks or mini-game missing")
+	g.moon_world.trigger_moon_action()
+	assert(g.car.jumping > 0.5, "Low-gravity Moon Hop did not trigger")
+	g.start_gp_race("space_shuttle", 6)
+	assert(g.stage == "gp_race" and g.gp.is_moon_track and g.moon_world.visible and g.car.low_gravity, "Track 7 Crater Zero-G Grand Prix failed to activate")
+	g.gp.tick(0.1, 0.1)
+	g.gp.deactivate()
+	g.moon_world.deactivate()
+	assert(not g.moon_world.visible and not g.car.low_gravity and not g.car.moon_bounds, "Moon Base did not deactivate cleanly")
+
+	# 44. Verify Dinosaur Park Safari Island, 4 Sculpted Animated Dinos, Safari Jeep & Track 8 Jurassic Canyon Loop!
+	assert(g.gp.vehicle_profiles.size() >= 24 and g.gp.tracks.size() >= 8, "Expected Safari Jeep & Track 8 Jurassic Canyon loaded")
+	assert(ResourceLoader.exists("res://art/safari_jeep.png"), "Missing safari_jeep.png vehicle card")
+	g.garage(8)
+	assert(g.stage == "garage" and g.mode == 8, "Dinosaur Park garage mode failed to open")
+	g.pick("safari_jeep")
+	assert(g.stage == "drive" and g.dino_world.visible and not g.town.visible and g.car.dino_bounds, "Dinosaur Park Safari Island failed to activate")
+	assert(g.dino_world.dinos.size() == 4 and g.dino_world.landmark_centers.size() == 4 and g.dino_world.mission_active, "Dino Park dinos/landmarks/mission missing")
+	g.dino_world.trigger_dino_action()
+	g.start_gp_race("safari_jeep", 7)
+	assert(g.stage == "gp_race" and g.gp.is_dino_track and g.dino_world.visible and g.car.dino_bounds, "Track 8 Jurassic Canyon Grand Prix failed to activate")
+	g.gp.tick(0.1, 0.1)
+	g.gp.deactivate()
+	g.dino_world.deactivate()
+	assert(not g.dino_world.visible and not g.car.dino_bounds, "Dinosaur Park did not deactivate cleanly")
+
+	print("All 44 Siren City 4.0 regression checks PASSED!")
 	g.clear()
 	await create_timer(0.3).timeout
 	quit()
