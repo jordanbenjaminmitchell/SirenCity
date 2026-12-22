@@ -82,6 +82,8 @@ func _ready():
 	harbor_world.setup(self,car)
 	add_child(soundscape)
 	soundscape.setup()
+	add_child(gp)
+	gp.setup(self,car)
 	district.roads()
 	train.sync_to_physics=true
 	train.collision_layer=4
@@ -107,7 +109,7 @@ func _ready():
 	open_title()
 func collect_static(node,groups):
 	for child in node.get_children():
-		if child==car or child==beacon or child==town or child==harbor_world or child.has_meta("glb_model"):continue
+		if child==car or child==beacon or child==town or child==harbor_world or child==gp or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
 			if not (child.material_override is StandardMaterial3D):continue
 			var key=child.mesh.get_class()
@@ -248,6 +250,11 @@ var zones=preload("res://scripts/WorldZones.gd").new()
 var streetscape=preload("res://scripts/Streetscape.gd").new()
 var harbor_world=preload("res://scripts/HarborWorld.gd").new()
 var soundscape=preload("res://scripts/Soundscape.gd").new()
+var gp=preload("res://scripts/GrandPrixMode.gd").new()
+var gp_boats_tab:bool=false
+var gp_hover_v:String="fire_truck"
+var gp_item_btn:Button=null
+var gp_item_btn_key:String=""
 var paint_boats_tab:bool=false
 var train_throttle:float=0.0
 var train_speed:float=0.0
@@ -394,11 +401,13 @@ func clear():
 	car.hide()
 	town.visible=false
 	harbor_world.deactivate()
+	gp.deactivate()
 	soundscape.set_silent()
 	set_weather(0)
 func open_title():
 	MusicManager.set_carnival_proximity(0.0,1.0)
 	harbor_world.deactivate()
+	gp.deactivate()
 	soundscape.set_silent()
 	apply_power()
 	zones.restore_stars()
@@ -411,10 +420,160 @@ func open_title():
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
 	btn(390,468,500,118,"⭐","PLAY SIREN CITY!",garage.bind(0),yellow)
-	btn(256,604,242,84,"⛵","Boats",garage.bind(4),"72e1ff")
-	btn(518,604,244,84,"🚂","Drive Train",start_train_mode,"ff832a")
-	btn(782,604,242,84,"🛞","Free Drive",garage.bind(2),mint)
+	btn(128,604,242,84,"🏁","Grand Prix",open_gp_pick,"ff66b2")
+	btn(388,604,242,84,"⛵","Boats",garage.bind(4),"72e1ff")
+	btn(648,604,244,84,"🚂","Drive Train",start_train_mode,"ff832a")
+	btn(910,604,242,84,"🛞","Free Drive",garage.bind(2),mint)
 	VoiceManager.named("Welcome, {kid}!")
+
+func open_gp_pick(speak_intro:bool=true):
+	MusicManager.set_carnival_proximity(0.0,1.0)
+	harbor_world.deactivate()
+	gp.deactivate()
+	soundscape.set_silent()
+	clear()
+	mode=6
+	stage="gp_pick"
+	town.show()
+	cam.size=22.0
+	cam.rotation_degrees.x=-40
+	btn(26,18,82,78,"🏡","",garage.bind(0))
+	var ast_lbl:String="⭐ Assist" if gp.assist_mode else "⚡ Pro Cup"
+	btn(118,18,214,78,"⭐" if gp.assist_mode else "⚡",ast_lbl,func():gp.assist_mode=not gp.assist_mode;gm.haptic(16);open_gp_pick(false),mint if gp.assist_mode else "ff832a")
+	var flt_lbl:String="🚨 Trucks" if gp_boats_tab else "⛵ Boats"
+	btn(342,18,208,78,"🚨" if gp_boats_tab else "⛵",flt_lbl,func():gp_boats_tab=not gp_boats_tab;gm.haptic(16);open_gp_pick(false),"72e1ff" if not gp_boats_tab else yellow)
+	var tr_icon:String="🏆"
+	var tr_lbl:String="6-Race Cup"
+	if gp.selected_track_idx>=0 and gp.selected_track_idx<gp.tracks.size():
+		var trd:Dictionary=gp.tracks[gp.selected_track_idx]
+		tr_icon=str(trd.get("icon","🏁"))
+		tr_lbl=str(gp.selected_track_idx+1)+". "+str(trd.get("short_name","Track"))
+	btn(560,18,242,78,tr_icon,tr_lbl,func():
+		gp.selected_track_idx+=1
+		if gp.selected_track_idx>=gp.tracks.size():
+			gp.selected_track_idx=-1
+		gm.haptic(16)
+		open_gp_pick(false)
+	,"ffcf44" if gp.selected_track_idx<0 else "ff9ebb")
+	var wx_lbl:String="Chaos Sky" if gp.chaos_weather_enabled else "Clear Sky"
+	btn(812,18,196,78,"🌈" if gp.chaos_weather_enabled else "🌞",wx_lbl,func():gp.chaos_weather_enabled=not gp.chaos_weather_enabled;gm.haptic(16);open_gp_pick(false),"c084fc" if gp.chaos_weather_enabled else cream)
+	btn(1018,18,132,78,"🏆","Museum",open_gp_museum,"ffd440")
+	btn(1160,18,84,78,"⚙","",settings)
+	var fleet:Array=gm.get_boat_vehicles() if gp_boats_tab else gm.VEHICLE_CATALOG.keys()
+	if not fleet.has(gp_hover_v):
+		gp_hover_v=str(fleet[0])
+	grid(fleet,start_gp_cup,118,452)
+	for vt in cards.keys():
+		var cb:Button=cards[vt]
+		cb.mouse_entered.connect(func():gp_hover_v=str(vt);ui.queue_redraw())
+	if speak_intro:
+		VoiceManager.named("Welcome to Siren Grand Prix, {kid}! Pick your favorite racer!")
+
+func open_gp_museum():
+	wipe()
+	stage="gp_museum"
+	btn(26,18,96,78,"⬅","",open_gp_pick.bind(false),yellow)
+	btn(1020,18,224,78,"🏁","Back to Race!",open_gp_pick.bind(false),mint)
+
+func start_gp_cup(v_type:String):
+	gp.cup_race_num=1 if gp.selected_track_idx<0 else (gp.selected_track_idx+1)
+	gp.cup_points=0
+	gp.cup_trophy_tier=""
+	gp.endless_mode=false
+	gp.picked_upgrades.clear()
+	gp.rerolls_left=1
+	start_gp_race(v_type,gp.selected_track_idx)
+
+func start_gp_race(v_type:String,track_i:int=-1):
+	MusicManager.set_carnival_proximity(0.0,1.0)
+	harbor_world.deactivate()
+	clear()
+	mode=6
+	stage="gp_race"
+	var ti:int=track_i if track_i>=0 else posmod(gp.cup_race_num-1,maxi(1,gp.tracks.size()))
+	gp.start_race(v_type,ti)
+	car.audio_player.volume_db=-14
+	follow()
+	hud_retract=0.0
+	steer_hold_t=0.0
+	steer_release_t=0.0
+	retract_nodes.clear()
+	_register_retract(btn(22,20,88,82,"🏡","",open_gp_pick),Vector2(-150,-110))
+	btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf")
+	btn(1116,580,136,106,"📣","",car.play_horn,yellow)
+	gp_item_btn=null
+	gp_item_btn_key=""
+	_update_gp_item_button(true)
+	weather_button()
+	set_weather(int(gp.active_forecast.get("weather_idx",weather)))
+
+func _update_gp_item_button(force:bool=false):
+	if stage!="gp_race" or gp.state=="finished":return
+	var cur_id:String=str(gp.player_items[0]) if not gp.player_items.is_empty() else ""
+	var rolling:bool=gp.roulette_t>0.0
+	var key:String=("roll" if rolling else cur_id)+":"+str(gp.player_items.size())
+	if not force and key==gp_item_btn_key and is_instance_valid(gp_item_btn):
+		return
+	gp_item_btn_key=key
+	if is_instance_valid(gp_item_btn):
+		gp_item_btn.hide()
+		gp_item_btn.queue_free()
+		gp_item_btn=null
+	if rolling:
+		gp_item_btn=btn(420,572,440,112,"✨","Rolling Item...",func():gp.use_player_item();_update_gp_item_button(true),yellow)
+	elif cur_id!="":
+		var info:Dictionary=gp.get_item_info(cur_id)
+		var lbl_t:String=str(info["name"])+(" (+1)" if gp.player_items.size()>1 else "!")
+		gp_item_btn=btn(420,572,440,112,str(info["icon"]),lbl_t,func():gp.use_player_item();_update_gp_item_button(true),str(info["color"]))
+	else:
+		gp_item_btn=btn(420,584,440,94,"⭐","Hit ? Cubes for Items!",func():car.play_horn(),"1c4b7a")
+
+func on_gp_race_finished():
+	wipe()
+	btn(22,20,88,82,"🏡","",garage.bind(0))
+	if gp.cup_race_num<gp.cup_total_races or gp.endless_mode:
+		btn(210,566,430,108,"✨","Pick Upgrade -> Race "+str(gp.cup_race_num+1)+"!",open_gp_draft,yellow)
+		btn(662,566,240,108,"🏎","New Cup",open_gp_pick,mint)
+		if gm.turn_taking:
+			btn(924,566,304,108,"🔁","Pass to "+gm.next_turn_name()+"!",open_turn_handoff.bind(true),"ff832a")
+		else:
+			btn(924,566,240,108,"🏡","Garage",garage.bind(0),cream)
+	else:
+		btn(90,566,340,106,"⚡","Endless Gauntlet (R7+)",func():gp.endless_mode=true;open_gp_draft(true),"c084fc")
+		btn(450,566,246,106,"🏆","Trophy Room",open_gp_museum,yellow)
+		btn(716,566,246,106,"🏁","New Cup!",open_gp_pick,mint)
+		btn(982,566,210,106,"🏡","Garage",garage.bind(0),cream)
+
+func open_gp_draft(roll_fresh:bool=true):
+	wipe()
+	stage="gp_draft"
+	if roll_fresh or gp.draft_choices.is_empty():
+		gp.open_draft()
+		if roll_fresh:
+			VoiceManager.named("Awesome race, {kid}! Pick a super upgrade for your racer!")
+	btn(26,18,96,78,"🏡","",garage.bind(0))
+	if gp.rerolls_left>0:
+		btn(920,18,324,78,"✨","Reroll Cards ("+str(gp.rerolls_left)+")",func():gp.reroll_draft();car.sound("08_boing_spring.wav");gm.haptic(18);open_gp_draft(false),yellow)
+	for i in gp.draft_choices.size():
+		var u:Dictionary=gp.draft_choices[i]
+		var uid:int=int(u["id"])
+		var col:String=gp.upg_engine.rarity_color(str(u.get("rarity","common")))
+		var cx:int=68+i*394
+		var b:Button=btn(cx,162,356,374,str(u["icon"]),str(u["name"]),func():
+			gm.haptic(28)
+			car.sound("20_trumpet_charge.wav")
+			gp.pick_upgrade(uid)
+			start_gp_race(gp.player_vehicle)
+		,col)
+		b.pivot_offset=b.size/2
+		b.mouse_entered.connect(func():
+			var tw=b.create_tween()
+			tw.tween_property(b,"scale",Vector2.ONE*1.04,0.1)
+		)
+		b.mouse_exited.connect(func():
+			var tw=b.create_tween()
+			tw.tween_property(b,"scale",Vector2.ONE,0.1)
+		)
 
 func start_train_mode():
 	MusicManager.set_carnival_proximity(0.0,1.0)
@@ -477,8 +636,12 @@ func garage(m):
 	if m==5:
 		start_train_mode()
 		return
+	if m==6:
+		open_gp_pick()
+		return
 	MusicManager.set_carnival_proximity(0.0,1.0)
 	harbor_world.deactivate()
+	gp.deactivate()
 	soundscape.set_silent()
 	apply_power()
 	zones.restore_stars()
@@ -499,8 +662,8 @@ func garage(m):
 	btn(32,18,312,76,"👥",gm.kid,switch_kid,mint if gm.slot=="Ezra" else "85cfff")
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
-	for i in 6:
-		btn(32+182*i,111,175,80,["🚨","🚧","🛞","🎨","⛵","🚂"][i],["Rescue","Build","Free","Paint","Boats","Train"][i],garage.bind(i),yellow if mode==i else cream)
+	for i in 7:
+		btn(32+156*i,111,150,80,["🚨","🚧","🛞","🎨","⛵","🚂","🏁"][i],["Rescue","Build","Free","Paint","Boats","Train","Race"][i],garage.bind(i),yellow if mode==i else cream)
 	btn(1134,111,110,80,"🚓","",patrol,yellow)
 	if mode<2:
 		btn(22,209,105,86,"🔊","",repeat_call,mint)
@@ -568,7 +731,9 @@ func open_turn_handoff(from_free:bool=false):
 	btn(330,545,620,118,"⭐","I'm Ready, "+gm.kid+"!",func():
 		gm.haptic(22)
 		if handoff_from_free:
-			if mode==5:
+			if mode==6:
+				start_gp_race(saved_v)
+			elif mode==5:
 				start_train_mode()
 			elif mode==4:
 				town.hide()
@@ -728,6 +893,9 @@ func _register_retract(b:Button,offset:Vector2)->Button:
 	retract_nodes.append([b,b.position,offset])
 	return b
 func _on_vehicle_horn():
+	if stage=="gp_race":
+		gp.on_player_horn()
+		return
 	if stage!="drive":return
 	if mode==4:
 		harbor_world.on_horn_honked(car.position)
@@ -2287,6 +2455,10 @@ func fast_travel_to_zone(z:Dictionary):
 	zones.show_zone_banner(z,true)
 	toybox.spawn_splash(dest,"ffcf44",7)
 func _unhandled_input(e):
+	if stage=="gp_race" and e.is_action_pressed("action_trigger"):
+		gp.use_player_item()
+		_update_gp_item_button(true)
+		return
 	if stage=="drive" and (mode==2 or mode==4) and e.is_action_pressed("action_trigger"):
 		on_unified_action()
 		return
@@ -2311,7 +2483,7 @@ func win():
 func _process(delta):
 	clock+=delta
 	photo_note=maxf(0,photo_note-delta)
-	if stage=="title" or stage=="garage":
+	if stage=="title" or stage=="garage" or stage=="gp_pick" or stage=="gp_draft" or stage=="gp_museum":
 		# Live 3D Orbital Flyover over Rescue Downtown & Harbor!
 		var ang:float=clock*0.14
 		cam.position=Vector3(sin(ang)*22.0,22.0,cos(ang)*22.0+16.0)
@@ -2320,6 +2492,20 @@ func _process(delta):
 		train.position=Vector3(train_x,0,31)
 		zones.tick(delta,clock)
 		streetscape.tick(delta,clock)
+		ui.queue_redraw()
+	elif stage=="gp_race":
+		gp.tick(delta,clock)
+		_update_gp_item_button()
+		follow(delta)
+		_update_hud_retract(delta)
+		if gp.is_water_track:
+			harbor_world.tick_scenery(delta,clock)
+			soundscape.tick(delta,car.position,4,train.position,0.0)
+		else:
+			zones.tick(delta,clock)
+			streetscape.tick(delta,clock)
+			soundscape.tick(delta,car.position,0,train.position,5.0)
+		toybox.tick_fx(delta)
 		ui.queue_redraw()
 	elif stage=="train":
 		var key_x:float=float(int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)))
@@ -2412,7 +2598,7 @@ func _update_hud_retract(dt:float):
 		b.modulate.a=clampf(1.0-hud_retract*0.85,0.0,1.0)
 		b.mouse_filter=Control.MOUSE_FILTER_IGNORE if hud_retract>0.45 else Control.MOUSE_FILTER_STOP
 func panel():
-	if stage=="garage":
+	if stage=="garage" or stage=="gp_pick" or stage=="gp_draft" or stage=="gp_museum":
 		# Soft translucent glass overlay so the live animated 3D Siren City glows behind the menu!
 		box(0,0,1280,720,"0d2745cc",0)
 		box(18,10,1244,94,"123557d8",24)
@@ -2420,6 +2606,143 @@ func panel():
 	box(0,0,1280,720,"103255",0)
 	ui.draw_circle(Vector2(1230,710),470,Color("164367"))
 	ui.draw_circle(Vector2(52,0),340,Color("134067"))
+func paint_gp():
+	# Milestone 9: Radial Anime Boost Speed-Lines when Turbo or Rainbow Shield is active!
+	if gp.state=="racing" and (gp.player_boost_t>0.0 or gp.player_shield_t>0.0):
+		var sp_col:=Color("ffd44066" if gp.player_boost_t>0.0 else "a855f766")
+		for si in 16:
+			var ang:float=float(si)*TAU/16.0+sin(clock*9.0+float(si))*0.06
+			var p0:=Vector2(640,360)+Vector2(cos(ang)*470.0,sin(ang)*270.0)
+			var p1:=Vector2(640,360)+Vector2(cos(ang)*690.0,sin(ang)*410.0)
+			ui.draw_line(p0,p1,sp_col,4.5,true)
+	# Weather Atmosphere Overlay (Rain / Snow / Rainbow Arc) during Chaos Forecast races!
+	if weather in [1,2,4]:
+		if weather==4:
+			var rcols:Array=["ff424b44","ff8c2444","ffd44044","5cd65c44","27b3ff44","a65cef44"]
+			for rci in rcols.size():ui.draw_arc(Vector2(640,340),340-rci*16,PI*1.08,PI*1.92,48,Color(rcols[rci]),14.0,true)
+		for wi in 55:
+			var wp_px:=Vector2(fposmod(wi*143-clock*50,1280),fposmod(wi*89+clock*(480 if weather==1 else (150 if weather==4 else 104)),720))
+			if weather==1:ui.draw_line(wp_px,wp_px+Vector2(-3,18),Color("b2e6ffee"),3)
+			elif weather==4:ui.draw_circle(wp_px,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][wi%3]))
+			else:ui.draw_circle(wp_px,4,Color.WHITE)
+	# Top-Left: Position Badge + Lap Counter + Track Stars!
+	var ordinals:Array=["1ST","2ND","3RD","4TH","5TH","6TH"]
+	var rank_cols:Array=["ffd440","e2e8f0","f59e0b","6df3c8","72e1ff","ff9ebb"]
+	var ri:int=clampi(gp.player_rank-1,0,5)
+	box(126,18,146,84,"103255dd",22)
+	label(ordinals[ri],126,72,146,44,rank_cols[ri])
+	label("OF 6",126,95,146,16,cream)
+	box(286,18,176,84,"103255dd",22)
+	label("LAP "+str(gp.player_lap)+" / "+str(gp.total_laps),286,58,176,24,yellow)
+	pic("⭐",308,84,22)
+	label(str(gp.player_stars)+"  •  "+str(gp.cup_points)+"pt",322,92,130,19,mint)
+	# Top-Center: Circuit Banner + Chaos Forecast / Passive Flash!
+	box(476,18,414,56,"103255dd",20)
+	pic(str(gp.active_track.get("icon","🏁")),508,46,34)
+	label("R"+str(gp.cup_race_num)+": "+str(gp.active_track.get("name","Grand Prix")),528,56,352,21,cream)
+	if gp.passive_flash_t>0.0 and gp.passive_banner!="":
+		box(476,82,414,44,"ffcf44ee",16)
+		label(gp.passive_banner,476,112,414,22,ink)
+	elif not gp.active_boss.is_empty():
+		var b_col:String=str(gp.active_boss.get("color","ffd440"))
+		var b_tier:String="FINAL BOSS: " if str(gp.active_boss.get("tier","mid"))=="final" else "BOSS DUEL: "
+		box(476,80,414,42,"103255ee",14)
+		box(480,84,406,34,b_col,11)
+		pic(str(gp.active_boss.get("icon","👑")),502,101,26)
+		label(b_tier+str(gp.active_boss.get("name","BOSS")).to_upper(),520,108,358,18,ink if b_col in ["ffd440","ffcf44","eab308","f59e0b"] else cream)
+	elif not gp.active_forecast.is_empty():
+		var fc_col:String=str(gp.active_forecast.get("color","ffcf44"))
+		box(476,80,414,36,"103255cc",14)
+		pic(str(gp.active_forecast.get("icon","🌞")),500,98,24)
+		label(str(gp.active_forecast.get("name",""))+" — "+str(gp.active_forecast.get("desc","")),518,105,364,15,fc_col)
+	# Countdown Lights (3 - 2 - 1 - GO!)
+	if gp.state=="countdown":
+		var num:int=clampi(ceili(gp.countdown_t),1,3)
+		var pulse_r:float=92.0+sin(clock*12.0)*8.0
+		ui.draw_circle(Vector2(640,330),pulse_r+8.0,Color(ink))
+		ui.draw_circle(Vector2(640,330),pulse_r,Color("ff424b" if num==3 else ("ffcf44" if num==2 else "22c55e")))
+		label(str(num),540,374,200,120,cream)
+		label("GET READY, "+gm.kid.to_upper()+"!",340,468,600,32,yellow)
+	# Next-Corner Directional Arrow during racing!
+	if gp.state=="racing":
+		var nxt:Vector3=gp.get_next_waypoint()
+		var pt=cam.unproject_position(nxt)
+		var dv=(pt-Vector2(640,360))
+		if dv.length()>110.0:
+			var dn=dv.normalized()
+			var ctr=Vector2(640,360)+dn*(138.0+sin(clock*6.0)*6.0)
+			for sz in [40,30]:
+				var pts=PackedVector2Array()
+				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
+					pts.append(ctr+v.rotated(dn.angle())*sz)
+				ui.draw_colored_polygon(pts,Color(ink if sz==40 else yellow))
+		# Active Shield / Magnet / Item Slot Buff Pills right above the Item Button!
+		if gp.player_shield_t>0.0:
+			box(440,518,400,44,"a855f7ee",16)
+			pic("🌈",474,540,32)
+			label("RAINBOW SHIELD! "+str(ceili(gp.player_shield_t))+"s",492,548,330,22,yellow)
+		elif gp.player_magnet_t>0.0:
+			box(440,518,400,44,"f59e0bee",16)
+			pic("🧲",474,540,32)
+			label("STAR MAGNET! "+str(ceili(gp.player_magnet_t))+"s",492,548,330,22,ink)
+		# Next-item secondary slot pill (e.g., Mail Truck 2nd slot!)
+		if gp.player_items.size()>1:
+			var nxt_i:Dictionary=gp.get_item_info(str(gp.player_items[1]))
+			box(874,584,110,94,"123557dd",22)
+			pic(str(nxt_i["icon"]),929,622,48)
+			label("NEXT",874,670,110,16,yellow)
+	# Top-Right Dynamic Grand Prix Circuit Minimap (Auto-fits all 6 Tracks + Siren Bay Islands!)
+	if gm.profile.get("minimap",true) and not gp.waypoints.is_empty():
+		var mx:float=1086.0+hud_retract*220.0
+		var my:float=114.0
+		var ms:float=174.0
+		if mx<1290.0:
+			box(mx-4,my-4,ms+8,ms+28,"103255ee",18)
+			ui.draw_rect(Rect2(mx,my,ms,ms),Color(str(gp.active_track.get("map_bg","2f6b47"))))
+			var bmin:Vector2=gp.track_bounds_min
+			var bmax:Vector2=gp.track_bounds_max
+			var bspan:Vector2=Vector2(maxf(1.0,bmax.x-bmin.x),maxf(1.0,bmax.y-bmin.y))
+			var to_gm=func(v):return Vector2(mx+clampf((v.x-bmin.x)/bspan.x,0.06,0.94)*ms,my+clampf((v.z-bmin.y)/bspan.y,0.06,0.94)*ms)
+			if gp.is_water_track:
+				for isl in harbor_world.island_centers:
+					var ip_m:Vector2=to_gm.call(isl["pos"])
+					ui.draw_circle(ip_m,11.0,Color("f4d58d"))
+					ui.draw_circle(ip_m,7.5,Color("58c964"))
+			var n_w:int=gp.waypoints.size()
+			for i in n_w:
+				ui.draw_line(to_gm.call(gp.waypoints[i]),to_gm.call(gp.waypoints[(i+1)%n_w]),Color("e2e8f0"),6.0,true)
+			for ai in gp.rivals:
+				if ai.is_boss:
+					ui.draw_circle(to_gm.call(ai.position),7.5,Color("ffd440"))
+					ui.draw_circle(to_gm.call(ai.position),4.0,Color("ff424b"))
+				else:
+					ui.draw_circle(to_gm.call(ai.position),5.0,Color("ff66b2"))
+			ui.draw_circle(to_gm.call(car.position),7.0,Color(yellow))
+			ui.draw_circle(to_gm.call(car.position),4.0,Color(ink))
+			label(str(gp.active_track.get("short_name","CIRCUIT")).to_upper(),mx,my+ms+17,ms,14,yellow)
+	# Podium Finish Standings Overlay!
+	if gp.state=="finished":
+		box(230,118,820,426,"0f2744ee",32)
+		box(242,130,796,402,"183d66f0",26)
+		pic("🏆",310,192,76)
+		label(ordinals[ri]+" PLACE, "+gm.kid.to_upper()+"!",356,210,630,44,yellow)
+		var earned:int=maxi(1,4-gp.player_rank)+(3 if gp.boss_defeated_this_race else 0)+(5 if gp.cup_trophy_tier!="" else 0)
+		var sub_p:String=""
+		if gp.cup_trophy_tier!="":
+			var t_lbl:String="👑 PLATINUM CROWN!" if gp.cup_trophy_tier=="platinum" else ("🏆 GOLD CUP!" if gp.cup_trophy_tier=="gold" else ("⭐ SILVER CUP!" if gp.cup_trophy_tier=="silver" else "🏆 BRONZE CUP!"))
+			sub_p=t_lbl+"  •  "+str(gp.cup_points)+" PTS  •  +"+str(earned)+" STARS!"
+		elif gp.boss_defeated_this_race:
+			sub_p="👑 BOSS DEFEATED! +"+str(earned)+" STARS!  •  CUP PTS: "+str(gp.cup_points)
+		else:
+			sub_p="+"+str(earned)+" STARS  •  CUP PTS: "+str(gp.cup_points)+"  •  TRACK STARS: "+str(gp.player_stars)
+		label(sub_p,356,246,630,21,yellow if (gp.boss_defeated_this_race or gp.cup_trophy_tier!="") else mint)
+		for idx in mini(6,gp.podium_order.size()):
+			var row:Dictionary=gp.podium_order[idx]
+			var ry:float=272.0+float(idx)*40.0
+			var is_p:bool=bool(row["is_player"])
+			box(280,ry,720,34,"ffcf44" if is_p else "123557",12)
+			label(ordinals[idx]+"   "+str(row["name"]),302,ry+24,440,21,ink if is_p else cream)
+			label(str(gm.get_vehicle_info(str(row["vehicle"])).get("name","")),720,ry+24,250,19,ink if is_p else mint)
 func paint():
 	if stage=="title":
 		# Sleek top/bottom vignette keeping the Live 3D City Flyover bright & center-stage!
@@ -2428,9 +2751,90 @@ func paint():
 		var pulse:float=sin(clock*3.2)*6.0
 		box(322,138+pulse,636,142,"123557e0",36)
 		box(332,148+pulse,616,122,"1b4b7ee8",28)
-		label("SIREN CITY 3.0",332,218+pulse,616,58,yellow)
-		label("LAND  •  SEA  •  SKY  •  EXPRESS RAIL",332,258+pulse,616,22,mint)
+		label("SIREN CITY 4.0",332,218+pulse,616,58,yellow)
+		label("GRAND PRIX  •  LAND  •  SEA  •  SKY  •  RAIL",332,258+pulse,616,21,mint)
 		label("★ "+str(gm.total_stars)+" STARS",500,68,280,28,yellow)
+		return
+	elif stage=="gp_pick":
+		panel()
+		# Live Selected Vehicle Stats + Signature Passive Bar along the bottom!
+		var prof:Dictionary=gp.get_profile(gp_hover_v)
+		var vinfo:Dictionary=gm.get_vehicle_info(gp_hover_v)
+		box(34,580,1212,120,"123557ee",26)
+		pic(gp_hover_v,110,640,104)
+		label(str(vinfo.get("name",gp_hover_v))+"   •   👑 BOSSES: "+str(gm.get_defeated_bosses().size())+"/10",182,622,520,24,yellow)
+		label("★ "+str(prof.get("passive_name","")),182,654,480,21,mint)
+		label(str(prof.get("passive_desc","")),182,682,520,18,cream)
+		var stat_keys:Array=[["SPD","speed","ffcf44"],["ACC","accel","6df3c8"],["HND","handling","72e1ff"],["WGT","weight","ff832a"]]
+		for si in stat_keys.size():
+			var sk:Array=stat_keys[si]
+			var sx:float=720.0+float(si)*128.0
+			var sv:int=int(prof.get(sk[1],3))
+			label(str(sk[0]),sx,614,110,18,cream)
+			for bi in 5:
+				box(sx+float(bi)*21.0,628,17,44,str(sk[2]) if bi<sv else "274c73",5)
+		return
+	elif stage=="gp_draft":
+		panel()
+		var hdr:String="👑 BOSS RELIC DRAFT!" if gp.cup_race_num==3 else "✨ PICK 1 OF 3 UPGRADES! (RACE "+str(gp.cup_race_num)+"/"+str(gp.cup_total_races)+")"
+		label(hdr,140,68,760,34,yellow)
+		# Show card rarity badges & descriptions cleanly beneath each card!
+		for i in gp.draft_choices.size():
+			var u:Dictionary=gp.draft_choices[i]
+			var cx:int=68+i*394
+			var rar:String=str(u.get("rarity","common")).to_upper()
+			box(cx,122,356,34,gp.upg_engine.rarity_color(str(u.get("rarity","common"))),12)
+			label(rar+"  •  "+str(u.get("family","")).to_upper(),cx,146,356,18,ink)
+			box(cx,544,356,54,"123557ee",14)
+			label(str(u.get("desc","")),cx+8,578,340,18,cream)
+		# Active Stacked Build Strip along the bottom!
+		box(34,616,1212,86,"103255ee",22)
+		label("MY BUILD ("+str(gp.picked_upgrades.size())+"):",54,668,210,22,yellow)
+		for bi in mini(12,gp.picked_upgrades.size()):
+			var bu:Dictionary=gp.upg_engine.get_upgrade(int(gp.picked_upgrades[bi]))
+			box(274+bi*76,628,64,62,gp.upg_engine.rarity_color(str(bu.get("rarity","common"))),14)
+			pic(str(bu.get("icon","⭐")),306+bi*76,659,40)
+		return
+	elif stage=="gp_museum":
+		panel()
+		label("🏆 GRAND PRIX TROPHY ROOM & BOSS MUSEUM",140,66,860,32,yellow)
+		# Top Trophy & Stats Summary Bar
+		var tr_d:Dictionary=gm.get_gp_trophies()
+		var tiers:Array=[
+			["👑","PLATINUM",int(tr_d.get("platinum",0)),"ffd440"],
+			["🏆","GOLD",int(tr_d.get("gold",0)),"ffcf44"],
+			["⭐","SILVER",int(tr_d.get("silver",0)),"cbd5e1"],
+			["🏆","BRONZE",int(tr_d.get("bronze",0)),"f59e0b"],
+		]
+		for ti in tiers.size():
+			var td:Array=tiers[ti]
+			var bx:int=36+ti*204
+			box(bx,118,190,94,"123557ee",20)
+			pic(str(td[0]),bx+44,165,48)
+			label(str(td[1]),bx+76,154,106,18,str(td[3]))
+			label("x "+str(td[2]),bx+76,192,106,30,cream)
+		box(856,118,388,94,"123557ee",20)
+		label("✨ UPGRADES FOUND: "+str(gm.get_discovered_upgrades().size())+" / 100",872,154,356,20,mint)
+		var bg_r:int=int(gm.profile.get("gp_best_gauntlet",0))
+		label("⚡ BEST GAUNTLET: "+("RACE "+str(bg_r) if bg_r>0 else "TRY RACE 7+!"),872,190,356,20,yellow)
+		# 2x5 Boss Car Defeat Collection Grid!
+		var beaten:Array=gm.get_defeated_bosses()
+		label("👑 BOSS CARS DEFEATED: "+str(beaten.size())+" / 10",36,244,1208,24,yellow)
+		for bi in mini(10,gp.bosses_catalog.size()):
+			var b:Dictionary=gp.bosses_catalog[bi]
+			var is_won:bool=beaten.has(str(b["id"]))
+			var cx:int=36+(bi%5)*244
+			var cy:int=260+(bi/5)*214
+			var frame_c:String=str(b.get("color","ffd440")) if is_won else "274c73"
+			box(cx,cy,230,198,frame_c,22)
+			box(cx+5,cy+5,220,188,"123557f0" if is_won else "0e223aee",18)
+			pic(str(b.get("icon","👑")),cx+115,cy+66,64)
+			label(str(b.get("name","???")) if is_won else "???",cx+10,cy+124,210,20,yellow if is_won else "64748b")
+			label(str(b.get("hazard_name","")) if is_won else ("RACE 6 BOSS" if str(b.get("tier","mid"))=="final" else "RACE 3 BOSS"),cx+10,cy+152,210,15,mint if is_won else "475569")
+			label("✅ DEFEATED!" if is_won else "CHALLENGE IN CUP!",cx+10,cy+178,210,15,"6df3c8" if is_won else "94a3b8")
+		return
+	elif stage=="gp_race":
+		paint_gp()
 		return
 	elif stage=="train":
 		var st_name:String=str(TRAIN_STATIONS[train_station_idx]["name"])

@@ -151,12 +151,67 @@ func load_profile():
 func read_save():
 	kid=custom_name if slot=="Custom" else slot
 	var path="user://save_"+slot.to_lower()+".json"
-	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false}
+	profile={"hold":slot!="Liam","stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false,"defeated_bosses":[]}
 	if FileAccess.file_exists(path):
 		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 		if data is Dictionary:profile.merge(data,true)
 	elif slot=="Ezra" and FileAccess.file_exists("user://stars.txt"):
 		profile.stars=int(FileAccess.get_file_as_string("user://stars.txt"))
+	if not profile.has("defeated_bosses") or not (profile["defeated_bosses"] is Array):
+		profile["defeated_bosses"]=[]
+	if not profile.has("gp_trophies") or not (profile["gp_trophies"] is Dictionary):
+		profile["gp_trophies"]={"bronze":0,"silver":0,"gold":0,"platinum":0}
+	if not profile.has("gp_discovered_upgrades") or not (profile["gp_discovered_upgrades"] is Array):
+		profile["gp_discovered_upgrades"]=[]
+	if not profile.has("gp_best_gauntlet"):
+		profile["gp_best_gauntlet"]=0
+
+func record_boss_defeated(boss_id:String)->bool:
+	if boss_id.is_empty():return false
+	if not profile.has("defeated_bosses") or not (profile["defeated_bosses"] is Array):
+		profile["defeated_bosses"]=[]
+	var arr:Array=profile["defeated_bosses"]
+	if not arr.has(boss_id):
+		arr.append(boss_id)
+		save_profile()
+		return true
+	return false
+
+func get_defeated_bosses()->Array:
+	if not profile.has("defeated_bosses") or not (profile["defeated_bosses"] is Array):
+		return []
+	return profile["defeated_bosses"]
+
+func record_gp_trophy(tier:String)->void:
+	if not profile.has("gp_trophies") or not (profile["gp_trophies"] is Dictionary):
+		profile["gp_trophies"]={"bronze":0,"silver":0,"gold":0,"platinum":0}
+	var td:Dictionary=profile["gp_trophies"]
+	td[tier]=int(td.get(tier,0))+1
+	save_profile()
+
+func get_gp_trophies()->Dictionary:
+	if not profile.has("gp_trophies") or not (profile["gp_trophies"] is Dictionary):
+		return {"bronze":0,"silver":0,"gold":0,"platinum":0}
+	return profile["gp_trophies"]
+
+func record_gp_upgrade(uid:int)->void:
+	if uid<=0:return
+	if not profile.has("gp_discovered_upgrades") or not (profile["gp_discovered_upgrades"] is Array):
+		profile["gp_discovered_upgrades"]=[]
+	var arr:Array=profile["gp_discovered_upgrades"]
+	if not arr.has(uid):
+		arr.append(uid)
+		save_profile()
+
+func get_discovered_upgrades()->Array:
+	if not profile.has("gp_discovered_upgrades") or not (profile["gp_discovered_upgrades"] is Array):
+		return []
+	return profile["gp_discovered_upgrades"]
+
+func record_gauntlet_race(race_n:int)->void:
+	if race_n>int(profile.get("gp_best_gauntlet",0)):
+		profile["gp_best_gauntlet"]=race_n
+		save_profile()
 	if not profile.has("interactive_v16"):
 		profile.hold=false
 		profile.interactive_v16=true

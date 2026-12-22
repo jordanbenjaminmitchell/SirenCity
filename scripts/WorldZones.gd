@@ -1059,7 +1059,7 @@ func tick(dt: float, clock: float) -> void:
 				g.rotation.z = -ferris_wheel.rotation.z
 	# Proximity Carnival Calliope Music by the Ferris Wheel! (full volume <=16m, fades in smoothly from 34m; only while driving!)
 	if is_instance_valid(ferris_wheel):
-		var in_drive: bool = (game == null or game.stage == "drive")
+		var in_drive: bool = (game == null or ((game.stage == "drive" or game.stage == "gp_race") and game.town.visible))
 		var fw_dist: float = Vector2(cp.x - ferris_wheel.position.x, cp.z - ferris_wheel.position.z).length()
 		carnival_strength = clampf(1.0 - (fw_dist - 16.0) / 18.0, 0.0, 1.0) if in_drive else 0.0
 		MusicManager.set_carnival_proximity(carnival_strength, dt)

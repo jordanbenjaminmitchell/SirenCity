@@ -647,6 +647,40 @@ func on_horn_honked(origin: Vector3) -> void:
 		GameManager.haptic(20)
 
 
+func activate_scenery_only() -> void:
+	visible = true
+	mission_active = false
+	mission_cooldown = 999.0
+	if is_instance_valid(harbor_beacon):
+		harbor_beacon.visible = false
+	if is_instance_valid(mission_root):
+		for ch in mission_root.get_children():
+			ch.queue_free()
+	if is_instance_valid(spray_fx):
+		spray_fx.emitting = false
+
+
+func tick_scenery(dt: float, clock: float) -> void:
+	if not visible or not is_instance_valid(car):
+		return
+	if is_instance_valid(lighthouse_beam):
+		lighthouse_beam.rotation.y += dt * 1.35
+	for b in buoys:
+		b[0].position.y = sin(clock * 2.4 + float(b[2])) * 0.24
+		b[0].rotation.z = sin(clock * 1.9 + float(b[2])) * 0.14
+	for dl in dolphins:
+		dl[3] = maxf(0.0, float(dl[3]) - dt)
+		var boost: float = 1.65 if float(dl[3]) > 0.0 else 1.0
+		var arc: float = sin(clock * (3.8 if boost > 1.0 else 2.2) + float(dl[2]))
+		dl[0].position.y = maxf(-0.35, arc * 2.5 * boost)
+		dl[0].rotation.x = -cos(clock * 2.2 + float(dl[2])) * 0.55
+		dl[0].rotation.z = float(dl[3]) * TAU if float(dl[3]) > 0.0 else 0.0
+	if is_instance_valid(wake_fx):
+		wake_fx.position = car.position - car.transform.basis.z * 2.2 + Vector3(0, 0.22, 0)
+		wake_fx.emitting = car.velocity.length() > 1.2 and not car.flight
+		wake_fx.direction = -car.transform.basis.z + Vector3(0, 0.25, 0)
+
+
 func tick(dt: float, clock: float) -> void:
 	if not visible or not is_instance_valid(car):
 		return
