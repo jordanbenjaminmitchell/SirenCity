@@ -106,6 +106,13 @@ for g in ["🌞", "🌧", "❄", "🌙", "🌈", "🔁", "🎵", "🎶", "✨", 
     svg = ROOT / "art" / f"{ord(g[0])}.svg"
     check(svg.exists(), f"UI glyph {g} missing SVG {svg.name}")
 
+# 8. Mini-game pictures
+minigames = json.loads((ROOT / "data" / "minigames.json").read_text(encoding="utf-8"))
+for world, games in minigames.items():
+    for gid, g in games.items():
+        check(g.get("say") and g.get("label"), f"Mini-game {world}/{gid} needs a label and a spoken line")
+        check((ROOT / "art" / f"{ord(g['icon'][0])}.svg").exists(), f"Mini-game {world}/{gid} missing picture {g['icon']}")
+
 import csv, hashlib
 with (ROOT/'tools/family_voice_checklist.csv').open() as f:
     expected={row['file']:row['text'] for row in csv.DictReader(f)}

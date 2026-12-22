@@ -79,6 +79,11 @@ for kid in ["Ezra", "Liam", "Captain"]:
         prompt = s["action_prompt"].replace("TAP ", "HOLD ")
         add("action_prompt", prompt.lower())
 
+# 3. Mini-game, town job and sticker lines
+for world in json.load(open("data/minigames.json", encoding="utf-8")).values():
+    for game in world.values():
+        add("minigame", game["say"])
+
 with open("tools/family_voice_checklist.csv", "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["file", "role", "text"])
